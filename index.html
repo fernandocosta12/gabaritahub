@@ -150,6 +150,7 @@ h3{font-size:16px}
 footer{border-top:1px solid var(--border);padding:22px 0;color:var(--muted);font-size:13px;text-align:center}
 .mobile-nav{display:none}
 @media(max-width:560px){
+  .mobile-nav button{font-size:10px}
   nav.links{display:none}
   .mobile-nav{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:30;background:var(--card);border-top:1px solid var(--border);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
   .mobile-nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--muted);padding:6px 0;border-radius:10px}
@@ -166,6 +167,7 @@ footer{border-top:1px solid var(--border);padding:22px 0;color:var(--muted);font
     <button class="logo" onclick="go('home')"><span class="mk">GH</span>GabaritaHub</button>
     <nav class="links" id="navLinks">
       <button data-v="home" onclick="go('home')">Início</button>
+      <button data-v="trilha" onclick="go('trilha')">Trilha</button>
       <button data-v="setup" onclick="go('setup')">Simulados</button>
       <button data-v="history" onclick="go('history')">Histórico</button>
       <button data-v="dashboard" onclick="go('dashboard')">Desempenho</button>
@@ -179,6 +181,7 @@ footer{border-top:1px solid var(--border);padding:22px 0;color:var(--muted);font
 
 <nav class="mobile-nav" id="mobileNav">
   <button data-v="home" onclick="go('home')"><span>⌂</span>Início</button>
+  <button data-v="trilha" onclick="go('trilha')"><span>🧭</span>Trilha</button>
   <button data-v="setup" onclick="go('setup')"><span>▶</span>Simulados</button>
   <button data-v="history" onclick="go('history')"><span>☰</span>Histórico</button>
   <button data-v="dashboard" onclick="go('dashboard')"><span>▦</span>Desempenho</button>
@@ -644,7 +647,7 @@ function setUser(u){
   if(prev===(user&&user.id)){drawAccount();return}
   loadLocal();
   // setTimeout: o supabase-js não deixa chamar o banco de dentro do callback de login
-  if(user){migrateAnon();setTimeout(sync,0)}
+  if(user){migrateAnon();setTimeout(sync,0);setTimeout(loadProfile,0)}else{prof=null;LS.del("gh-prof")}
   drawAccount();
 }
 // resultados feitos antes de existir login vão para a primeira conta que entrar neste aparelho
@@ -673,7 +676,7 @@ window.addEventListener("online",()=>sync());
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")sync()});
 
 /* ----- telas de conta ----- */
-const needsLogin=v=>sb&&!user&&["setup","exam","result","history","dashboard"].includes(v);
+const needsLogin=v=>sb&&!user&&["setup","exam","result","history","dashboard","trilha"].includes(v);
 let authMode="login",authNext=null,authMsg=null;
 function drawAccount(){
   const el=$("#acct");if(!el)return;
@@ -789,7 +792,7 @@ function finish(s){
   delete s.draft;delete s.flags;
   if(mem.current===s.id)mem.current=null;
   persist();stopTimer();
-  sync();
+  sync().then(()=>{delete rankCache[s.exam||"pspo"]});
 }
 
 /* ===================== UI HELPERS ===================== */
@@ -811,7 +814,7 @@ function go(v,p=null){
 function render(){
   document.body.classList.toggle("in-exam",view==="exam");
   document.querySelectorAll("[data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v===view||(view==="exam"&&b.dataset.v==="setup")||(view==="result"&&b.dataset.v==="history")));
-  const V={home:Home,setup:Setup,exam:Exam,result:Result,history:History,dashboard:Dashboard,auth:Auth}[view]||Home;
+  const V={home:Home,setup:Setup,exam:Exam,result:Result,history:History,dashboard:Dashboard,auth:Auth,trilha:Trilha}[view]||Home;
   $("#app").innerHTML=V();
   if(view==="exam"){startTimer();realAfter()}
   if(view==="result")resultAfter();
@@ -970,6 +973,141 @@ function ResultReal(s){
       <div class="cad" id="resCad"></div></div>`;
 }
 
+/* ===================== TRILHA DE APRENDIZADO + RANKING ===================== */
+// Peso de cada matéria na prova (nº de itens nas provas reais / edital), usado para priorizar a trilha.
+const WEIGHTS={
+  "pspo":{"scrum-framework":3,"product-backlog":2,"managing-products":2,"value-delivery":2,"stakeholders":1,"people-teams":1,"evolving-org":1},
+  "bacen-auditor":{"bc-port":25,"bc-logica":10,"bc-dadm":5,"bc-sfn":5,"bc-macro":23,"bc-micro":15,"bc-fin":18,"bc-econo":12,"bc-cosif":12},
+  "bacen-tecnico":{"bc-port":15,"bc-logica":10,"bc-dadm":8,"bc-dconst":8,"bc-gpub":10,"bc-info":9,"bc-sfn":4,"bc-contab":20,"bc-gpes":20,"bc-gmat":20,"bc-risco":20,"bc-segfis":20,"bc-segcont":20}
+};
+const AREAS={"bacen-tecnico":{"1":{name:"Área 1 · Suporte Técnico-Administrativo",topics:["bc-contab","bc-gpes","bc-gmat"]},"2":{name:"Área 2 · Segurança Institucional",topics:["bc-risco","bc-segfis","bc-segcont"]}}};
+let prof=LS.get("gh-prof",null);
+async function loadProfile(){
+  if(!sb||!user)return;
+  try{const {data,error}=await sb.from("profiles").select("*").eq("user_id",user.id).maybeSingle();
+    if(!error){prof=data||null;LS.set("gh-prof",prof);if(view==="trilha"||view==="home")render()}}catch(e){}
+}
+async function saveProfile(p){
+  prof={...p,user_id:user.id};LS.set("gh-prof",prof);
+  try{const {error}=await sb.from("profiles").upsert({user_id:user.id,target_exam:p.target_exam,area:p.area||null,exam_date:p.exam_date||null,hours_per_week:p.hours_per_week||null,updated_at:new Date().toISOString()});
+    if(error)throw error;toast("Trilha salva")}catch(e){toast("Salvo no aparelho; sobe quando a conexão voltar")}
+}
+function trilhaTopics(p){
+  const ex=EXAMS[p.target_exam];let t=ex.topics.slice();
+  const ar=AREAS[p.target_exam];if(ar&&p.area&&ar[p.area]){const other=Object.entries(ar).filter(([k])=>k!==p.area).flatMap(([,v])=>v.topics);t=t.filter(x=>!other.includes(x))}
+  return t;
+}
+function topicStats(examId){
+  const hist=allHistory().filter(s=>(s.exam||"pspo")===examId).slice().reverse(),st={};
+  hist.forEach(s=>Object.values(s.answers).forEach(a=>{const q=QMAP.get(a.questionId);if(!q)return;
+    const t=st[q.topic]||(st[q.topic]={seen:new Set(),recent:[]});t.seen.add(q.id);t.recent.push(a.correct?1:0)}));
+  Object.values(st).forEach(t=>{t.recent=t.recent.slice(-20);t.acc=t.recent.length?t.recent.reduce((a,b)=>a+b,0)/t.recent.length:null});
+  return st;
+}
+function buildTrilha(p){
+  const ex=EXAMS[p.target_exam],w=WEIGHTS[p.target_exam]||{},st=topicStats(p.target_exam);
+  const hist=allHistory().filter(s=>(s.exam||"pspo")===p.target_exam);
+  const topics=trilhaTopics(p).map(t=>{const bank=ALLQ.filter(q=>q.topic===t&&!q.ce).length,s=st[t],seen=s?s.seen.size:0,acc=s?s.acc:null;
+    const need=Math.min(10,bank),done=seen>=need&&acc!==null&&acc>=0.7;
+    const status=done?"done":seen>0?"doing":"todo";
+    const prio=(w[t]||1)*(1-(acc===null?0.5:acc))*(done?0.1:1);
+    return {kind:"topic",topic:t,bank,seen,need,acc,status,prio,weight:w[t]||1}});
+  const order=topics.slice().sort((a,b)=>(a.status==="done")-(b.status==="done")||b.prio-a.prio);
+  const diag={kind:"diag",status:hist.length?"done":"todo"};
+  const offOk=hist.some(s=>s.mode==="official"&&score(s).passed);
+  const sim={kind:"sim",status:offOk?"done":hist.some(s=>s.mode==="official")?"doing":"todo"};
+  const fin=ex.bacen?{kind:"real",status:hist.some(s=>s.mode==="real"&&score(s).passed)?"done":hist.some(s=>s.mode==="real")?"doing":"todo"}
+                    :{kind:"final",status:hist.filter(s=>s.mode==="official"&&score(s).percent>=85).length>=2?"done":"todo"};
+  const mid=Math.ceil(order.length/2);
+  const steps=[diag,...order.slice(0,mid),sim,...order.slice(mid),fin];
+  const doneN=steps.filter(s=>s.status==="done").length;
+  const weeks=p.exam_date?Math.max(1,Math.ceil((new Date(p.exam_date+"T12:00:00")-Date.now())/(7*864e5))):8;
+  const pending=order.filter(s=>s.status!=="done");
+  const perWeek=Math.max(1,Math.ceil(pending.length/weeks));
+  const qPerDay=Math.max(5,Math.round((p.hours_per_week||5)*20/7));
+  return {steps,doneN,total:steps.length,weeks,focus:pending.slice(0,perWeek),qPerDay,hasDate:!!p.exam_date};
+}
+function stepCard(s,i){
+  const icon={done:"✅",doing:"🟡",todo:"⚪"}[s.status],cls=s.status==="done"?"opacity:.65":"";
+  let t,d,btn;
+  if(s.kind==="diag"){t="Diagnóstico inicial";d="Um treino adaptativo de 20 questões para descobrir seus pontos fortes e fracos.";btn=`<button class="btn btn-o" onclick="trilhaGo('adaptive')">Fazer</button>`}
+  else if(s.kind==="sim"){t=EXAMS[prof.target_exam].official.label;d=`Meio da trilha: simulado completo para medir a evolução (meta ${EXAMS[prof.target_exam].official.pass}%).`;btn=`<button class="btn btn-o" onclick="trilhaGo('official')">Fazer</button>`}
+  else if(s.kind==="real"){t="Prova real do Bacen";d="Reta final: faça uma prova que caiu de verdade e atinja as notas mínimas do edital.";btn=`<button class="btn btn-o" onclick="trilhaGo('real')">Fazer</button>`}
+  else if(s.kind==="final"){t="Reta final: 2 simulados acima de 85%";d="Duas aprovações seguidas no simulado oficial indicam que você está pronto para a prova.";btn=`<button class="btn btn-o" onclick="trilhaGo('official')">Fazer</button>`}
+  else{const T=TOPICS[s.topic];t=T.label;
+    d=`${esc(T.desc)}<div class="small" style="margin-top:6px">Visto: <b>${s.seen}/${s.need}</b> questões · acerto recente: <b>${s.acc===null?"—":pct(s.acc*100)}</b> · meta 70% · peso na prova: ${"●".repeat(Math.min(5,Math.max(1,Math.round(s.weight/(prof.target_exam==="pspo"?0.6:5)))))}</div>
+       <div class="bar" style="margin-top:6px"><i style="width:${Math.min(100,s.seen/s.need*100)}%;background:${s.status==="done"?"var(--ok)":"var(--primary)"}"></i></div>`;
+    btn=`<button class="btn btn-o" onclick="trilhaGo('topic','${s.topic}')">Praticar</button>`}
+  return `<div class="card" style="display:flex;gap:12px;align-items:flex-start;${cls}"><div style="font-size:20px;line-height:1.2">${icon}</div>
+    <div style="flex:1;min-width:0"><div class="small muted">Passo ${i+1}</div><b>${esc(t)}</b><div class="small muted" style="margin-top:2px">${d}</div></div><div>${btn}</div></div>`;
+}
+function trilhaGo(mode,topic){
+  if(EX.id!==prof.target_exam){EX=EXAMS[prof.target_exam];LS.set("gh-exam",EX.id)}
+  if(mode==="real")return openReal();
+  if(mode==="topic")return startMode("topic",{topics:[topic],count:10});
+  if(mode==="adaptive")return startMode("adaptive",{count:20});
+  startMode(mode);
+}
+let trilhaEdit=false;
+function trilhaSetup(){
+  const p=prof||{target_exam:EX.id,hours_per_week:6},ex=p.target_exam;
+  return `<div class="card"><h2>${prof?"Ajustar minha trilha":"Monte sua trilha"}</h2>
+    <p class="small muted" style="margin:4px 0 14px">A trilha organiza o que estudar primeiro, de acordo com o peso de cada matéria na prova e com os seus erros e acertos. Ela se atualiza sozinha a cada simulado.</p>
+    <form onsubmit="submitTrilha(event)">
+      <label class="field"><span>Qual prova você vai fazer?</span>
+        <select name="ex" onchange="this.form.querySelector('#areaBox').style.display=this.value==='bacen-tecnico'?'block':'none'" style="width:100%;padding:12px;border-radius:12px;border:1.5px solid var(--border);background:var(--card);color:var(--fg);font-size:16px">
+          ${Object.values(EXAMS).map(e=>`<option value="${e.id}" ${e.id===ex?"selected":""}>${e.name}</option>`).join("")}
+        </select></label>
+      <div id="areaBox" style="display:${ex==="bacen-tecnico"?"block":"none"}"><label class="field"><span>Área do Técnico</span>
+        <select name="area" style="width:100%;padding:12px;border-radius:12px;border:1.5px solid var(--border);background:var(--card);color:var(--fg);font-size:16px">
+          ${Object.entries(AREAS["bacen-tecnico"]).map(([k,v])=>`<option value="${k}" ${p.area===k?"selected":""}>${v.name}</option>`).join("")}
+        </select></label></div>
+      <label class="field"><span>Data da prova (opcional)</span><input type="date" name="dt" value="${p.exam_date||""}"></label>
+      <label class="field"><span>Quantas horas por semana você consegue estudar?</span><input type="number" name="h" min="1" max="80" value="${p.hours_per_week||6}"></label>
+      <div class="row"><button class="btn btn-p" style="flex:1">${prof?"Salvar":"Criar minha trilha"}</button>${prof?`<button type="button" class="btn btn-o" onclick="trilhaEdit=false;render()">Cancelar</button>`:""}</div>
+    </form></div>`;
+}
+function submitTrilha(ev){ev.preventDefault();const f=ev.target;
+  const p={target_exam:f.ex.value,area:f.ex.value==="bacen-tecnico"?f.area.value:null,exam_date:f.dt.value||null,hours_per_week:parseInt(f.h.value)||6};
+  saveProfile(p);trilhaEdit=false;EX=EXAMS[p.target_exam];LS.set("gh-exam",EX.id);render();window.scrollTo(0,0)}
+function Trilha(){
+  if(!prof||!prof.target_exam||trilhaEdit)return trilhaSetup();
+  const T=buildTrilha(prof),ex=EXAMS[prof.target_exam],ar=AREAS[prof.target_exam]&&prof.area?AREAS[prof.target_exam][prof.area].name:null;
+  const p=Math.round(T.doneN/T.total*100);
+  return `<div class="card"><div class="row"><div><div class="small muted">Minha trilha</div><h2>${ex.name}${ar?` · ${esc(ar.split(" · ")[0])}`:""}</h2>
+      <div class="small muted">${T.hasDate?`${T.weeks} semana${T.weeks>1?"s":""} até a prova`:"Sem data definida · plano de 8 semanas"} · ${prof.hours_per_week||6}h por semana</div></div>
+      <div class="spacer"></div><button class="btn btn-g small" onclick="trilhaEdit=true;render()">Ajustar</button></div>
+    <div class="bar" style="margin-top:12px;height:10px"><i style="width:${p}%;background:var(--primary)"></i></div>
+    <div class="small muted" style="margin-top:6px">${T.doneN} de ${T.total} passos concluídos (${p}%)</div></div>
+  <div class="section"><h2>Foco desta semana</h2><div class="card">
+    ${T.focus.length?`<p class="small">Matérias: <b>${T.focus.map(s=>esc(TOPICS[s.topic].short)).join(", ")}</b></p>`:`<p class="small">Todas as matérias concluídas. Agora é manter o ritmo com simulados e provas reais. 💪</p>`}
+    <p class="small muted" style="margin-top:6px">Ritmo sugerido: cerca de <b>${T.qPerDay} questões por dia</b>, revisando as explicações dos erros.</p>
+    ${T.focus[0]?`<button class="btn btn-p" style="margin-top:10px" onclick="trilhaGo('topic','${T.focus[0].topic}')">Começar por ${esc(TOPICS[T.focus[0].topic].short)}</button>`:""}
+  </div></div>
+  <div class="section"><h2>Ranking</h2>${rankCard(prof.target_exam)}</div>
+  <div class="section"><h2>Passo a passo</h2><div class="grid" style="gap:10px">${T.steps.map(stepCard).join("")}</div></div>`;
+}
+/* ----- ranking anônimo ----- */
+const rankCache={};
+async function loadRank(examId){
+  if(!sb||!user)return;
+  try{const {data,error}=await sb.rpc("ranking",{p_exam:examId});if(!error){rankCache[examId]={...data,at:Date.now()};const el=document.getElementById("rank-"+examId);if(el)el.outerHTML=rankCard(examId,true)}}catch(e){}
+}
+function rankCard(examId,fromLoad){
+  const r=rankCache[examId];
+  if(!fromLoad&&(!r||Date.now()-r.at>60000))setTimeout(()=>loadRank(examId),0);
+  if(!sb||!user)return `<div class="card small muted" id="rank-${examId}">Entre na sua conta para ver sua posição.</div>`;
+  if(!r)return `<div class="card small muted" id="rank-${examId}">Calculando sua posição…</div>`;
+  if(!r.me){const falta=Math.max(0,20-(r.my_answered||0));
+    return `<div class="card" id="rank-${examId}"><b>Você ainda não está no ranking de ${EXAMS[examId].short}</b><div class="small muted">Responda mais ${falta} ${falta===1?"item":"itens"} para entrar. ${r.total?`Hoje há ${r.total} ${r.total===1?"pessoa":"pessoas"} no ranking, com média de ${String(r.avg).replace(".",",")}% de acerto.`:""}</div></div>`}
+  const top=r.total>1?Math.max(1,Math.round(r.me.pos/r.total*100)):100;
+  return `<div class="card" id="rank-${examId}">
+    <div class="row"><div style="font-size:34px;font-weight:800;color:var(--primary)">${r.me.pos}º</div>
+      <div><b>de ${r.total} ${r.total===1?"pessoa":"pessoas"} em ${EXAMS[examId].short}</b><div class="small muted">Seu acerto: <b>${String(r.me.acc).replace(".",",")}%</b> em ${r.me.answered} itens · média do app: ${String(r.avg).replace(".",",")}%${r.total>1?` · você está no top ${top}%`:""}</div></div></div>
+    <div style="margin-top:12px">${r.top.map(x=>`<div class="row" style="padding:5px 8px;border-radius:8px;gap:10px;flex-wrap:nowrap;${x.me?"background:var(--primary-soft);font-weight:700":""}"><span style="min-width:34px">${x.pos}º</span><span style="flex:1">${x.me?"Você":"Participante anônimo"}</span><span class="small muted">${x.answered} itens</span><b>${String(x.acc).replace(".",",")}%</b></div>`).join("")}</div>
+    <p class="small muted" style="margin-top:8px">Ranking pela taxa de acerto em todos os modos dessa prova. Nomes e e-mails nunca são exibidos; entra quem respondeu pelo menos 20 itens.</p></div>`;
+}
+
 function examSwitch(){
   return `<div class="seg" style="justify-content:center;margin-bottom:6px">${Object.values(EXAMS).map(e=>`<button class="${e.id===EX.id?"on":""}" onclick="setExam('${e.id}')">${e.short}</button>`).join("")}</div>`;
 }
@@ -1000,6 +1138,8 @@ function Home(){
     <div class="stat"><div class="v">${OFFICIAL.minutes}</div><div class="l">Minutos</div></div>
     <div class="stat"><div class="v">${OFFICIAL.pass}%</div><div class="l">${EX.bacen?"Meta de acertos":"Para aprovação"}</div></div>
   </div>
+  ${user?`<div class="section">${prof&&prof.target_exam?(()=>{const T=buildTrilha(prof);const nx=T.steps.find(s=>s.status!=="done");return `<div class="card row"><div><div class="small muted">Minha trilha · ${EXAMS[prof.target_exam].short}</div><b>${T.doneN} de ${T.total} passos concluídos</b><div class="small muted">Próximo: ${nx?esc(nx.kind==="topic"?TOPICS[nx.topic].short:nx.kind==="diag"?"Diagnóstico inicial":nx.kind==="real"?"Prova real":"Simulado"):"tudo concluído 🎉"}</div></div><div class="spacer"></div><button class="btn btn-p" onclick="go('trilha')">Abrir trilha</button></div>`})():`<div class="card row"><div><b>Monte sua trilha de estudos</b><div class="small muted">Diga qual prova vai fazer e o app organiza o que estudar primeiro.</div></div><div class="spacer"></div><button class="btn btn-p" onclick="go('trilha')">Criar trilha</button></div>`}</div>
+  <div class="section">${rankCard(EX.id)}</div>`:""}
   ${h.length?`<div class="section"><div class="card row"><div><b>Seu progresso em ${EX.short}</b><div class="small muted">${h.length} simulado${h.length>1?"s":""} feito${h.length>1?"s":""} · melhor nota ${pct(best)}</div></div><div class="spacer"></div><button class="btn btn-o" onclick="go('dashboard')">Ver desempenho</button></div></div>`:""}
   <div class="section"><h2>Como estudar</h2>${modeCards()}</div>
   ${bacenInfo()}
@@ -1247,6 +1387,7 @@ function Dashboard(){
     <div class="card stat"><div class="v">${pct(best)}</div><div class="l">Melhor nota</div></div>
     <div class="card stat"><div class="v">${passRate===null?"—":pct(passRate)}</div><div class="l">Aprovação (oficial)</div></div>
   </div>
+  <div class="section"><h2>Ranking</h2>${rankCard(EX.id)}</div>
   <div class="section"><h2>Evolução</h2><div class="card">${chart}<div class="legend"><span><i style="background:var(--primary);border-radius:50%"></i>Simulado oficial</span><span><i style="border:2px solid var(--primary);border-radius:50%"></i>Outros modos</span><span><i style="background:var(--ok)"></i>Linha de corte 85%</span></div></div></div>
   <div class="section"><h2>Acertos por área</h2><div class="card">
     ${tList.map(([t,v])=>{const p=v.n?v.c/v.n*100:0;return `<div class="bar-row"><div class="top"><span>${esc(TOPICS[t].label)}</span><b>${v.n?pct(p):"—"} <span class="muted small">(${v.c}/${v.n})</span></b></div><div class="bar"><i style="width:${p}%;background:${v.n?color(p):"transparent"}"></i></div></div>`}).join("")}
