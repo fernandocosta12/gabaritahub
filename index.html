@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GabaritaHub — Simulado PSPO I</title>
+<meta name="description" content="Simule a prova PSPO I: 80 questões, 60 minutos, 85% para aprovação. Funciona offline.">
+<meta name="theme-color" content="#4f46e5">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{
+  --bg:#f7f7fb;--card:#fff;--fg:#14142b;--muted:#6b6b85;--border:#e4e4ee;
+  --primary:#4f46e5;--primary-fg:#fff;--primary-soft:#eef0ff;
+  --ok:#16a34a;--ok-soft:#e8f8ee;--bad:#dc2626;--bad-soft:#fdecec;--warn:#d97706;--warn-soft:#fff4e0;
+  --radius:16px;--shadow:0 1px 2px rgba(20,20,43,.05),0 4px 16px rgba(20,20,43,.05);
+}
+[data-theme="dark"]{
+  --bg:#0e0e16;--card:#181824;--fg:#ececf5;--muted:#9a9ab3;--border:#2a2a3c;
+  --primary:#818cf8;--primary-fg:#0e0e16;--primary-soft:#23233a;
+  --ok:#4ade80;--ok-soft:#14261c;--bad:#f87171;--bad-soft:#2c1717;--warn:#fbbf24;--warn-soft:#2b2312;
+  --shadow:none;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--fg);line-height:1.5;min-height:100vh;padding-bottom:env(safe-area-inset-bottom)}
+button{font:inherit;color:inherit;cursor:pointer;border:none;background:none}
+a{color:var(--primary)}
+.wrap{max-width:860px;margin:0 auto;padding:0 16px}
+header.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
+header.top .wrap{display:flex;align-items:center;gap:8px;height:56px}
+.logo{display:flex;align-items:center;gap:8px;font-weight:700;font-size:17px}
+.logo .mk{width:28px;height:28px;border-radius:8px;background:var(--primary);color:var(--primary-fg);display:grid;place-items:center;font-size:12px;font-weight:800}
+nav.links{margin-left:auto;display:flex;gap:2px}
+nav.links button{padding:8px 10px;border-radius:10px;font-size:14px;color:var(--muted)}
+nav.links button.on{color:var(--fg);background:var(--primary-soft)}
+.icon-btn{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;color:var(--muted);font-size:18px}
+.icon-btn:hover{background:var(--primary-soft)}
+main{padding:20px 0 60px}
+h1{font-size:clamp(28px,6vw,46px);line-height:1.12;letter-spacing:-.02em}
+h2{font-size:22px;letter-spacing:-.01em}
+h3{font-size:16px}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+.grid{display:grid;gap:12px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.g4{grid-template-columns:repeat(2,1fr)}
+@media(min-width:640px){.g4{grid-template-columns:repeat(4,1fr)}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 18px;border-radius:12px;font-weight:600;font-size:15px;transition:transform .05s,opacity .15s}
+.btn:active{transform:scale(.98)}
+.btn-p{background:var(--primary);color:var(--primary-fg)}
+.btn-o{border:1px solid var(--border);background:var(--card)}
+.btn-g{color:var(--muted)}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.btn-block{width:100%}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;border:1px solid var(--border);background:var(--card);font-size:13px;color:var(--muted)}
+.hero{text-align:center;padding:36px 0 28px}
+.hero p.lead{font-size:17px;color:var(--muted);max-width:620px;margin:14px auto 0}
+.hero .cta{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:24px}
+.hl{color:var(--primary)}
+.stat .v{font-size:28px;font-weight:800}
+.stat .l{font-size:13px;color:var(--muted)}
+.mode{display:flex;gap:14px;align-items:flex-start;text-align:left;width:100%;transition:border-color .15s}
+.mode:hover{border-color:var(--primary)}
+.mode .ic{flex:none;width:42px;height:42px;border-radius:12px;background:var(--primary-soft);color:var(--primary);display:grid;place-items:center;font-size:20px}
+.mode .t{font-weight:700}
+.mode .d{font-size:14px;color:var(--muted);margin-top:2px}
+.section{margin-top:28px}
+.section>h2{margin-bottom:12px}
+/* exam */
+.exam-bar{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.timer{font-variant-numeric:tabular-nums;font-weight:700;padding:6px 12px;border-radius:10px;background:var(--primary-soft);color:var(--primary)}
+.timer.low{background:var(--bad-soft);color:var(--bad)}
+.progress{height:6px;border-radius:99px;background:var(--border);overflow:hidden}
+.progress>i{display:block;height:100%;background:var(--primary);transition:width .25s}
+.qtag{font-size:12px;font-weight:600;color:var(--primary);text-transform:uppercase;letter-spacing:.04em}
+.qtext{font-size:18px;font-weight:600;margin:8px 0 16px;line-height:1.45}
+.opt{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;padding:14px;border:1.5px solid var(--border);border-radius:12px;background:var(--card);margin-bottom:10px;font-size:15px;transition:border-color .12s,background .12s}
+.opt:hover{border-color:color-mix(in srgb,var(--primary) 50%,var(--border))}
+.opt .mk{flex:none;width:22px;height:22px;border:2px solid var(--border);border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;margin-top:1px}
+.opt.multi .mk{border-radius:6px}
+.opt.sel{border-color:var(--primary);background:var(--primary-soft)}
+.opt.sel .mk{border-color:var(--primary);background:var(--primary);color:var(--primary-fg)}
+.opt.right{border-color:var(--ok);background:var(--ok-soft)}
+.opt.right .mk{border-color:var(--ok);background:var(--ok);color:#fff}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.opt.wrong .mk{border-color:var(--bad);background:var(--bad);color:#fff}
+.opt.locked{pointer-events:none}
+.explain{border-radius:12px;padding:14px;margin-top:6px;font-size:14px}
+.explain.ok{background:var(--ok-soft);border:1px solid color-mix(in srgb,var(--ok) 40%,transparent)}
+.explain.bad{background:var(--bad-soft);border:1px solid color-mix(in srgb,var(--bad) 40%,transparent)}
+.explain b{display:block;margin-bottom:4px}
+.exam-nav{display:flex;gap:10px;margin-top:18px}
+.exam-nav .btn{flex:1}
+.navgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:6px}
+.navgrid button{height:40px;border-radius:10px;border:1px solid var(--border);background:var(--card);font-size:13px;font-weight:600;position:relative}
+.navgrid button.ans{background:var(--primary-soft);border-color:var(--primary);color:var(--primary)}
+.navgrid button.cur{outline:2px solid var(--primary);outline-offset:1px}
+.navgrid button.flag::after{content:"";position:absolute;top:4px;right:4px;width:7px;height:7px;border-radius:50%;background:var(--warn)}
+.navgrid button.r{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.navgrid button.w{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:10px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+/* result */
+.score-ring{width:150px;height:150px;margin:0 auto}
+.badge{display:inline-block;padding:6px 14px;border-radius:999px;font-weight:700;font-size:14px}
+.badge.ok{background:var(--ok-soft);color:var(--ok)}
+.badge.bad{background:var(--bad-soft);color:var(--bad)}
+.bar-row{margin-bottom:12px}
+.bar-row .top{display:flex;justify-content:space-between;font-size:14px;gap:10px}
+.bar{height:8px;border-radius:99px;background:var(--border);overflow:hidden;margin-top:5px}
+.bar>i{display:block;height:100%;border-radius:99px}
+.hist-item{display:flex;align-items:center;gap:12px;width:100%;text-align:left}
+.hist-item .sc{font-size:20px;font-weight:800;min-width:62px}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:12px;border:1px solid var(--border);border-radius:12px;background:var(--card);cursor:pointer}
+.chk input{margin-top:4px;accent-color:var(--primary);width:18px;height:18px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{padding:8px 14px;border-radius:10px;border:1px solid var(--border);background:var(--card);font-weight:600;font-size:14px}
+.seg button.on{background:var(--primary);color:var(--primary-fg);border-color:var(--primary)}
+.empty{text-align:center;padding:40px 16px;color:var(--muted)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.spacer{flex:1}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;z-index:99;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+@media(min-width:640px){.modal-bg{align-items:center}}
+.modal{background:var(--card);width:100%;max-width:520px;border-radius:20px 20px 0 0;padding:20px;max-height:85vh;overflow:auto}
+@media(min-width:640px){.modal{border-radius:20px}}
+.avatar{width:34px;height:34px;border-radius:50%;background:var(--primary);color:var(--primary-fg);display:grid;place-items:center;font-weight:800;font-size:14px;position:relative}
+.avatar .dot{position:absolute;right:-1px;bottom:-1px;width:10px;height:10px;border-radius:50%;border:2px solid var(--bg);background:var(--ok)}
+.avatar .dot.off{background:var(--warn)}
+.avatar .dot.busy{background:var(--muted)}
+.auth{max-width:420px;margin:20px auto 0}
+.field{display:block;margin-bottom:12px}
+.field span{display:block;font-size:13px;font-weight:600;margin-bottom:5px}
+.field input{width:100%;padding:12px 14px;border-radius:12px;border:1.5px solid var(--border);background:var(--card);color:var(--fg);font:inherit;font-size:16px}
+.field input:focus{outline:none;border-color:var(--primary)}
+.tabs{display:flex;background:var(--primary-soft);border-radius:12px;padding:4px;margin-bottom:16px}
+.tabs button{flex:1;padding:9px;border-radius:9px;font-weight:600;font-size:14px;color:var(--muted)}
+.tabs button.on{background:var(--card);color:var(--fg);box-shadow:var(--shadow)}
+.msg{padding:10px 12px;border-radius:10px;font-size:14px;margin-bottom:12px}
+.msg.err{background:var(--bad-soft);color:var(--bad)}
+.msg.ok{background:var(--ok-soft);color:var(--ok)}
+footer{border-top:1px solid var(--border);padding:22px 0;color:var(--muted);font-size:13px;text-align:center}
+.mobile-nav{display:none}
+@media(max-width:560px){
+  nav.links{display:none}
+  .mobile-nav{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:30;background:var(--card);border-top:1px solid var(--border);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+  .mobile-nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--muted);padding:6px 0;border-radius:10px}
+  .mobile-nav button span{font-size:19px;line-height:1}
+  .mobile-nav button.on{color:var(--primary)}
+  main{padding-bottom:90px}
+  body.in-exam .mobile-nav{display:none}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <button class="logo" onclick="go('home')"><span class="mk">GH</span>GabaritaHub</button>
+    <nav class="links" id="navLinks">
+      <button data-v="home" onclick="go('home')">Início</button>
+      <button data-v="setup" onclick="go('setup')">Simulados</button>
+      <button data-v="history" onclick="go('history')">Histórico</button>
+      <button data-v="dashboard" onclick="go('dashboard')">Desempenho</button>
+    </nav>
+    <button class="icon-btn" id="themeBtn" title="Alternar tema" onclick="toggleTheme()">◐</button>
+    <span id="acct"></span>
+  </div>
+</header>
+
+<main><div class="wrap" id="app"></div></main>
+
+<nav class="mobile-nav" id="mobileNav">
+  <button data-v="home" onclick="go('home')"><span>⌂</span>Início</button>
+  <button data-v="setup" onclick="go('setup')"><span>▶</span>Simulados</button>
+  <button data-v="history" onclick="go('history')"><span>☰</span>Histórico</button>
+  <button data-v="dashboard" onclick="go('dashboard')"><span>▦</span>Desempenho</button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===================== DADOS ===================== */
+const TOPICS = {
+  "scrum-framework":{label:"Entendendo e Aplicando o Framework Scrum",short:"Framework Scrum",desc:"Papéis, eventos, artefatos, compromissos, pilares empíricos, valores do Scrum.",ref:"Scrum Guide 2020 — Teoria, Time Scrum, Eventos, Artefatos"},
+  "people-teams":{label:"Desenvolvendo Pessoas e Times",short:"Pessoas e Times",desc:"Auto-gerenciamento, cross-funcionalidade, facilitação, coaching do time.",ref:"Scrum Guide 2020 — O Time Scrum"},
+  "managing-products":{label:"Gerenciando Produtos com Agilidade",short:"Gestão de Produto",desc:"Visão de produto, estratégia, foco no produto sobre projeto, Product Ownership.",ref:"Product Owner Learning Path — Scrum.org"},
+  "value-delivery":{label:"Valor e Entrega Profissional",short:"Valor e Entrega",desc:"Definição de valor, métricas, EBM, entrega frequente, Definition of Done.",ref:"EBM Guide + Scrum Guide 2020 — Incremento & Done"},
+  "product-backlog":{label:"Gerenciamento do Product Backlog",short:"Product Backlog",desc:"Refinamento, ordenação, itens claros, Product Goal, transparência.",ref:"Scrum Guide 2020 — Product Backlog & Product Goal"},
+  "stakeholders":{label:"Stakeholders e Clientes",short:"Stakeholders",desc:"Engajamento de stakeholders, colaboração, feedback, hipóteses.",ref:"PO Learning Path — Stakeholders & Customers"},
+  "evolving-org":{label:"Evoluindo a Organização Ágil",short:"Organização Ágil",desc:"Mudança organizacional, escala, cultura empírica, remoção de impedimentos sistêmicos.",ref:"Evidence-Based Management + Nexus"}
+};
+
+// Banco autoral no estilo PSPO I (Scrum Guide 2020). [id, tópico, múltipla?, pergunta, opções, corretas, explicação]
+const RAW = [
+["sf-001","scrum-framework",0,"Qual é o propósito da Sprint Review segundo o Scrum Guide 2020?",["Inspecionar como o time trabalhou e planejar melhorias no processo.","Inspecionar o Incremento e adaptar o Product Backlog, se necessário, com base no que foi feito.","Aprovar formalmente cada item entregue para liberar o pagamento.","Demonstrar apenas software funcionando aos patrocinadores."],[1],"A Sprint Review inspeciona o resultado da Sprint e determina adaptações futuras no Product Backlog. É uma reunião de trabalho, não apenas demo, e envolve Time Scrum e stakeholders."],
+["sf-002","scrum-framework",0,"Quem é responsável por gerenciar o Product Backlog?",["O Scrum Master, com apoio do Product Owner.","Os Developers, pois entendem a viabilidade técnica.","O Product Owner.","O time inteiro em conjunto, por consenso."],[2],"O Product Owner é responsável pelo gerenciamento eficaz do Product Backlog, mesmo que possa delegar o trabalho. A prestação de contas permanece com o PO."],
+["sf-003","scrum-framework",1,"Quais são os três pilares do empirismo no Scrum? (Escolha três)",["Transparência","Comprometimento","Inspeção","Adaptação","Coragem"],[0,2,3],"Os pilares do empirismo são Transparência, Inspeção e Adaptação. Comprometimento e Coragem são valores do Scrum, não pilares."],
+["sf-004","scrum-framework",0,"Qual é a duração máxima da Sprint Planning para uma Sprint de um mês?",["2 horas","4 horas","8 horas","Não há limite formal"],[2],"A Sprint Planning tem duração máxima de 8 horas para uma Sprint de um mês. Sprints menores geralmente têm eventos proporcionalmente menores."],
+["sf-005","scrum-framework",0,"Durante a Sprint, um stakeholder importante pede que o Product Owner adicione um novo item que altera o objetivo da Sprint. O que deve acontecer?",["O PO deve aceitar e o time reordena o Sprint Backlog imediatamente.","O PO discute com o Time Scrum; se o Sprint Goal se tornar obsoleto, apenas o PO pode cancelar a Sprint.","O Scrum Master decide se aceita o pedido.","O time termina a Sprint atual e adiciona o item na próxima Sprint Planning."],[1],"Somente o Product Owner tem autoridade para cancelar uma Sprint, o que ocorre quando o Sprint Goal se torna obsoleto. Escopo pode ser negociado com Developers desde que o Sprint Goal seja mantido."],
+["sf-006","scrum-framework",0,"O Sprint Goal é criado:",["Antes da Sprint Planning pelo Product Owner sozinho.","Durante a Sprint Planning, pelo Time Scrum.","Após a Sprint Review, olhando o que foi entregue.","Pelo Scrum Master ao facilitar o time."],[1],"O Sprint Goal é o compromisso do Sprint Backlog e é criado durante a Sprint Planning pelo Time Scrum inteiro."],
+["sf-007","scrum-framework",0,"Qual é o compromisso associado ao Incremento?",["Definition of Done","Sprint Goal","Product Goal","Definition of Ready"],[0],"Cada artefato tem um compromisso: Product Backlog → Product Goal; Sprint Backlog → Sprint Goal; Incremento → Definition of Done."],
+["sf-008","scrum-framework",0,"Quantos Incrementos podem ser criados durante uma Sprint?",["Exatamente um","Um ou mais","No máximo três","Depende do tamanho do time"],[1],"Múltiplos Incrementos podem ser criados dentro de uma Sprint. A soma dos Incrementos é apresentada na Sprint Review, mas cada Incremento pode ser entregue antes."],
+["sf-009","scrum-framework",0,"Qual afirmação sobre o Daily Scrum é verdadeira?",["É facilitado pelo Scrum Master todos os dias.","É para os Developers inspecionarem o progresso rumo ao Sprint Goal e adaptarem o Sprint Backlog.","É uma reunião de status para o Product Owner.","Deve seguir obrigatoriamente as três perguntas clássicas."],[1],"O Daily Scrum pertence aos Developers, dura 15 min, e serve para inspecionar o progresso em direção ao Sprint Goal e adaptar o plano. A estrutura é escolhida pelo time."],
+["sf-010","scrum-framework",1,"Quais são os cinco valores do Scrum? (Escolha cinco)",["Comprometimento","Foco","Abertura","Respeito","Coragem","Simplicidade","Transparência"],[0,1,2,3,4],"Comprometimento, Foco, Abertura, Respeito e Coragem. Transparência é pilar do empirismo; simplicidade é princípio ágil (Manifesto), não valor Scrum."],
+["sf-011","scrum-framework",0,"Quem tem autoridade para cancelar uma Sprint?",["O Scrum Master","O Product Owner","Os Developers, por votação","A alta gerência"],[1],"Apenas o Product Owner tem autoridade para cancelar a Sprint."],
+["sf-012","scrum-framework",0,"Qual é a duração máxima recomendada de uma Sprint?",["2 semanas","1 mês","6 semanas","Depende do produto"],[1],"As Sprints têm duração fixa de um mês ou menos, para criar consistência e limitar o risco."],
+["sf-013","scrum-framework",0,"Qual afirmação melhor descreve a relação entre Sprint Backlog e Developers?",["O Sprint Backlog é um plano do Product Owner para os Developers.","É um plano feito por e para os Developers, altamente visível.","É um contrato imutável firmado na Sprint Planning.","É gerenciado pelo Scrum Master."],[1],"O Sprint Backlog é um plano por e para os Developers, atualizado durante a Sprint conforme se aprende mais."],
+["sf-014","scrum-framework",0,"Um Time Scrum é composto por:",["Product Owner, Scrum Master, Developers e Stakeholders.","Um Product Owner, um Scrum Master e Developers.","Um Gerente de Projeto, PO e time técnico.","Um PO e um Scrum Master, com Developers opcionais."],[1],"O Time Scrum consiste em um Product Owner, um Scrum Master e Developers. Não há sub-times ou hierarquias."],
+["sf-015","scrum-framework",0,"Qual é o tamanho típico recomendado do Time Scrum?",["Menos de 5 pessoas","Tipicamente 10 ou menos pessoas","Entre 15 e 20 pessoas","Não há recomendação"],[1],"O Scrum Guide 2020 recomenda times pequenos, tipicamente 10 ou menos pessoas."],
+["sf-016","scrum-framework",0,"O que acontece com itens 'não terminados' ao final da Sprint?",["Voltam para o Product Backlog para reordenação pelo PO.","Automaticamente entram na próxima Sprint.","São considerados falha do Scrum Master.","São descartados."],[0],"Itens não concluídos voltam ao Product Backlog; o PO decide se e quando serão retomados."],
+["sf-017","scrum-framework",0,"Qual é o propósito da Sprint Retrospective?",["Planejar a próxima Sprint.","Inspecionar o Incremento com stakeholders.","Planejar formas de aumentar qualidade e eficácia do Time Scrum.","Revisar o Product Backlog em detalhe."],[2],"A Retrospective inspeciona pessoas, interações, processos, ferramentas e Definition of Done, e identifica melhorias."],
+["sf-018","scrum-framework",0,"Se o Time Scrum não tem uma Definition of Done fornecida pela organização, quem a define?",["O Product Owner sozinho.","O Scrum Master.","O Time Scrum a cria adequada ao produto.","Não é obrigatório ter Definition of Done."],[2],"Se não existe padrão organizacional, o Time Scrum cria uma DoD apropriada ao produto."],
+["sf-019","scrum-framework",0,"O Sprint Goal deve ser criado até o final de qual evento?",["Refinamento do Product Backlog","Sprint Planning","Daily Scrum do primeiro dia","Sprint Review"],[1],"O Sprint Goal é definido durante a Sprint Planning."],
+["sf-020","scrum-framework",0,"Um Incremento só pode ser adicionado ao produto quando:",["For aprovado pelo Product Owner.","Atender à Definition of Done.","Passar por revisão de qualidade externa.","Todos os itens da Sprint estiverem prontos."],[1],"O Incremento é utilizável apenas quando atende à Definition of Done. Nenhum item incompleto pode ser apresentado como Incremento."],
+["mp-001","managing-products",0,"Qual é a melhor descrição do papel do Product Owner no Scrum?",["Gerente de projeto responsável pelo cronograma e orçamento.","Responsável por maximizar o valor do produto resultante do trabalho do Time Scrum.","Responsável por escrever todas as histórias de usuário.","Representante técnico entre o cliente e os Developers."],[1],"O PO é responsável por maximizar o valor do produto. Isso é feito principalmente pela gestão eficaz do Product Backlog."],
+["mp-002","managing-products",0,"Um Product Owner deve pensar principalmente em termos de:",["Projetos com data de término.","Um produto e seu ciclo de vida contínuo.","Sprints isoladas de curto prazo.","Entregáveis contratuais."],[1],"Product Ownership é sobre produtos, não projetos. Foco no valor entregue ao longo do ciclo de vida do produto."],
+["mp-003","managing-products",0,"Qual afirmação sobre a visão do produto está mais alinhada com o pensamento ágil?",["A visão deve ser detalhada em todos os requisitos possíveis antes do início.","A visão descreve o propósito e direção; detalhes emergem ao aprender.","A visão não é necessária se houver Product Goal.","A visão é responsabilidade do CEO, não do PO."],[1],"A visão de produto é uma direção estratégica que orienta decisões; detalhes emergem via empirismo."],
+["mp-004","managing-products",0,"Se o Product Owner delega refinamento ao time, quem é responsável pelas decisões finais?",["Os Developers, pois refinaram.","O Scrum Master.","O Product Owner permanece responsável.","A gerência que aprovou."],[2],"A prestação de contas do Product Backlog nunca sai do Product Owner, mesmo com delegação."],
+["mp-005","managing-products",0,"Qual métrica é MAIS útil para o Product Owner avaliar o sucesso do produto?",["Velocity do time","Número de story points entregues","Impacto de resultados nos clientes/usuários (outcomes)","Número de linhas de código escritas"],[2],"PO deve focar em outcomes (impacto/valor real) mais do que em outputs (produção). Velocity é métrica interna do time."],
+["mp-006","managing-products",0,"Ao considerar entrar em um novo mercado, o Product Owner deveria primeiro:",["Contratar consultoria externa para especificar tudo.","Formular hipóteses e validá-las com experimentos pequenos.","Escrever um plano detalhado de 12 meses.","Iniciar desenvolvimento completo assim que possível."],[1],"Product discovery ágil é feito por hipóteses e experimentação empírica para reduzir risco de investir em algo sem valor."],
+["mp-007","managing-products",0,"Product Goal é:",["O compromisso do Product Backlog descrevendo um estado futuro do produto.","A meta comercial anual da empresa.","Uma coleção de Sprint Goals.","Sinônimo de roadmap trimestral."],[0],"Product Goal é o compromisso associado ao Product Backlog. Descreve um estado futuro do produto que serve de alvo para o Time Scrum."],
+["mp-008","managing-products",0,"Quando o Time Scrum deve começar a trabalhar em um novo Product Goal?",["Assim que atingir ou abandonar o anterior.","No início de cada ano fiscal.","Sempre a cada 3 Sprints.","Nunca — o Product Goal é fixo."],[0],"O Time Scrum deve cumprir (ou abandonar) um Product Goal antes de assumir o próximo."],
+["mp-009","managing-products",0,"Um novo PO recebe um Product Backlog gigante com 500 itens muito detalhados. O que deve fazer PRIMEIRO?",["Estimar todos os itens junto com os Developers.","Entender a visão/Product Goal e reordenar/depurar itens que não agregam valor.","Executar todos os itens em ordem de chegada.","Solicitar mais Developers."],[1],"Um backlog inflado geralmente carrega desperdício. Foco em valor, Product Goal e ordenação empírica é prioridade."],
+["mp-010","managing-products",0,"Qual afirmação sobre 'output vs outcome' é correta?",["Output é o mais importante para o PO.","Outcome é a mudança de comportamento ou valor gerado; output é o que foi entregue.","Ambos são sinônimos.","Outcome é medido em story points."],[1],"Outcomes representam o valor/mudança real; outputs são apenas entregas. POs eficazes maximizam outcomes."],
+["pb-001","product-backlog",0,"O Product Backlog é:",["Uma lista completa e final de tudo que será feito.","Uma lista emergente e ordenada do que é necessário para melhorar o produto.","Uma lista técnica gerenciada pelos Developers.","Uma lista de tarefas da Sprint atual."],[1],"Product Backlog é uma lista emergente, ordenada e única fonte de trabalho realizado pelo Time Scrum."],
+["pb-002","product-backlog",0,"Refinamento do Product Backlog:",["É um evento formal do Scrum com duração máxima.","É uma atividade contínua feita conforme necessário, tipicamente <=10% da capacidade dos Developers.","Só pode ser feito pelo Product Owner.","Deve consumir toda a Sprint Planning."],[1],"Refinamento é atividade contínua, não evento. O Scrum Guide sugere que ocupe até 10% da capacidade dos Developers."],
+["pb-003","product-backlog",0,"Qual afirmação sobre a ordenação do Product Backlog é MAIS correta?",["Deve ser ordenado por complexidade técnica.","O PO decide a ordenação considerando valor, risco, dependências e outros fatores.","Ordenação é sempre por prioridade do maior stakeholder.","Deve ser feita em ordem alfabética."],[1],"O PO ordena o backlog para maximizar valor, considerando múltiplos fatores: valor, risco, aprendizagem, dependências."],
+["pb-004","product-backlog",0,"Itens de Product Backlog prontos para Sprint Planning tendem a ser:",["Grandes, para caber a Sprint inteira.","Pequenos o suficiente para serem terminados em uma Sprint.","Escritos em formato técnico apenas.","Estimados em horas."],[1],"Itens são considerados 'ready' quando são pequenos e claros o suficiente para caber em uma Sprint."],
+["pb-005","product-backlog",0,"Um Developer sugere ao PO reordenar um item para primeiro porque é tecnicamente fácil. O PO deve:",["Aceitar imediatamente.","Rejeitar — apenas critérios de negócio importam.","Considerar o input; a decisão final de ordenação é do PO, mas fatores técnicos são legítimos.","Levar à votação com os stakeholders."],[2],"PO deve colaborar com Developers e considerar tudo que afete valor entregue, incluindo custo/complexidade técnica. Decisão final permanece com o PO."],
+["pb-006","product-backlog",0,"Estimativas de itens do Product Backlog são feitas por:",["Product Owner","Scrum Master","Developers, que executarão o trabalho","Comitê de arquitetos externo"],[2],"Quem faz o trabalho estima o trabalho. Developers dimensionam os itens; PO pode influenciar via trade-offs."],
+["pb-007","product-backlog",0,"Múltiplos Times Scrum trabalhando no mesmo produto devem usar:",["Um Product Backlog por time.","Um único Product Backlog para o produto.","Nenhum backlog — priorizam ad-hoc.","Backlogs sincronizados por gerente de programa."],[1],"Vários times no mesmo produto compartilham um único Product Backlog, com um Product Owner e um Product Goal."],
+["pb-008","product-backlog",0,"Um item de Product Backlog considerado 'refinado' possui, entre outras coisas:",["Design completo, casos de teste automatizados e código pronto.","Descrição clara, valor entendido, tamanho apropriado, discutido pelo time.","Assinatura formal do stakeholder.","Documento técnico UML detalhado."],[1],"Refinamento traz clareza, ordenação, quebra e detalhamento — sem burocracia excessiva."],
+["pb-009","product-backlog",0,"Bugs identificados em produção devem:",["Ser corrigidos imediatamente sem entrar no backlog.","Entrar no Product Backlog e serem ordenados pelo PO junto aos demais itens.","Serem tratados em Sprint separada.","Serem responsabilidade do Scrum Master."],[1],"Bugs são trabalho do produto e vivem no Product Backlog para transparência e ordenação."],
+["pb-010","product-backlog",0,"Se durante a Sprint o PO percebe que um item selecionado se tornou desnecessário, ele pode:",["Cancelar a Sprint imediatamente.","Conversar com os Developers e removê-lo do Sprint Backlog se não comprometer o Sprint Goal.","Nada — o Sprint Backlog é imutável.","Substituir por outro item sem consultar o time."],[1],"O escopo pode ser negociado entre PO e Developers durante a Sprint desde que o Sprint Goal seja preservado."],
+["vd-001","value-delivery",0,"No Evidence-Based Management (EBM), Current Value mede:",["Quanto valor o produto entrega HOJE aos clientes e à organização.","Valor futuro projetado após um roadmap.","Custo total de propriedade.","Velocity do time."],[0],"Current Value indica valor entregue no presente. Outras KVAs: Unrealized Value, Time-to-Market, Ability to Innovate."],
+["vd-002","value-delivery",0,"Qual KVA (Key Value Area) mede quão rapidamente o time entrega novas capacidades ou aprendizados?",["Current Value","Unrealized Value","Time-to-Market","Ability to Innovate"],[2],"Time-to-Market mede a velocidade de entrega de valor. Ability to Innovate mede a capacidade de continuar entregando soluções eficazes."],
+["vd-003","value-delivery",0,"Definition of Done é:",["Uma checklist do PO para aceitar itens.","Descrição formal do estado do Incremento quando atende à qualidade requerida para o produto.","Documento contratual entre time e cliente.","Sinônimo de critérios de aceite de um item."],[1],"DoD é o compromisso do Incremento — cria transparência sobre qualidade e o que significa 'terminado'."],
+["vd-004","value-delivery",0,"Entregar frequentemente é importante porque:",["Reduz custos de compilação.","Permite feedback empírico rápido e adaptações baseadas em uso real.","É requisito contratual em Scrum.","Aumenta a velocity."],[1],"Entregas frequentes habilitam empirismo — inspeção e adaptação com base em uso real, reduzindo risco."],
+["vd-005","value-delivery",0,"Qual afirmação sobre valor no desenvolvimento de produto é mais correta?",["Valor é conhecido no início e não muda.","Valor é hipotético até ser validado por uso real.","Valor é medido apenas por receita.","Valor é subjetivo demais para ser medido."],[1],"Valor é uma hipótese que precisa ser validada empiricamente com clientes/usuários reais."],
+["vd-006","value-delivery",0,"Unrealized Value no EBM refere-se a:",["Valor perdido por defeitos.","Valor potencial adicional que poderia ser entregue no futuro se as necessidades dos usuários fossem melhor atendidas.","Valor prometido em contrato mas não entregue.","Valor do estoque de itens no backlog."],[1],"Unrealized Value é a diferença entre o valor atual e o potencial máximo — informa oportunidades futuras."],
+["vd-007","value-delivery",0,"Uma organização mede o time apenas por número de features entregues. Isso é problemático porque:",["Não incentiva foco em outcomes/valor real ao cliente.","Não incentiva velocidade.","Reduz a transparência do backlog.","Aumenta a coragem do time."],[0],"Medir só output cria feature factories. O foco deveria ser valor gerado (outcomes)."],
+["vd-008","value-delivery",0,"Um item pronto (Done) que ainda não foi liberado ao cliente:",["Já gerou valor porque cumpre a DoD.","Ainda não entregou valor — valor só existe quando é usado/entregue ao cliente.","Deve ser removido do produto.","Aumenta o Current Value automaticamente."],[1],"Valor é realizado no uso. Estoques de features prontas mas não liberadas são desperdício."],
+["pt-001","people-teams",0,"Times Scrum devem ser:",["Cross-funcionais e auto-gerenciáveis.","Especializados em uma única disciplina.","Coordenados por um gerente de projeto.","Divididos por camadas técnicas (front-end, back-end, DB)."],[0],"Times Scrum são cross-funcionais (têm todas as habilidades necessárias) e auto-gerenciáveis (decidem quem faz o quê, quando e como)."],
+["pt-002","people-teams",0,"Um Product Owner que dita tarefas aos Developers está violando qual princípio?",["Transparência","Auto-gerenciamento do Time Scrum","Definition of Done","Ordenação do backlog"],[1],"Auto-gerenciamento significa que o próprio time decide como o trabalho será feito. PO define o quê/por quê, time define como."],
+["pt-003","people-teams",0,"O que o Product Owner pode fazer para ajudar o time a entender o valor de um item?",["Descrever o resultado esperado, o usuário e o problema que resolve.","Dar prazo apertado para gerar urgência.","Manter a informação restrita para não influenciar.","Fornecer especificação técnica detalhada."],[0],"PO conecta o time ao 'por quê' — usuários, problemas, resultados esperados — para engajar e permitir boas decisões."],
+["pt-004","people-teams",0,"A responsabilidade por qualidade no Scrum é:",["Do Product Owner.","Do Scrum Master.","Do Time Scrum inteiro, com Developers responsáveis pelo Incremento.","Da área de QA/Testes."],[2],"Qualidade é responsabilidade coletiva; Developers são responsáveis por criar um Incremento que atende à DoD."],
+["pt-005","people-teams",0,"Se dois Developers discordam sobre abordagem técnica, quem decide?",["O Product Owner.","O Scrum Master, para desbloquear.","Os Developers, pois são auto-gerenciáveis.","O CTO da empresa."],[2],"Auto-gerenciamento: os Developers decidem entre si como executar o trabalho."],
+["pt-006","people-teams",0,"Um novo Time Scrum tem dificuldade em colaborar. O que um bom Product Owner faria?",["Assumir controle e distribuir tarefas.","Colaborar com o Scrum Master e ajudar promovendo transparência sobre valor e objetivos.","Substituir membros.","Reduzir escopo para 'facilitar'."],[1],"PO apoia o time colaborando, tornando o 'porquê' claro, e trabalhando com Scrum Master no desenvolvimento do time."],
+["sh-001","stakeholders",0,"Stakeholders devem ser envolvidos principalmente:",["Apenas na Sprint Review.","Continuamente, com a Sprint Review sendo um ponto formal de inspeção e adaptação.","Apenas em reuniões trimestrais.","Somente por meio do PO em documentos."],[1],"Colaboração contínua com stakeholders é essencial. Sprint Review é um evento formal para inspeção conjunta."],
+["sh-002","stakeholders",0,"Um stakeholder pede que o PO adicione um item mas ele parece de baixo valor. O PO deve:",["Aceitar sem questionar.","Rejeitar imediatamente.","Explorar o problema/necessidade e decidir com base em valor global do produto.","Encaminhar ao Scrum Master."],[2],"PO entende necessidades subjacentes; a decisão final sobre backlog é do PO, priorizando valor global."],
+["sh-003","stakeholders",0,"Feedback dos stakeholders durante a Sprint Review é usado para:",["Julgar o desempenho do time.","Adaptar o Product Backlog e alinhar sobre próximas oportunidades.","Aprovar ou reprovar itens formalmente.","Decidir o Sprint Goal da Sprint atual."],[1],"Sprint Review adapta o backlog e alinha próximos passos com base no que foi feito e feedback dos stakeholders."],
+["sh-004","stakeholders",0,"Qual é a MELHOR maneira de o PO validar uma hipótese sobre uma nova funcionalidade?",["Perguntar em uma reunião de stakeholders.","Entregar uma versão pequena e observar uso real por usuários.","Solicitar aprovação formal do comitê executivo.","Pesquisar apenas concorrentes."],[1],"Empirismo — validar hipóteses com uso real supera opiniões, mesmo de stakeholders influentes."],
+["sh-005","stakeholders",0,"Múltiplos stakeholders têm demandas conflitantes. Quem toma a decisão final sobre o que entra no backlog e em que ordem?",["Um comitê de stakeholders.","O Scrum Master neutraliza o conflito.","O Product Owner.","A área comercial."],[2],"PO é uma única pessoa (não comitê) que toma a decisão final para maximizar valor."],
+["eo-001","evolving-org",0,"Escalar Scrum com múltiplos times exige, entre outras coisas:",["Um PO por time e vários Product Backlogs.","Um único PO, um Product Backlog e um Product Goal por produto.","Um comitê de POs.","Um gerente de programa acima do Scrum."],[1],"Ao escalar, mantém-se um único Product Owner, Product Backlog e Product Goal para preservar coerência e valor."],
+["eo-002","evolving-org",0,"Uma organização insiste em relatórios detalhados que consomem 30% do tempo do time. O que fazer?",["Aceitar como custo do processo.","Aumentar velocity para compensar.","Tornar o desperdício transparente e trabalhar com Scrum Master para remover o impedimento sistêmico.","Reduzir a Sprint para 1 semana."],[2],"Impedimentos organizacionais devem ser expostos e removidos; Scrum Master atua no nível organizacional."],
+["eo-003","evolving-org",0,"Uma cultura ágil eficaz é caracterizada por:",["Controle e comando fortes.","Transparência, experimentação, aprendizado e foco no cliente.","Foco exclusivo em previsibilidade.","Menos comunicação, mais documentação."],[1],"Cultura ágil valoriza empirismo, transparência, feedback e centralidade no cliente."],
+["eo-004","evolving-org",0,"O modelo EBM ajuda a organização a:",["Medir valor entregue e tomar decisões baseadas em evidência.","Substituir o Scrum Guide.","Estimar mais precisamente com story points.","Automatizar aprovações de backlog."],[0],"EBM (Evidence-Based Management) fornece KVAs e ciclos empíricos para medir valor e melhorar organizações ágeis."],
+["eo-005","evolving-org",0,"Em ambientes complexos, planos detalhados de longo prazo:",["São essenciais para o sucesso.","Devem ser evitados em favor de horizonte curto e empirismo.","Devem ter buffer de 40%.","Devem ser aprovados pelo Scrum Master."],[1],"Em complexidade, planos detalhados de longo prazo criam falsa segurança. Empirismo em horizontes curtos é mais eficaz."],
+["sf-021","scrum-framework",0,"Se o Product Owner não está disponível durante a Sprint Planning, o time deve:",["Cancelar o evento e replanejar quando o PO puder participar.","Prosseguir sem o PO e decidir o Sprint Goal.","Deixar o Scrum Master representar o PO.","Escolher itens aleatórios do topo do backlog."],[0],"A Sprint Planning requer o Time Scrum inteiro. Sem o PO, não é possível estabelecer com clareza o objetivo e o 'porquê'."],
+["sf-022","scrum-framework",0,"Qual é a duração máxima da Sprint Review para uma Sprint de 1 mês?",["1 hora","2 horas","4 horas","8 horas"],[2],"Sprint Review: até 4 horas para Sprint de 1 mês."],
+["sf-023","scrum-framework",0,"Qual é a duração máxima da Sprint Retrospective para uma Sprint de 1 mês?",["1 hora","2 horas","3 horas","4 horas"],[2],"Sprint Retrospective: até 3 horas para Sprint de 1 mês."],
+["sf-024","scrum-framework",0,"A Sprint termina:",["Quando todos os itens são concluídos.","Quando o time atinge o Sprint Goal.","Na data planejada, sempre com duração fixa (time-box).","Quando o PO aprova o Incremento."],[2],"Sprint é time-boxed. Termina na data planejada independentemente de quantidade de itens entregues."],
+["pb-011","product-backlog",0,"Um Developer sugere adicionar débito técnico ao backlog. Isso é:",["Errado — débito técnico não pertence ao backlog.","Correto — melhorias necessárias ao produto são itens legítimos.","Correto apenas se aprovado pelo Scrum Master.","Correto apenas se afetar diretamente o cliente final."],[1],"Qualquer trabalho para melhorar o produto (incluindo débito técnico) é candidato ao Product Backlog e visível."],
+["mp-011","managing-products",0,"O PO deve MAIS provavelmente:",["Escolher trabalhar em algo que gere aprendizado ou valor rapidamente.","Priorizar itens grandes para maximizar ROI.","Sempre trabalhar no que o maior stakeholder pediu.","Executar tudo em ordem de chegada."],[0],"PO ordena visando maximizar valor e reduzir risco — aprendizado rápido e entrega de valor cedo são princípios centrais."],
+["vd-009","value-delivery",0,"Uma organização mede sucesso pelo cumprimento do plano original. Consequência provável:",["Melhoria de qualidade.","Foco excessivo em output previsto e menos em valor real.","Aumento de transparência.","Aceleração da inovação."],[1],"Medir aderência ao plano original desincentiva adaptação — comportamento anti-ágil."],
+["sh-006","stakeholders",0,"PO recebe muitos pedidos e não consegue atender todos. Melhor conduta:",["Aceitar tudo e dizer que 'está no backlog'.","Recusar tudo o que não vem do maior cliente.","Ser transparente sobre ordenação e trade-offs, focando em valor.","Delegar decisões ao Scrum Master."],[2],"Transparência sobre priorização e trade-offs é essencial para gerenciar expectativas."],
+["pt-007","people-teams",0,"O Scrum Master serve o Product Owner ajudando com:",["Escrever o Product Backlog.","Técnicas para gestão eficaz de Product Backlog, definição de Product Goal, empirismo e comunicação com stakeholders.","Priorizar por ele.","Ser gerente sobre o PO."],[1],"Scrum Master apoia o PO com técnicas, coaching e facilitação — sem tirar sua accountability."],
+["sf-025","scrum-framework",0,"Sprint Backlog inclui:",["Apenas o Sprint Goal.","Sprint Goal (o porquê), itens selecionados (o quê) e plano de entrega (o como).","Apenas itens do Product Backlog selecionados.","Tarefas técnicas e o Product Backlog completo."],[1],"Sprint Backlog = Sprint Goal + itens selecionados + plano executável dos Developers."],
+["sf-026","scrum-framework",0,"Quando o Sprint Goal é validado?",["Na Sprint Retrospective.","Na Sprint Review, ao inspecionar o Incremento com stakeholders.","Na Sprint Planning seguinte.","Não é validado."],[1],"Sprint Review inspeciona o Incremento e o progresso rumo ao Sprint Goal/Product Goal."],
+["mp-012","managing-products",0,"Um bom Product Owner passa a maior parte do tempo:",["Escrevendo especificações detalhadas.","Colaborando com stakeholders, entendendo usuários e trabalhando com o time em direção a resultados.","Aprovando código.","Preenchendo relatórios internos."],[1],"PO conecta usuários, negócio e time — foco em valor, hipóteses e colaboração."],
+["pb-012","product-backlog",0,"Se um item do topo do Product Backlog é grande demais para uma Sprint, o time deveria:",["Aceitá-lo mesmo assim e ver o que acontece.","Quebrá-lo em itens menores durante o refinamento.","Ignorá-lo e pegar o próximo.","Estender a Sprint."],[1],"Refinamento inclui decomposição de itens grandes em partes menores que caibam em uma Sprint."],
+["vd-010","value-delivery",0,"A DoD pode mudar ao longo do tempo?",["Não, é imutável.","Sim — pode e deve evoluir conforme o produto e maturidade do time.","Só o PO pode mudar.","Só se aprovada pelo cliente."],[1],"DoD evolui. Times fortalecem-na conforme aprendem a entregar com mais qualidade."],
+["eo-006","evolving-org",0,"Ao introduzir Scrum em uma organização tradicional, o maior desafio geralmente é:",["Aprender a terminologia.","Mudar mindset, cultura e sistemas de gestão para suportar empirismo e auto-gerenciamento.","Instalar ferramentas.","Contratar Scrum Masters certificados."],[1],"Adoção real requer mudança cultural e sistêmica, não apenas prática de eventos."],
+["sh-007","stakeholders",0,"Colaboração com clientes é um valor do Manifesto Ágil que enfatiza:",["Contratos rigorosos para proteger ambos os lados.","Parceria contínua sobre negociação contratual detalhada.","Menor envolvimento do cliente após o kickoff.","Delegar contato ao PO exclusivamente."],[1],"'Colaboração com o cliente mais que negociação de contratos' — parceria contínua gera melhores produtos."],
+["sf-027","scrum-framework",0,"Qual afirmação sobre eventos do Scrum é MAIS correta?",["Podem ser combinados em uma única reunião semanal.","Cada evento cria oportunidade formal de inspecionar e adaptar.","São opcionais.","Servem principalmente para reportar status à gerência."],[1],"Eventos existem para materializar transparência, inspeção e adaptação."],
+["pt-008","people-teams",0,"Auto-gerenciamento no Scrum Guide 2020 substituiu o termo:",["Auto-organização","Auto-suficiência","Auto-avaliação","Auto-planejamento"],[0],"O Scrum Guide 2020 substituiu 'auto-organização' por 'auto-gerenciamento' para enfatizar que o time também decide o que fazer."],
+["mp-013","managing-products",0,"PO detecta que uma feature entregue teve baixa adoção. Ação MAIS alinhada com empirismo:",["Ignorar — já foi entregue.","Investigar causas, formular novas hipóteses e adaptar o Product Backlog.","Culpar os Developers.","Solicitar promoção da feature ao marketing."],[1],"Empirismo: inspecionar resultado real, aprender e adaptar. Baixa adoção é dado valioso."],
+["vd-011","value-delivery",0,"Entregar um Incremento potencialmente utilizável significa que ele:",["Foi liberado ao cliente.","Atende à DoD e poderia ser liberado, ainda que a decisão de liberação seja do PO.","Está pronto para produção sem testes.","Passou por aprovação do Scrum Master."],[1],"Incremento utilizável cumpre a DoD; PO decide sobre liberação."],
+["sf-028","scrum-framework",0,"Qual afirmação sobre Sprints consecutivas é verdadeira?",["Uma nova Sprint começa imediatamente após a conclusão da anterior.","Há pausa de uma semana entre Sprints.","Novas Sprints só começam se PO aprovar formalmente.","Sprints podem ficar suspensas indefinidamente."],[0],"Uma nova Sprint começa imediatamente após a conclusão da anterior — cadência contínua."],
+["pb-013","product-backlog",0,"Transparência do Product Backlog significa principalmente:",["Backlog acessível apenas ao PO.","Todos que precisam podem ver, entender e confiar no conteúdo e na ordenação.","Backlog protegido por senha.","Backlog impresso e distribuído mensalmente."],[1],"Transparência exige que quem inspeciona possa confiar no que vê — backlog claro e acessível."],
+["mp-014","managing-products",0,"Roadmap de produto em Scrum deve ser tratado como:",["Compromisso rígido de entregas com datas fixas.","Uma direção baseada em hipóteses, que se adapta com aprendizado.","Documento formal aprovado pelo comitê executivo.","Substituto do Product Backlog."],[1],"Roadmap é uma comunicação de direção, sujeito a adaptação empírica."],
+["sh-008","stakeholders",0,"Qual é uma boa maneira de o PO priorizar entre stakeholders?",["Priorizar quem grita mais alto.","Focar em valor para o produto e usuários finais, comunicando trade-offs.","Alternar entre stakeholders em cada Sprint.","Delegar priorização à área comercial."],[1],"PO decide com base em valor global, sendo transparente sobre trade-offs."],
+["eo-007","evolving-org",0,"Uma organização quer 'medir produtividade' dos times Scrum comparando velocities. Isso é:",["Boa prática.","Anti-padrão — velocities não são comparáveis entre times e comparações incentivam gaming.","Recomendado pelo Scrum Guide.","Neutro."],[1],"Velocity é métrica interna do time para planejamento; comparar entre times distorce comportamento."],
+["sf-029","scrum-framework",0,"Quem participa da Sprint Retrospective?",["Apenas Developers.","Time Scrum inteiro.","Time Scrum e stakeholders principais.","Scrum Master e Product Owner."],[1],"Retrospective é do Time Scrum — foco em como o time trabalha junto."],
+["pt-009","people-teams",0,"Em um time cross-funcional, se ninguém sabe uma habilidade necessária:",["O item deve sair do backlog.","O time aprende, contrata ajuda temporária ou traz um novo membro — mantendo o time coeso.","Um consultor externo assume os itens.","O Scrum Master faz o trabalho."],[1],"Times evoluem para cobrir habilidades necessárias, mantendo coesão e responsabilidade coletiva."],
+["vd-012","value-delivery",0,"Qual das opções abaixo é a MELHOR indicação de valor entregue?",["Número de itens 'done' na Sprint.","Uso real, satisfação de clientes, receita ou resultados-chave para o negócio.","Story points completados.","Reuniões realizadas."],[1],"Valor está no impacto/uso real, não em atividade ou produção."],
+["sf-030","scrum-framework",0,"Se em uma Sprint de 2 semanas os Developers percebem que a DoD foi violada em um item marcado como pronto, eles devem:",["Ignorar — já foi entregue.","Tornar transparente, tratar como não terminado e retorná-lo ao backlog.","Solicitar aprovação do PO para relaxar a DoD.","Culpar o QA."],[1],"Sem DoD, não é Incremento. Transparência acima de aparência de progresso."]
+];
+const QUESTIONS = RAW.map(r=>({id:r[0],topic:r[1],multi:!!r[2],question:r[3],options:r[4],correct:r[5],explanation:r[6]}));
+const QMAP = new Map(QUESTIONS.map(q=>[q.id,q]));
+const OFFICIAL = {count:80,minutes:60,pass:85};
+const MODE_LABEL = {official:"Simulado oficial",study:"Modo estudo",topic:"Por tópico",review:"Revisão de erros"};
+
+/* ===================== ARMAZENAMENTO ===================== */
+const LS = {
+  get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch{return d}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}},
+  del(k){try{localStorage.removeItem(k)}catch{}}
+};
+/* ===================== CONTA + NUVEM (Supabase) ===================== */
+const SB_URL="https://lethcsvdalofkgstfjti.supabase.co", SB_KEY="sb_publishable_IpHLpasmFFlnRkCtiN_E1g_i4Ojz3CS";
+const sb = (window.supabase && SB_URL.startsWith("http")) ? window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,storageKey:"gh-auth"}}) : null;
+let user=null, syncState="ok"; // ok | busy | off
+
+// cada usuário tem sua própria cópia local (cache offline); a nuvem é a fonte oficial
+const ukey=n=>"gh-"+n+"-"+(user?user.id:"anon");
+let mem={sessions:{},current:null};
+function loadLocal(){mem={sessions:LS.get(ukey("sessions"),{}),current:LS.get(ukey("current"),null)}}
+function persist(){LS.set(ukey("sessions"),mem.sessions);mem.current?LS.set(ukey("current"),mem.current):LS.del(ukey("current"))}
+function history(){return Object.values(mem.sessions).filter(s=>s.finishedAt).sort((a,b)=>b.finishedAt-a.finishedAt)}
+
+function toRow(s){const sc=score(s);return{
+  id:s.id,user_id:user.id,mode:s.mode,percent:Math.round(sc.percent*100)/100,correct:sc.correct,total:sc.total,
+  passed:s.mode==="official"?sc.passed:null,started_at:new Date(s.startedAt).toISOString(),finished_at:new Date(s.finishedAt).toISOString(),
+  data:{questionIds:s.questionIds,answers:s.answers,topics:s.topics||null,durationLimitMs:s.durationLimitMs||null,passingScore:s.passingScore}}}
+function fromRow(r){const d=r.data||{};return{id:r.id,mode:r.mode,questionIds:d.questionIds||[],answers:d.answers||{},topics:d.topics||undefined,
+  durationLimitMs:d.durationLimitMs||null,passingScore:d.passingScore||85,draft:{},flags:{},currentIndex:0,
+  startedAt:Date.parse(r.started_at),finishedAt:Date.parse(r.finished_at),synced:true}}
+
+function setSync(st){syncState=st;drawAccount()}
+let syncing=null;
+async function sync(){
+  if(!sb||!user)return;
+  if(syncing)return syncing;
+  syncing=(async()=>{
+    setSync("busy");let ok=true;
+    try{
+      // 1) envia o que ainda não subiu
+      const pend=Object.values(mem.sessions).filter(s=>s.finishedAt&&!s.synced);
+      if(pend.length){const {error}=await sb.from("exam_sessions").upsert(pend.map(toRow));if(error)throw error;pend.forEach(s=>s.synced=true)}
+      // 2) baixa tudo da conta (pega o que foi feito em outro aparelho)
+      const {data,error}=await sb.from("exam_sessions").select("*").order("finished_at",{ascending:false}).limit(1000);
+      if(error)throw error;
+      const ids=new Set(data.map(r=>r.id));
+      data.forEach(r=>{mem.sessions[r.id]=fromRow(r)});
+      // remove o que foi apagado em outro aparelho
+      Object.values(mem.sessions).forEach(s=>{if(s.finishedAt&&s.synced&&!ids.has(s.id))delete mem.sessions[s.id]});
+      persist();
+    }catch(e){ok=false;console.warn("sync",e)}
+    setSync(ok?"ok":"off");syncing=null;
+    if(view!=="exam"&&view!=="auth")render();
+    return ok;
+  })();
+  return syncing;
+}
+
+function setUser(u){
+  const prev=user&&user.id;
+  user=u?{id:u.id,email:u.email,name:(u.user_metadata&&u.user_metadata.name)||u.email.split("@")[0]}:null;
+  LS.set("gh-lastuser",user);
+  if(prev===(user&&user.id)){drawAccount();return}
+  loadLocal();
+  // setTimeout: o supabase-js não deixa chamar o banco de dentro do callback de login
+  if(user){migrateAnon();setTimeout(sync,0)}
+  drawAccount();
+}
+// resultados feitos antes de existir login vão para a primeira conta que entrar neste aparelho
+function migrateAnon(){
+  const old=LS.get("gh-sessions",null)||LS.get("gh-sessions-anon",null);if(!old)return;
+  let n=0;Object.values(old).forEach(s=>{if(s&&s.finishedAt&&!mem.sessions[s.id]){s.synced=false;mem.sessions[s.id]=s;n++}});
+  LS.del("gh-sessions");LS.del("gh-current");LS.del("gh-sessions-anon");LS.del("gh-current-anon");
+  persist();if(n)toast(n+" simulado"+(n>1?"s":"")+" antigo"+(n>1?"s":"")+" salvo"+(n>1?"s":"")+" na sua conta");
+}
+
+async function initAuth(){
+  if(!sb){user=LS.get("gh-lastuser",null);loadLocal();drawAccount();render();return}
+  sb.auth.onAuthStateChange((ev,session)=>{
+    if(ev==="PASSWORD_RECOVERY"){authMode="recovery";go("auth");return}
+    if(ev==="SIGNED_IN"||ev==="SIGNED_OUT"||ev==="USER_UPDATED"||ev==="INITIAL_SESSION"){
+      const before=user&&user.id;setUser(session?session.user:null);
+      if(ev==="SIGNED_IN"&&!before&&view==="auth"){go(authNext||"home");authNext=null}
+      if(ev==="SIGNED_OUT"){go("home")}
+    }
+  });
+  const {data}=await sb.auth.getSession();
+  setUser(data.session?data.session.user:null);
+  render();
+}
+window.addEventListener("online",()=>sync());
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")sync()});
+
+/* ----- telas de conta ----- */
+const needsLogin=v=>sb&&!user&&["setup","exam","result","history","dashboard"].includes(v);
+let authMode="login",authNext=null,authMsg=null;
+function drawAccount(){
+  const el=$("#acct");if(!el)return;
+  if(!sb&&!user){el.innerHTML="";return}
+  el.innerHTML=user
+    ?`<button class="avatar" title="${esc(user.email)}" onclick="openAccount()">${esc(user.name[0].toUpperCase())}<i class="dot ${syncState==="off"?"off":syncState==="busy"?"busy":""}"></i></button>`
+    :`<button class="btn btn-p" style="padding:8px 14px;font-size:14px" onclick="go('auth')">Entrar</button>`;
+}
+const ERR={"Invalid login credentials":"E-mail ou senha incorretos.","User already registered":"Este e-mail já tem conta. Use a aba Entrar.","Email not confirmed":"Confirme seu e-mail antes de entrar — o link está na sua caixa de entrada (veja o spam também).","Password should be at least 6 characters.":"A senha precisa ter pelo menos 6 caracteres."};
+const trErr=e=>{const m=(e&&e.message)||String(e);if(/rate limit|security purposes/i.test(m))return "Muitas tentativas seguidas. Espere alguns minutos e tente de novo.";if(/fetch|network/i.test(m))return "Sem conexão com a internet.";return ERR[m]||m};
+function Auth(){
+  if(user&&authMode!=="recovery"){setTimeout(()=>go(authNext||"home"));return ""}
+  const m=authMsg?`<div class="msg ${authMsg[0]}">${esc(authMsg[1])}</div>`:"";
+  if(authMode==="recovery")return `<div class="auth card"><h2>Nova senha</h2><p class="small muted" style="margin:4px 0 16px">Escolha uma senha nova para sua conta.</p>${m}
+    <form onsubmit="doRecovery(event)"><label class="field"><span>Nova senha</span><input type="password" name="p" minlength="6" required autocomplete="new-password"></label>
+    <button class="btn btn-p btn-block">Salvar senha</button></form></div>`;
+  if(authMode==="forgot")return `<div class="auth card"><h2>Esqueci minha senha</h2><p class="small muted" style="margin:4px 0 16px">Enviamos um link para você criar uma senha nova.</p>${m}
+    <form onsubmit="doForgot(event)"><label class="field"><span>E-mail</span><input type="email" name="e" required autocomplete="email"></label>
+    <button class="btn btn-p btn-block">Enviar link</button></form>
+    <p style="text-align:center;margin-top:14px"><a href="#" onclick="authMode='login';authMsg=null;render();return false">Voltar para o login</a></p></div>`;
+  const su=authMode==="signup";
+  return `<div class="auth">
+    <div style="text-align:center;margin-bottom:18px"><h2>${su?"Crie sua conta grátis":"Entre na sua conta"}</h2><p class="small muted">Seus simulados ficam salvos na conta e aparecem no celular e no computador.</p></div>
+    <div class="card">
+      <div class="tabs"><button class="${!su?"on":""}" onclick="authMode='login';authMsg=null;render()">Entrar</button><button class="${su?"on":""}" onclick="authMode='signup';authMsg=null;render()">Criar conta</button></div>
+      ${m}
+      <form onsubmit="doAuth(event)">
+        ${su?`<label class="field"><span>Nome</span><input name="n" required autocomplete="name" placeholder="Como quer ser chamado"></label>`:""}
+        <label class="field"><span>E-mail</span><input type="email" name="e" required autocomplete="email"></label>
+        <label class="field"><span>Senha</span><input type="password" name="p" minlength="6" required autocomplete="${su?"new-password":"current-password"}" placeholder="${su?"Mínimo 6 caracteres":""}"></label>
+        <button class="btn btn-p btn-block" id="authBtn">${su?"Criar conta":"Entrar"}</button>
+      </form>
+      ${!su?`<p style="text-align:center;margin-top:14px" class="small"><a href="#" onclick="authMode='forgot';authMsg=null;render();return false">Esqueci minha senha</a></p>`:""}
+    </div></div>`;
+}
+const backUrl=()=>location.protocol.startsWith("http")?location.origin+location.pathname:undefined;
+async function busy(fn){const b=document.querySelector(".auth .btn-p");if(b){b.disabled=true;b.textContent="Aguarde..."}try{await fn()}catch(e){authMsg=["err",trErr(e)]}render()}
+function doAuth(ev){ev.preventDefault();const f=ev.target,e=f.e.value.trim(),p=f.p.value;
+  busy(async()=>{
+    if(authMode==="signup"){
+      const {data,error}=await sb.auth.signUp({email:e,password:p,options:{data:{name:f.n.value.trim()},emailRedirectTo:backUrl()}});
+      if(error)throw error;
+      if(data.user&&data.user.identities&&data.user.identities.length===0)throw new Error("User already registered");
+      authMsg=data.session?null:["ok","Conta criada! Enviamos um link de confirmação para "+e+". Clique nele e depois entre aqui."];
+      if(!data.session)authMode="login";
+    }else{
+      const {error}=await sb.auth.signInWithPassword({email:e,password:p});if(error)throw error;authMsg=null;
+    }
+  })}
+function doForgot(ev){ev.preventDefault();const e=ev.target.e.value.trim();
+  busy(async()=>{const {error}=await sb.auth.resetPasswordForEmail(e,{redirectTo:backUrl()});if(error)throw error;authMsg=["ok","Se esse e-mail tiver conta, o link chega em instantes."]})}
+function doRecovery(ev){ev.preventDefault();const p=ev.target.p.value;
+  busy(async()=>{const {error}=await sb.auth.updateUser({password:p});if(error)throw error;authMode="login";authMsg=null;toast("Senha atualizada");setTimeout(()=>go("home"))})}
+function openAccount(){
+  const st={ok:"✓ Tudo salvo na nuvem",busy:"Sincronizando...",off:"⚠ Sem conexão — salvo no aparelho, sobe quando voltar a internet"}[syncState];
+  const pend=Object.values(mem.sessions).filter(s=>s.finishedAt&&!s.synced).length;
+  showModal(`<div class="row"><div class="avatar" style="width:44px;height:44px;font-size:18px">${esc(user.name[0].toUpperCase())}</div>
+    <div><b>${esc(user.name)}</b><div class="small muted">${esc(user.email)}</div></div><div class="spacer"></div><button class="icon-btn" onclick="closeModal()">✕</button></div>
+    <div class="card" style="margin:16px 0;padding:12px"><div class="small">${st}</div><div class="small muted">${history().length} simulados na conta${pend?" · "+pend+" aguardando envio":""}</div></div>
+    ${sb?`<button class="btn btn-o btn-block" onclick="sync().then(ok=>toast(ok?'Sincronizado':'Não foi possível sincronizar'))">↻ Sincronizar agora</button>`:""}
+    <button class="btn btn-o btn-block" style="margin-top:8px" onclick="openBackup()">Backup em arquivo</button>
+    ${sb?`<button class="btn btn-g btn-block" style="margin-top:8px;color:var(--bad)" onclick="logout()">Sair da conta</button>`:""}`);
+}
+async function logout(){closeModal();stopTimer();await sb.auth.signOut();toast("Você saiu da conta")}
+
+/* ===================== MOTOR DO SIMULADO ===================== */
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const sameSet=(a,b)=>a.length===b.length&&[...a].sort().every((v,i)=>v===[...b].sort()[i]);
+
+function wrongIds(){
+  // última resposta de cada questão: se errou, entra na revisão
+  const last={};
+  history().slice().reverse().forEach(s=>Object.values(s.answers).forEach(a=>{last[a.questionId]=a.correct}));
+  return Object.keys(last).filter(id=>last[id]===false && QMAP.has(id));
+}
+
+function createSession({mode,topics,count}){
+  let pool=QUESTIONS;
+  if(mode==="topic") pool=QUESTIONS.filter(q=>topics.includes(q.topic));
+  if(mode==="review"){const w=new Set(wrongIds());pool=QUESTIONS.filter(q=>w.has(q.id))}
+  const n = mode==="official" ? Math.min(OFFICIAL.count,pool.length) : Math.min(count||20,pool.length);
+  const s={
+    id:(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random()),
+    mode,topics,questionIds:shuffle(pool).slice(0,n).map(q=>q.id),
+    answers:{},draft:{},flags:{},currentIndex:0,startedAt:Date.now(),
+    durationLimitMs: mode==="official"?OFFICIAL.minutes*60000:null,
+    passingScore:OFFICIAL.pass, qStart:Date.now()
+  };
+  mem.sessions[s.id]=s;mem.current=s.id;persist();return s;
+}
+
+function score(s){
+  const ids=s.questionIds;let correct=0,answered=0;const byTopic={};
+  ids.forEach(id=>{const q=QMAP.get(id);if(!q)return;
+    const t=byTopic[q.topic]||(byTopic[q.topic]={correct:0,total:0});t.total++;
+    const a=s.answers[id];if(a){answered++;if(a.correct){correct++;t.correct++}}
+  });
+  const total=ids.length,percent=total?correct/total*100:0;
+  return {correct,answered,total,percent,passed:percent>=s.passingScore,byTopic};
+}
+
+function finish(s){
+  // no modo oficial, o que estiver marcado (rascunho) conta como resposta
+  Object.entries(s.draft||{}).forEach(([id,sel])=>{
+    if(!s.answers[id]&&sel.length){const q=QMAP.get(id);s.answers[id]={questionId:id,selected:sel,correct:sameSet(sel,q.correct),timeMs:0}}
+  });
+  s.finishedAt=Date.now();s.synced=false;
+  delete s.draft;delete s.flags;
+  if(mem.current===s.id)mem.current=null;
+  persist();stopTimer();
+  sync();
+}
+
+/* ===================== UI HELPERS ===================== */
+const $=s=>document.querySelector(s);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pct=n=>Math.round(n)+"%";
+const fmtTime=ms=>{ms=Math.max(0,ms);const m=Math.floor(ms/60000),s=Math.floor(ms%60000/1000);return String(m).padStart(2,"0")+":"+String(s).padStart(2,"0")};
+const fmtDate=t=>new Date(t).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",year:"2-digit",hour:"2-digit",minute:"2-digit"});
+const color=p=>p>=85?"var(--ok)":p>=60?"var(--warn)":"var(--bad)";
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove("on"),2200)}
+function ring(p,size=150){const r=size/2-10,c=2*Math.PI*r,off=c*(1-p/100);
+  return `<svg class="score-ring" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}"><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="var(--border)" stroke-width="12"/><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${color(p)}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${off}" transform="rotate(-90 ${size/2} ${size/2})"/><text x="50%" y="50%" text-anchor="middle" dominant-baseline="central" font-size="30" font-weight="800" fill="var(--fg)">${pct(p)}</text></svg>`}
+
+/* ===================== ROTEAMENTO ===================== */
+let view="home",param=null,timerId=null;
+function go(v,p=null){
+  if(needsLogin(v)){authNext=v==="exam"||v==="result"?"home":v;authMode="login";authMsg=null;v="auth";p=null}
+  view=v;param=p;stopTimer();closeModal();render();window.scrollTo(0,0)}
+function render(){
+  document.body.classList.toggle("in-exam",view==="exam");
+  document.querySelectorAll("[data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v===view||(view==="exam"&&b.dataset.v==="setup")||(view==="result"&&b.dataset.v==="history")));
+  const V={home:Home,setup:Setup,exam:Exam,result:Result,history:History,dashboard:Dashboard,auth:Auth}[view]||Home;
+  $("#app").innerHTML=V();
+  if(view==="exam")startTimer();
+}
+
+/* ===================== TELAS ===================== */
+function resumeCard(){
+  const s=mem.current&&mem.sessions[mem.current];
+  if(!s||s.finishedAt)return "";
+  const left=s.durationLimitMs?s.durationLimitMs-(Date.now()-s.startedAt):null;
+  if(left!==null&&left<=0){finish(s);return ""}
+  const done=Object.keys(s.answers).length+Object.keys(s.draft||{}).filter(k=>!s.answers[k]&&s.draft[k].length).length;
+  return `<div class="card row" style="border-color:var(--primary);margin-bottom:16px">
+    <div><b>Você tem um simulado em andamento</b><div class="small muted">${MODE_LABEL[s.mode]} · ${done}/${s.questionIds.length} respondidas${left!==null?" · "+fmtTime(left)+" restantes":""}</div></div>
+    <div class="spacer"></div>
+    <button class="btn btn-g" onclick="discardCurrent()">Descartar</button>
+    <button class="btn btn-p" onclick="go('exam','${s.id}')">Continuar</button></div>`;
+}
+function discardCurrent(){const id=mem.current;if(!id)return;if(!confirm("Descartar o simulado em andamento?"))return;delete mem.sessions[id];mem.current=null;persist();render()}
+
+function Home(){
+  const h=history(),best=h.length?Math.max(...h.map(s=>score(s).percent)):null;
+  return `${resumeCard()}
+  <section class="hero">
+    <span class="pill">🏅 Scrum.org · Professional Scrum Product Owner I</span>
+    <h1 style="margin-top:18px">Estude para a <span class="hl">PSPO I</span> como se fosse o dia da prova</h1>
+    <p class="lead">Simulados em português no formato oficial: ${OFFICIAL.count} questões, ${OFFICIAL.minutes} minutos, corte de ${OFFICIAL.pass}%. Modo estudo, prática por tópico, revisão de erros e painel de evolução — tudo funcionando offline.</p>
+    <div class="cta">
+      <button class="btn btn-p" onclick="startMode('official')">▶ Iniciar simulado oficial</button>
+      <button class="btn btn-o" onclick="go('setup')">Ver todos os modos</button>
+    </div>
+    ${sb?`<p class="small muted" style="margin-top:14px">${user?"Olá, "+esc(user.name)+"! Seus resultados ficam salvos na sua conta.":`Crie uma conta grátis para salvar seus resultados e acessar de qualquer aparelho. <a href="#" onclick="authMode='signup';go('auth');return false">Criar conta</a>`}</p>`:""}
+  </section>
+  <div class="card grid g4" style="text-align:center">
+    <div class="stat"><div class="v">${QUESTIONS.length}</div><div class="l">Questões no banco</div></div>
+    <div class="stat"><div class="v">${OFFICIAL.count}</div><div class="l">Questões na prova</div></div>
+    <div class="stat"><div class="v">${OFFICIAL.minutes}</div><div class="l">Minutos</div></div>
+    <div class="stat"><div class="v">${OFFICIAL.pass}%</div><div class="l">Para aprovação</div></div>
+  </div>
+  ${h.length?`<div class="section"><div class="card row"><div><b>Seu progresso</b><div class="small muted">${h.length} simulado${h.length>1?"s":""} feito${h.length>1?"s":""} · melhor nota ${pct(best)}</div></div><div class="spacer"></div><button class="btn btn-o" onclick="go('dashboard')">Ver desempenho</button></div></div>`:""}
+  <div class="section"><h2>Como estudar</h2>${modeCards()}</div>
+  <div class="section"><h2>Como funciona</h2>
+    <div class="grid g2">
+      ${[["01","Escolha seu modo","Simulado oficial, estudo, por tópico ou revisão de erros."],["02","Responda com calma","Marque respostas, sinalize dúvidas e navegue entre as questões."],["03","Analise e evolua","Veja o resultado por área, explicações e onde focar."]].map(s=>`<div class="card"><div style="font-size:30px;font-weight:800;color:var(--primary);opacity:.35">${s[0]}</div><h3>${s[1]}</h3><p class="small muted">${s[2]}</p></div>`).join("")}
+    </div>
+  </div>
+  <footer style="margin-top:36px">© ${new Date().getFullYear()} GabaritaHub · Questões autorais baseadas no Scrum Guide 2020 · Não afiliado à Scrum.org</footer>`;
+}
+
+function modeCards(){
+  const w=wrongIds().length;
+  return `<div class="grid g2">
+    <button class="card mode" onclick="startMode('official')"><span class="ic">🎯</span><span><div class="t">Simulado oficial</div><div class="d">${OFFICIAL.count} questões em ${OFFICIAL.minutes} min, corte de ${OFFICIAL.pass}%. Resultado só no final, igual à prova.</div></span></button>
+    <button class="card mode" onclick="openConfig('study')"><span class="ic">📖</span><span><div class="t">Modo estudo</div><div class="d">Sem cronômetro. Feedback e explicação logo após cada resposta.</div></span></button>
+    <button class="card mode" onclick="openConfig('topic')"><span class="ic">⚡</span><span><div class="t">Por tópico</div><div class="d">Escolha entre ${Object.keys(TOPICS).length} áreas da prova e treine o que precisa.</div></span></button>
+    <button class="card mode" onclick="${w?"openConfig('review')":"toast('Nenhum erro para revisar ainda 🎉')"}"><span class="ic">🔁</span><span><div class="t">Revisão de erros</div><div class="d">${w?w+" questões que você errou na última vez.":"Faça um simulado primeiro — suas questões erradas aparecem aqui."}</div></span></button>
+  </div>`;
+}
+
+function Setup(){return `${resumeCard()}<h2>Escolha um modo</h2><p class="muted" style="margin:4px 0 14px">Cada modo foi pensado para uma fase da preparação.</p>${modeCards()}`}
+
+function startMode(mode,opts={}){
+  if(needsLogin("exam")){authNext="setup";go("auth");return}
+  if(mem.current&&mem.sessions[mem.current]&&!mem.sessions[mem.current].finishedAt){
+    if(!confirm("Você tem um simulado em andamento. Começar um novo vai descartá-lo. Continuar?"))return;
+    delete mem.sessions[mem.current];mem.current=null;
+  }
+  const s=createSession({mode,...opts});
+  if(!s.questionIds.length){delete mem.sessions[s.id];mem.current=null;persist();toast("Nenhuma questão encontrada");return}
+  closeModal();go("exam",s.id);
+}
+
+let cfg={};
+function openConfig(mode){
+  if(needsLogin("exam")){authNext="setup";go("auth");return}
+  cfg={mode,topics:Object.keys(TOPICS),count:20};
+  if(mode==="review")cfg.count=Math.min(20,wrongIds().length);
+  drawConfig();
+}
+function drawConfig(){
+  const max = cfg.mode==="review"?wrongIds().length: cfg.mode==="topic"?QUESTIONS.filter(q=>cfg.topics.includes(q.topic)).length:QUESTIONS.length;
+  const counts=[10,20,40,80].filter(n=>n<max);counts.push(max);
+  if(cfg.count>max)cfg.count=max;
+  const topicsHtml = cfg.mode==="topic"?`<h3 style="margin:16px 0 8px">Tópicos</h3><div class="grid" style="gap:8px">${Object.entries(TOPICS).map(([id,t])=>{const n=QUESTIONS.filter(q=>q.topic===id).length;return `<label class="chk"><input type="checkbox" ${cfg.topics.includes(id)?"checked":""} onchange="toggleTopic('${id}')"><span><b style="font-size:14px">${t.label}</b><div class="small muted">${n} questões · ${t.desc}</div></span></label>`}).join("")}</div>`:"";
+  showModal(`<div class="row"><h2>${MODE_LABEL[cfg.mode]}</h2><div class="spacer"></div><button class="icon-btn" onclick="closeModal()">✕</button></div>
+    <p class="small muted" style="margin-top:4px">${cfg.mode==="study"?"Você vê se acertou e a explicação após cada questão.":cfg.mode==="review"?"Questões que você errou na última vez que respondeu.":"Selecione as áreas que quer praticar. Feedback imediato após cada resposta."}</p>
+    ${topicsHtml}
+    <h3 style="margin:16px 0 8px">Quantidade de questões</h3>
+    <div class="seg">${[...new Set(counts)].map(n=>`<button class="${cfg.count===n?"on":""}" onclick="cfg.count=${n};drawConfig()">${n===max&&n!==20&&n!==10?"Todas ("+n+")":n}</button>`).join("")}</div>
+    <button class="btn btn-p btn-block" style="margin-top:20px" ${!max||!cfg.topics.length?"disabled":""} onclick="startMode(cfg.mode,{topics:cfg.topics,count:cfg.count})">Começar</button>`);
+}
+function toggleTopic(id){cfg.topics=cfg.topics.includes(id)?cfg.topics.filter(t=>t!==id):[...cfg.topics,id];drawConfig()}
+function showModal(html){closeModal();const d=document.createElement("div");d.className="modal-bg";d.id="modal";d.innerHTML=`<div class="modal">${html}</div>`;d.onclick=e=>{if(e.target===d)closeModal()};document.body.appendChild(d)}
+function closeModal(){const m=$("#modal");if(m)m.remove()}
+
+/* ----- PROVA ----- */
+function cur(){return mem.sessions[param]}
+function isInstant(s){return s.mode!=="official"}
+function Exam(){
+  const s=cur();if(!s||s.finishedAt){setTimeout(()=>go("home"));return ""}
+  const i=s.currentIndex,id=s.questionIds[i],q=QMAP.get(id),total=s.questionIds.length;
+  const ans=s.answers[id],sel=ans?ans.selected:(s.draft[id]||[]);
+  const locked=isInstant(s)&&!!ans;
+  const answeredCount=s.questionIds.filter(x=>s.answers[x]||(s.draft[x]&&s.draft[x].length)).length;
+  const letters="ABCDEFG";
+  const opts=q.options.map((o,k)=>{
+    let c="opt"+(q.multi?" multi":"");
+    if(locked){ if(q.correct.includes(k))c+=" right"; else if(sel.includes(k))c+=" wrong"; c+=" locked"}
+    else if(sel.includes(k))c+=" sel";
+    return `<button class="${c}" onclick="pick(${k})"><span class="mk">${letters[k]}</span><span>${esc(o)}</span></button>`}).join("");
+  const exp=locked?`<div class="explain ${ans.correct?"ok":"bad"}"><b>${ans.correct?"✓ Correto!":"✗ Incorreto"}</b>${esc(q.explanation)}<div class="small muted" style="margin-top:6px">📚 ${esc(TOPICS[q.topic].ref)}</div></div>`:"";
+  const last=i===total-1;
+  let primary;
+  if(isInstant(s)&&!ans) primary=`<button class="btn btn-p" ${sel.length?"":"disabled"} onclick="confirmAnswer()">Confirmar</button>`;
+  else if(last) primary=`<button class="btn btn-p" onclick="askFinish()">Finalizar</button>`;
+  else primary=`<button class="btn btn-p" onclick="move(1)">Próxima →</button>`;
+  return `<div class="exam-bar">
+      <button class="btn btn-g" style="padding:8px 10px" onclick="go('home')">← Sair</button>
+      <span class="small muted">${MODE_LABEL[s.mode]}</span>
+      <div class="spacer"></div>
+      ${s.durationLimitMs?`<span class="timer" id="timer">--:--</span>`:""}
+      <button class="btn btn-o" style="padding:8px 12px" onclick="openNav()">${i+1}/${total} ▦</button>
+    </div>
+    <div class="progress" style="margin-bottom:16px"><i style="width:${answeredCount/total*100}%"></i></div>
+    <div class="card">
+      <div class="row"><span class="qtag">${esc(TOPICS[q.topic].short)}</span><div class="spacer"></div>
+        <button class="btn btn-g small" style="padding:4px 8px;${s.flags[id]?"color:var(--warn)":""}" onclick="toggleFlag()">${s.flags[id]?"⚑ Marcada":"⚐ Marcar p/ revisar"}</button></div>
+      <div class="qtext">${esc(q.question)}</div>
+      ${q.multi?`<div class="small muted" style="margin:-8px 0 12px">Selecione ${q.correct.length} alternativas.</div>`:""}
+      ${opts}${exp}
+    </div>
+    <div class="exam-nav">
+      <button class="btn btn-o" ${i===0?"disabled":""} onclick="move(-1)">← Anterior</button>
+      ${primary}
+    </div>
+    ${!last?`<div style="text-align:center;margin-top:14px"><button class="btn btn-g small" onclick="askFinish()">Finalizar simulado agora</button></div>`:""}`;
+}
+function pick(k){
+  const s=cur(),id=s.questionIds[s.currentIndex],q=QMAP.get(id);
+  if(isInstant(s)&&s.answers[id])return;
+  let sel=[...(s.draft[id]||[])];
+  if(q.multi){sel=sel.includes(k)?sel.filter(x=>x!==k):[...sel,k]}
+  else sel=[k];
+  s.draft[id]=sel;
+  if(!isInstant(s)) delete s.answers[id]; // oficial: grava no finish
+  persist();render();
+}
+function confirmAnswer(){
+  const s=cur(),id=s.questionIds[s.currentIndex],q=QMAP.get(id),sel=s.draft[id]||[];
+  if(!sel.length)return;
+  s.answers[id]={questionId:id,selected:sel,correct:sameSet(sel,q.correct),timeMs:Date.now()-(s.qStart||Date.now())};
+  persist();render();
+}
+function move(d){const s=cur();s.currentIndex=Math.max(0,Math.min(s.questionIds.length-1,s.currentIndex+d));s.qStart=Date.now();persist();render();window.scrollTo(0,0)}
+function jump(i){const s=cur();s.currentIndex=i;s.qStart=Date.now();persist();closeModal();render();window.scrollTo(0,0)}
+function toggleFlag(){const s=cur(),id=s.questionIds[s.currentIndex];s.flags[id]?delete s.flags[id]:s.flags[id]=1;persist();render()}
+function openNav(){
+  const s=cur();
+  showModal(`<div class="row"><h2>Questões</h2><div class="spacer"></div><button class="icon-btn" onclick="closeModal()">✕</button></div>
+  <div class="navgrid" style="margin-top:14px">${s.questionIds.map((id,i)=>{const a=s.answers[id];let c="";
+    if(a&&isInstant(s))c=a.correct?"r":"w"; else if(a||(s.draft[id]&&s.draft[id].length))c="ans";
+    return `<button class="${c} ${i===s.currentIndex?"cur":""} ${s.flags[id]?"flag":""}" onclick="jump(${i})">${i+1}</button>`}).join("")}</div>
+  <div class="legend"><span><i style="background:var(--primary-soft);border:1px solid var(--primary)"></i>Respondida</span>${isInstant(s)?`<span><i style="background:var(--ok)"></i>Certa</span><span><i style="background:var(--bad)"></i>Errada</span>`:""}<span><i style="background:var(--warn);border-radius:50%"></i>Marcada</span></div>
+  <button class="btn btn-p btn-block" style="margin-top:16px" onclick="closeModal();askFinish()">Finalizar simulado</button>`);
+}
+function askFinish(){
+  const s=cur(),total=s.questionIds.length;
+  const done=s.questionIds.filter(x=>s.answers[x]||(!isInstant(s)&&s.draft[x]&&s.draft[x].length)).length;
+  const flags=Object.keys(s.flags).length;
+  showModal(`<h2>Finalizar simulado?</h2>
+    <p class="muted" style="margin:8px 0 16px">Você respondeu <b>${done} de ${total}</b> questões.${done<total?` As ${total-done} sem resposta contam como erro.`:""}${flags?` Há ${flags} marcada${flags>1?"s":""} para revisar.`:""}</p>
+    <div class="row"><button class="btn btn-o" style="flex:1" onclick="closeModal()">Voltar</button><button class="btn btn-p" style="flex:1" onclick="doFinish()">Finalizar</button></div>`);
+}
+function doFinish(){const s=cur();closeModal();finish(s);go("result",s.id)}
+function startTimer(){
+  const s=cur();if(!s||!s.durationLimitMs)return;
+  const tick=()=>{const left=s.durationLimitMs-(Date.now()-s.startedAt);const el=$("#timer");
+    if(el){el.textContent="⏱ "+fmtTime(left);el.classList.toggle("low",left<5*60000)}
+    if(left<=0){finish(s);toast("Tempo esgotado!");go("result",s.id)}};
+  tick();timerId=setInterval(tick,1000);
+}
+function stopTimer(){if(timerId){clearInterval(timerId);timerId=null}}
+
+/* ----- RESULTADO ----- */
+let resultFilter="all";
+function Result(){
+  const s=mem.sessions[param];if(!s){setTimeout(()=>go("history"));return ""}
+  const sc=score(s),dur=(s.finishedAt-s.startedAt);
+  const topics=Object.entries(sc.byTopic).sort((a,b)=>a[1].correct/a[1].total-b[1].correct/b[1].total);
+  const weakest=topics[0];
+  const list=s.questionIds.map((id,i)=>({i,id,q:QMAP.get(id),a:s.answers[id]})).filter(x=>x.q)
+    .filter(x=>resultFilter==="all"||(resultFilter==="wrong"&&!(x.a&&x.a.correct))||(resultFilter==="right"&&x.a&&x.a.correct));
+  const letters="ABCDEFG";
+  return `<div class="card" style="text-align:center">
+      <div class="small muted">${MODE_LABEL[s.mode]} · ${fmtDate(s.finishedAt)}</div>
+      <div style="margin:14px 0">${ring(sc.percent)}</div>
+      ${s.mode==="official"?`<span class="badge ${sc.passed?"ok":"bad"}">${sc.passed?"Aprovado 🎉":"Abaixo do corte de "+s.passingScore+"%"}</span>`:""}
+      <div class="grid g4" style="margin-top:18px">
+        <div class="stat"><div class="v" style="color:var(--ok)">${sc.correct}</div><div class="l">Acertos</div></div>
+        <div class="stat"><div class="v" style="color:var(--bad)">${sc.answered-sc.correct}</div><div class="l">Erros</div></div>
+        <div class="stat"><div class="v">${sc.total-sc.answered}</div><div class="l">Em branco</div></div>
+        <div class="stat"><div class="v">${fmtTime(dur)}</div><div class="l">Tempo</div></div>
+      </div>
+      <div class="row" style="justify-content:center;margin-top:18px">
+        <button class="btn btn-p" onclick="startMode('${s.mode}',{topics:${JSON.stringify(s.topics||[]).replace(/"/g,"'")},count:${s.questionIds.length}})">Refazer</button>
+        ${sc.correct<sc.total?`<button class="btn btn-o" onclick="startMode('review',{count:${Math.max(1,sc.total-sc.correct)}})">Revisar erros</button>`:""}
+      </div>
+    </div>
+    <div class="section"><h2>Desempenho por área</h2><div class="card">
+      ${topics.map(([t,v])=>{const p=v.correct/v.total*100;return `<div class="bar-row"><div class="top"><span>${esc(TOPICS[t].label)}</span><b>${v.correct}/${v.total}</b></div><div class="bar"><i style="width:${p}%;background:${color(p)}"></i></div></div>`}).join("")}
+      ${weakest&&weakest[1].correct<weakest[1].total?`<p class="small muted" style="margin-top:6px">💡 Foque em <b>${esc(TOPICS[weakest[0]].short)}</b> — é onde você mais errou.</p>`:""}
+    </div></div>
+    <div class="section"><div class="row" style="margin-bottom:12px"><h2>Gabarito comentado</h2><div class="spacer"></div>
+      <div class="seg">${[["all","Todas"],["wrong","Erradas"],["right","Certas"]].map(([k,l])=>`<button class="${resultFilter===k?"on":""}" onclick="resultFilter='${k}';render()">${l}</button>`).join("")}</div></div>
+      ${list.length?list.map(({i,q,a})=>`<div class="card" style="margin-bottom:10px">
+        <div class="row"><span class="qtag">Questão ${i+1} · ${esc(TOPICS[q.topic].short)}</span><div class="spacer"></div><span class="small" style="font-weight:700;color:${a?(a.correct?"var(--ok)":"var(--bad)"):"var(--muted)"}">${a?(a.correct?"✓ Certa":"✗ Errada"):"Em branco"}</span></div>
+        <div style="font-weight:600;margin:6px 0 10px">${esc(q.question)}</div>
+        ${q.options.map((o,k)=>{const r=q.correct.includes(k),m=a&&a.selected.includes(k);return `<div class="opt locked ${q.multi?"multi":""} ${r?"right":m?"wrong":""}" style="padding:10px;margin-bottom:6px;font-size:14px"><span class="mk">${letters[k]}</span><span>${esc(o)}${m?' <span class="small muted">(sua resposta)</span>':""}</span></div>`}).join("")}
+        <div class="explain ${a&&a.correct?"ok":"bad"}" style="margin-top:8px">${esc(q.explanation)}</div>
+      </div>`).join(""):`<div class="empty">Nada por aqui.</div>`}
+    </div>`;
+}
+
+/* ----- HISTÓRICO ----- */
+function History(){
+  const h=history();
+  return `${resumeCard()}<div class="row" style="margin-bottom:14px"><h2>Histórico</h2><div class="spacer"></div>${h.length?`<button class="btn btn-g small" onclick="openBackup()">Backup</button>`:""}</div>
+  ${h.length?`<div class="grid" style="gap:10px">${h.map(s=>{const sc=score(s);return `<button class="card hist-item" onclick="resultFilter='all';go('result','${s.id}')">
+    <span class="sc" style="color:${color(sc.percent)}">${pct(sc.percent)}</span>
+    <span style="flex:1"><b>${MODE_LABEL[s.mode]}</b><div class="small muted">${fmtDate(s.finishedAt)} · ${sc.correct}/${sc.total} acertos · ${fmtTime(s.finishedAt-s.startedAt)}</div></span>
+    ${s.mode==="official"?`<span class="badge ${sc.passed?"ok":"bad"}" style="font-size:12px">${sc.passed?"Aprovado":"Reprovado"}</span>`:""}
+    <span class="muted">›</span></button>`}).join("")}</div>`
+  :`<div class="card empty"><div style="font-size:36px">📝</div><p style="margin:8px 0 16px">Você ainda não fez nenhum simulado.</p><button class="btn btn-p" onclick="go('setup')">Começar agora</button><p class="small" style="margin-top:16px"><a href="#" onclick="openBackup();return false">Restaurar backup</a></p></div>`}`;
+}
+
+/* ----- DASHBOARD ----- */
+function Dashboard(){
+  const h=history();
+  if(!h.length)return `<h2>Desempenho</h2><div class="card empty" style="margin-top:14px"><div style="font-size:36px">📊</div><p style="margin:8px 0 16px">Faça seu primeiro simulado para ver estatísticas.</p><button class="btn btn-p" onclick="go('setup')">Começar</button></div>`;
+  const scores=h.map(score),off=h.filter(s=>s.mode==="official"),offSc=off.map(score);
+  const avg=scores.reduce((a,s)=>a+s.percent,0)/scores.length;
+  const best=Math.max(...scores.map(s=>s.percent));
+  const passRate=off.length?offSc.filter(s=>s.passed).length/off.length*100:null;
+  // por tópico (todas as respostas)
+  const byT={};h.forEach(s=>Object.values(s.answers).forEach(a=>{const q=QMAP.get(a.questionId);if(!q)return;const t=byT[q.topic]||(byT[q.topic]={c:0,n:0});t.n++;if(a.correct)t.c++}));
+  const tList=Object.keys(TOPICS).map(t=>[t,byT[t]||{c:0,n:0}]);
+  const seen=new Set();h.forEach(s=>Object.keys(s.answers).forEach(id=>seen.add(id)));
+  // evolução
+  const evo=h.slice(0,15).reverse().map(s=>({p:score(s).percent,o:s.mode==="official"}));
+  const W=600,H=180,P=24;
+  const x=i=>evo.length===1?W/2:P+i*(W-2*P)/(evo.length-1), y=p=>H-P-(p/100)*(H-2*P);
+  const path=evo.map((e,i)=>(i?"L":"M")+x(i)+" "+y(e.p)).join(" ");
+  const chart=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto">
+    ${[0,50,85,100].map(v=>`<line x1="${P}" x2="${W-P}" y1="${y(v)}" y2="${y(v)}" stroke="${v===85?"var(--ok)":"var(--border)"}" stroke-dasharray="${v===85?"5 4":""}"/><text x="2" y="${y(v)+4}" font-size="11" fill="var(--muted)">${v}</text>`).join("")}
+    <path d="${path}" fill="none" stroke="var(--primary)" stroke-width="2.5" stroke-linejoin="round"/>
+    ${evo.map((e,i)=>`<circle cx="${x(i)}" cy="${y(e.p)}" r="${e.o?5:4}" fill="${e.o?"var(--primary)":"var(--card)"}" stroke="var(--primary)" stroke-width="2"/>`).join("")}
+  </svg>`;
+  return `<h2>Desempenho</h2><p class="muted" style="margin:4px 0 14px">Sua evolução em todos os modos.</p>
+  <div class="grid g4">
+    <div class="card stat"><div class="v">${h.length}</div><div class="l">Simulados feitos</div></div>
+    <div class="card stat"><div class="v">${pct(avg)}</div><div class="l">Média geral</div></div>
+    <div class="card stat"><div class="v">${pct(best)}</div><div class="l">Melhor nota</div></div>
+    <div class="card stat"><div class="v">${passRate===null?"—":pct(passRate)}</div><div class="l">Aprovação (oficial)</div></div>
+  </div>
+  <div class="section"><h2>Evolução</h2><div class="card">${chart}<div class="legend"><span><i style="background:var(--primary);border-radius:50%"></i>Simulado oficial</span><span><i style="border:2px solid var(--primary);border-radius:50%"></i>Outros modos</span><span><i style="background:var(--ok)"></i>Linha de corte 85%</span></div></div></div>
+  <div class="section"><h2>Acertos por área</h2><div class="card">
+    ${tList.map(([t,v])=>{const p=v.n?v.c/v.n*100:0;return `<div class="bar-row"><div class="top"><span>${esc(TOPICS[t].label)}</span><b>${v.n?pct(p):"—"} <span class="muted small">(${v.c}/${v.n})</span></b></div><div class="bar"><i style="width:${p}%;background:${v.n?color(p):"transparent"}"></i></div></div>`}).join("")}
+  </div></div>
+  <div class="section"><div class="card row"><div><b>Cobertura do banco</b><div class="small muted">Você já viu ${seen.size} de ${QUESTIONS.length} questões.</div></div><div class="spacer"></div>
+    <div class="bar" style="width:140px;margin:0"><i style="width:${seen.size/QUESTIONS.length*100}%;background:var(--primary)"></i></div></div></div>
+  <div class="section row"><button class="btn btn-o" onclick="openBackup()">Backup / restaurar</button><button class="btn btn-g" style="color:var(--bad)" onclick="wipe()">Apagar histórico</button></div>`;
+}
+
+/* ----- BACKUP (substitui o login/sincronização) ----- */
+function openBackup(){
+  showModal(`<div class="row"><h2>Backup</h2><div class="spacer"></div><button class="icon-btn" onclick="closeModal()">✕</button></div>
+  <p class="small muted" style="margin:6px 0 14px">Seus dados ficam salvos neste navegador. Para levar para outro aparelho, baixe o backup aqui e restaure lá.</p>
+  <button class="btn btn-p btn-block" onclick="exportData()">⬇ Baixar backup (.json)</button>
+  <label class="btn btn-o btn-block" style="margin-top:10px">⬆ Restaurar backup<input type="file" accept="application/json,.json" hidden onchange="importData(this.files[0])"></label>`);
+}
+function exportData(){
+  const blob=new Blob([JSON.stringify({app:"gabaritahub",v:1,sessions:mem.sessions},null,1)],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="gabaritahub-backup-"+new Date().toISOString().slice(0,10)+".json";a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast("Backup baixado");
+}
+function importData(file){
+  if(!file)return;const r=new FileReader();
+  r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.sessions)throw 0;
+    let n=0;Object.values(d.sessions).forEach(s=>{if(s&&s.id&&s.finishedAt&&!mem.sessions[s.id]){s.synced=false;mem.sessions[s.id]=s;n++}});
+    persist();closeModal();toast(n+" simulados restaurados");sync();render()}catch{toast("Arquivo inválido")}};
+  r.readAsText(file);
+}
+async function wipe(){
+  if(!confirm(sb&&user?"Apagar todo o seu histórico (neste aparelho e na conta)? Isso não pode ser desfeito.":"Apagar todo o histórico deste aparelho? Isso não pode ser desfeito."))return;
+  if(sb&&user){const {error}=await sb.from("exam_sessions").delete().eq("user_id",user.id);if(error){toast("Sem conexão — tente de novo online");return}}
+  mem={sessions:{},current:null};persist();toast("Histórico apagado");render()}
+
+/* ----- TEMA ----- */
+function applyTheme(t){document.documentElement.dataset.theme=t;document.querySelector('meta[name=theme-color]').content=t==="dark"?"#0e0e16":"#4f46e5"}
+function toggleTheme(){const t=document.documentElement.dataset.theme==="dark"?"light":"dark";LS.set("gh-theme",t);applyTheme(t)}
+applyTheme(LS.get("gh-theme",matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"));
+
+loadLocal();render();initAuth();
+</script>
+</body>
+</html>
