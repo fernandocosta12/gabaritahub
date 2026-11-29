@@ -1108,6 +1108,195 @@ function rankCard(examId,fromLoad){
     <p class="small muted" style="margin-top:8px">Ranking pela taxa de acerto em todos os modos dessa prova. Nomes e e-mails nunca são exibidos; entra quem respondeu pelo menos 20 itens.</p></div>`;
 }
 
+/* ===================== MAIS INFORMAÇÕES: glossário de conceitos ===================== */
+// Cada conceito tem palavras-chave (sem acento, minúsculas) procuradas no enunciado da questão.
+const GLOSS=[
+// ---- PSPO / Scrum ----
+[["sprint review"],"Sprint Review","Evento ao fim da Sprint em que o Time Scrum e os stakeholders inspecionam o resultado (Incremento) e discutem o que fazer a seguir, adaptando o Product Backlog. Duração máxima de 4 horas para Sprints de um mês."],
+[["sprint planning"],"Sprint Planning","Evento que inicia a Sprint. O Time Scrum define por que a Sprint é valiosa (Sprint Goal), o que pode ser feito e como o trabalho será realizado. Máximo de 8 horas para Sprints de um mês."],
+[["daily scrum"],"Daily Scrum","Evento diário de 15 minutos dos Developers para inspecionar o progresso rumo ao Sprint Goal e adaptar o Sprint Backlog. O formato é escolhido pelos próprios Developers."],
+[["retrospective","retrospectiva"],"Sprint Retrospective","Evento que encerra a Sprint. O Time Scrum inspeciona como foi a Sprint (pessoas, interações, processos, ferramentas, Definition of Done) e planeja melhorias de qualidade e eficácia. Máximo de 3 horas."],
+[["sprint goal"],"Sprint Goal","Objetivo único da Sprint e compromisso do Sprint Backlog. Dá foco e flexibilidade: o escopo pode ser renegociado desde que o Sprint Goal seja preservado."],
+[["product goal"],"Product Goal","Estado futuro do produto que orienta o Time Scrum; é o compromisso do Product Backlog. O time persegue um Product Goal por vez."],
+[["product backlog"],"Product Backlog","Lista emergente e ordenada do que é necessário para melhorar o produto; é a única fonte de trabalho do Time Scrum. O Product Owner responde pelo seu gerenciamento."],
+[["sprint backlog"],"Sprint Backlog","Plano feito por e para os Developers: Sprint Goal (por quê), itens selecionados (o quê) e o plano de entrega (como). É atualizado ao longo da Sprint."],
+[["incremento"],"Incremento","Passo concreto em direção ao Product Goal. Só é Incremento o que atende à Definition of Done; vários Incrementos podem ser criados em uma Sprint."],
+[["definition of done","dod"],"Definition of Done","Descrição formal do estado do Incremento quando ele atinge a qualidade exigida. É o compromisso do Incremento e pode evoluir com o tempo."],
+[["product owner"," po "],"Product Owner","Responsável por maximizar o valor do produto, principalmente pela gestão do Product Backlog. É uma pessoa, não um comitê, e mantém a responsabilidade mesmo quando delega."],
+[["scrum master"],"Scrum Master","Responsável pela eficácia do Time Scrum: ensina e facilita o Scrum, apoia o Product Owner e os Developers e ajuda a organização a remover impedimentos."],
+[["developers"],"Developers","Pessoas do Time Scrum que criam o Incremento a cada Sprint. São autogerenciáveis: decidem como transformar itens do backlog em Incremento."],
+[["time scrum"],"Time Scrum","Um Product Owner, um Scrum Master e Developers, sem hierarquias nem subtimes. Pequeno (tipicamente 10 pessoas ou menos), multifuncional e autogerenciável."],
+[["stakeholder"],"Stakeholders","Pessoas ou grupos interessados no produto (clientes, usuários, patrocinadores). Colaboram continuamente com o Product Owner e participam da Sprint Review."],
+[["refinamento","refinado"],"Refinamento do Product Backlog","Atividade contínua (não é evento) de detalhar, quebrar e ordenar itens para que fiquem claros e pequenos o bastante para uma Sprint."],
+[["empirismo","pilares"],"Empirismo","Base do Scrum: o conhecimento vem da experiência e de decisões baseadas no que se observa. Seus pilares são transparência, inspeção e adaptação."],
+[["valores do scrum","cinco valores"],"Valores do Scrum","Comprometimento, foco, abertura, respeito e coragem. Diferentes dos pilares do empirismo."],
+[["auto-gerenc","autogerenc","auto-organiz"],"Autogerenciamento","O próprio time decide quem faz o quê, quando e como. O Scrum Guide 2020 trocou o termo auto-organização por autogerenciamento."],
+[["cross-funciona","multifuncional"],"Time multifuncional","O time reúne todas as habilidades necessárias para criar valor a cada Sprint, sem depender de terceiros."],
+[["ebm","evidence-based","kva","current value","unrealized value","time-to-market","ability to innovate"],"Evidence-Based Management (EBM)","Modelo da Scrum.org para medir valor com evidências em quatro áreas-chave (KVAs): Current Value (valor atual), Unrealized Value (valor potencial), Time-to-Market (velocidade de entrega) e Ability to Innovate (capacidade de inovar)."],
+[["outcome","output"],"Output x Outcome","Output é o que foi entregue (funcionalidades, pontos). Outcome é o resultado gerado para usuários e negócio, como mudança de comportamento ou valor. O Product Owner busca outcomes."],
+[["velocit"],"Velocity","Medida interna de quanto trabalho um time conclui por Sprint, útil para o próprio planejamento. Não serve para comparar times."],
+[["formular hipoteses","hipotese sobre","experimentos pequenos"],"Hipóteses e experimentos","Em ambientes complexos, ideias de valor são hipóteses a validar com entregas pequenas e uso real, reduzindo o risco de investir no que não traz valor."],
+[["roadmap"],"Roadmap","Comunicação da direção do produto ao longo do tempo. No ágil, é uma previsão baseada em hipóteses que se adapta ao aprendizado."],
+[["visao do produto","visao de produto"],"Visão do produto","Propósito e direção de longo prazo do produto, que orienta as decisões sem detalhar todos os requisitos de antemão."],
+[["debito tecnico"],"Débito técnico","Custo futuro de atalhos técnicos. É trabalho legítimo de melhoria do produto e deve ficar visível no Product Backlog."],
+[["cancelar","cancelamento"],"Cancelamento da Sprint","Uma Sprint pode ser cancelada se o Sprint Goal ficar obsoleto. Só o Product Owner tem essa autoridade."],
+[["manifesto agil","colaboracao com o cliente"],"Manifesto Ágil","Declaração de 2001 com 4 valores (indivíduos e interações, software funcionando, colaboração com o cliente, responder a mudanças) e 12 princípios."],
+[["escalar","multiplos times","varios times"],"Scrum em escala","Vários times no mesmo produto compartilham um único Product Backlog, um Product Owner e um Product Goal (abordagem do Nexus)."],
+[["cultura agil","organizacao tradicional","mindset"],"Cultura ágil","Ambiente que valoriza transparência, experimentação, aprendizado com o erro e foco no cliente. Adotar Scrum de verdade exige mudar a cultura e os sistemas de gestão, não só os rituais."],
+[["valor"],"Valor do produto","No Scrum, valor é o benefício real para clientes, usuários e organização. Ele só se realiza com o uso e é validado por evidências (uso, satisfação, receita), não por atividade ou volume entregue."],
+[["sprint","eventos do scrum"],"Sprint","Ciclo de duração fixa de até um mês em que todo o trabalho acontece. Uma nova Sprint começa logo após o fim da anterior e contém Sprint Planning, Daily Scrums, Sprint Review e Sprint Retrospective."],
+// ---- Português ----
+[["crase","acento indicativo","acento grave"],"Crase","Fusão da preposição \"a\" com o artigo \"a(s)\" ou com pronomes iniciados por \"a\". Exige termo regente que peça a preposição e palavra feminina que admita artigo. Não ocorre antes de masculino, verbo ou artigo indefinido."],
+[["concordancia"],"Concordância verbal","O verbo concorda com o sujeito em número e pessoa. Verbos impessoais (haver no sentido de existir, fazer indicando tempo) ficam no singular; na voz passiva sintética, o verbo concorda com o sujeito paciente."],
+[["regencia"],"Regência","Relação entre um verbo ou nome e seus complementos, com ou sem preposição. Exemplos clássicos: visar (objetivar) pede \"a\"; assistir (ver) pede \"a\"; preferir uma coisa a outra."],
+[["oracao","isolada por virgulas","virgulas que isolam","restritiva","explicativa"],"Orações adjetivas","Restritivas (sem vírgula) limitam o sentido do termo a que se referem. Explicativas (entre vírgulas) acrescentam uma informação válida para todo o termo. Tirar ou pôr as vírgulas muda o sentido."],
+[["embora","ainda que","ao contrario","ainda assim","conectivo","relacao de"],"Conectivos e relações de sentido","Conjunções e expressões ligam ideias com valores como adição, oposição (mas, porém), concessão (embora, ainda que), causa, condição, conclusão e tempo. A troca só preserva o sentido se o valor for o mesmo."],
+[["retoma","pronome","coesiv"],"Coesão referencial","Pronomes e expressões retomam (anáfora) ou antecipam (catáfora) termos do texto. Para identificar o referente, observe o sentido, não apenas a palavra mais próxima."],
+[["discutiram-se","voz passiva"],"Voz passiva sintética","Verbo transitivo direto + \"se\": o termo que acompanha é sujeito paciente e o verbo concorda com ele (vendem-se casas). Com verbo que exige preposição, o \"se\" indetermina o sujeito e o verbo fica no singular."],
+[["pronome atono","colocacao"],"Colocação pronominal","Na norma-padrão escrita, não se inicia período com pronome oblíquo átono (\"Parece-me\", não \"Me parece\"). Palavras atrativas, como negações e alguns advérbios, puxam o pronome para antes do verbo."],
+[["travess"],"Travessões e vírgulas","Travessões duplos e vírgulas podem isolar termos intercalados; o travessão dá mais destaque. A troca costuma preservar a correção."],
+[["substitu","sinonim","sentido original"],"Substituição lexical","A troca de palavra só mantém o sentido se o novo termo tiver significado equivalente naquele contexto."],
+// ---- Lógica e estatística ----
+[["negacao"],"Negação de proposições","\"Todo A é B\" nega-se com \"Algum A não é B\". \"Se p, então q\" nega-se com \"p e não q\". \"p e q\" nega-se com \"não p ou não q\" (leis de De Morgan)."],
+[["equivalente","se a inflacao","se chove","se a selic","se o cliente"],"Condicional e equivalências","\"Se p, então q\" equivale a \"Se não q, então não p\" (contrapositiva) e a \"não p ou q\". A recíproca (se q, então p) não é equivalente."],
+[["probabilidade","sorteia","independentes"],"Probabilidade","P(A) = casos favoráveis / casos possíveis. Na condicional, o espaço amostral se restringe ao evento dado. Para eventos independentes, P(A∩B) = P(A)·P(B) e P(A∪B) = P(A) + P(B) − P(A∩B)."],
+[[" media "," mediana"," moda "],"Medidas de tendência central","Média: soma dividida pela quantidade. Mediana: valor central dos dados ordenados. Moda: valor mais frequente (ou de maior probabilidade)."],
+[["esperanca","variavel aleatoria"],"Esperança matemática","Média ponderada dos valores de uma variável aleatória pelas suas probabilidades: E(X) = Σ x·P(x)."],
+[["variancia","desvio padrao","coeficiente de variacao"],"Dispersão","Variância e desvio padrão medem a dispersão dos dados. Coeficiente de variação = desvio padrão / média. Para variáveis independentes, Var(X ± Y) = Var(X) + Var(Y)."],
+[["valorizou","desvalorizou","percentual","acrescido"],"Variações percentuais","Variações sucessivas se multiplicam por fatores (1 + taxa). Subir 20% e cair 20% resulta em 1,2 × 0,8 = 0,96."],
+// ---- Direito administrativo e constitucional ----
+[["autarquia"],"Autarquias","Pessoas jurídicas de direito público criadas por lei específica, com autonomia administrativa e integrantes da Administração indireta. Têm vinculação (tutela), não subordinação, ao ministério. O BCB é autarquia de natureza especial."],
+[["revoga","anula"],"Revogação x anulação","Revogação: retirada de ato válido por conveniência e oportunidade, só pela Administração, com efeitos ex nunc. Anulação: retirada de ato ilegal, pela Administração ou pelo Judiciário, em regra com efeitos ex tunc (prazo de 5 anos da Lei 9.784/99)."],
+[["atributo","autoexecut","imperativ"],"Atributos do ato administrativo","Presunção de legitimidade, imperatividade (impor obrigações), autoexecutoriedade (executar sem ordem judicial) e tipicidade."],
+[["acesso a informacao","lai","reservada"],"Lei de Acesso à Informação","Lei 12.527/2011. O acesso é a regra e o sigilo, a exceção. Prazo de resposta: até 20 dias, prorrogáveis por 10. Classificação: ultrassecreta (25 anos), secreta (15) e reservada (5)."],
+[["improbidade"],"Improbidade administrativa","Lei 8.429/1992, reformada pela Lei 14.230/2021: enriquecimento ilícito, prejuízo ao erário e atentado aos princípios. Após a reforma, exige-se dolo."],
+[["lgpd","dado pessoal","dados pessoais"],"LGPD","Lei 13.709/2018. Dado sensível: origem racial, religião, opinião política, filiação sindical, saúde, vida sexual, dados genéticos ou biométricos. Há bases legais além do consentimento."],
+[["habeas data"],"Habeas data","Remédio constitucional para conhecer ou retificar informações sobre a própria pessoa em bancos de dados governamentais ou de caráter público (CF, art. 5º, LXXII)."],
+[["emitir moeda","emissao de moeda"],"Emissão de moeda","Competência da União exercida exclusivamente pelo Banco Central (CF, art. 164), que não pode conceder empréstimos ao Tesouro."],
+[["concurso publico","cargo em comissao","investidura"],"Concurso público","Regra para cargos e empregos públicos (CF, art. 37, II), com exceção dos cargos em comissão de livre nomeação e exoneração."],
+[["remuneracao"],"Remuneração dos servidores","Só pode ser fixada ou alterada por lei específica, observada a iniciativa privativa (CF, art. 37, X)."],
+[["8.112","processo disciplinar","afastar o servidor"],"Lei 8.112/1990","Regime jurídico dos servidores federais: provimento, vacância, direitos e regime disciplinar. O afastamento preventivo dura até 60 dias, prorrogáveis por igual prazo, sem prejuízo da remuneração."],
+[["codigo de etica","1.171","censura"],"Código de Ética (Decreto 1.171/1994)","Define deveres e vedações do servidor federal. A comissão de ética aplica a pena de censura."],
+[["indisponibilidade"],"Indisponibilidade do interesse público","O administrador gere interesses da coletividade e não pode renunciar livremente a eles."],
+[["bens das autarquias","penhor"],"Bens públicos","Bens de pessoas jurídicas de direito público são impenhoráveis; a execução contra elas segue o regime de precatórios."],
+// ---- SFN ----
+[["conselho monetario","cmn"],"Conselho Monetário Nacional","Órgão máximo do Sistema Financeiro Nacional: fixa a meta de inflação e as diretrizes das políticas monetária e de crédito. É formado pelo Ministro da Fazenda, pelo Ministro do Planejamento e Orçamento e pelo Presidente do BCB."],
+[["copom","comite de politica monetaria"],"Copom","Comitê de Política Monetária do BCB, formado pela Diretoria Colegiada. Define a meta da taxa Selic em oito reuniões ordinárias por ano."],
+[["meta para a inflacao","meta de inflacao","meta continua"],"Regime de metas de inflação","O CMN fixa a meta e o BCB usa a Selic para cumpri-la. Desde 2025, a meta é contínua: há descumprimento quando a inflação em 12 meses fica fora da banda por seis meses seguidos."],
+[["179/2021","autonomia","objetivo fundamental"],"Autonomia do Banco Central","LC 179/2021: o objetivo fundamental é a estabilidade de preços. Também cabe ao BCB zelar pelo sistema financeiro, suavizar flutuações econômicas e fomentar o pleno emprego. A diretoria tem mandatos fixos de 4 anos, não coincidentes com o do Presidente da República."],
+[["compulsorio"],"Recolhimento compulsório","Parcela dos depósitos que os bancos devem manter no BCB. Elevar a alíquota reduz o multiplicador e a capacidade de crédito."],
+[["fgc","fundo garantidor"],"Fundo Garantidor de Créditos","Entidade privada, mantida pelas instituições associadas, que garante depósitos e alguns investimentos até R$ 250 mil por titular por conglomerado, com teto de R$ 1 milhão a cada 4 anos."],
+[["valores mobiliarios","cvm"],"CVM","Comissão de Valores Mobiliários: regula e fiscaliza o mercado de valores mobiliários (ações, fundos, debêntures)."],
+// ---- Macroeconomia ----
+[["is-lm","is lm"],"Modelo IS-LM","IS: equilíbrio no mercado de bens. LM: equilíbrio no mercado monetário. Política fiscal desloca a IS; política monetária desloca a LM. O encontro das curvas define juros e renda."],
+[["mundell","cambio fixo","mobilidade de capitais"],"Modelo Mundell-Fleming","IS-LM para economia aberta. Com capital perfeitamente móvel, a eficácia das políticas depende do câmbio: com câmbio fixo, a política fiscal é eficaz e a monetária não; com câmbio flutuante, ocorre o contrário."],
+[["paridade"],"Paridade de juros","Descoberta: i = i* + depreciação esperada (+ risco). Coberta: o diferencial de juros iguala o prêmio a termo, o que elimina a arbitragem sem risco."],
+[["multiplicador"],"Multiplicador monetário","Quanto os meios de pagamento crescem a partir da base monetária. Sem papel-moeda com o público, m = 1 / taxa de reservas. Quanto mais reservas e mais moeda retida, menor o multiplicador."],
+[["phillips"],"Curva de Phillips","Relação de curto prazo entre inflação e desemprego. Com expectativas, não há trade-off permanente: manter o desemprego abaixo da taxa natural acelera a inflação."],
+[["balanco de pagamentos","renda primaria"],"Balanço de pagamentos","Transações correntes (bens, serviços, renda primária, como juros e lucros, e renda secundária, como transferências), conta capital e conta financeira."],
+[["pib","pnb","custo de fatores"],"Contas nacionais","PIB a preços de mercado = PIB a custo de fatores + impostos indiretos − subsídios. PNB = PIB − renda líquida enviada ao exterior."],
+[["solow"],"Modelo de Solow","Crescimento de longo prazo com poupança, depreciação, crescimento populacional e tecnologia. Mais crescimento populacional reduz o capital por trabalhador de estado estacionário."],
+[["quantitativa","mv = py","mv=py"],"Teoria quantitativa da moeda","MV = PY. Com velocidade e produto constantes, a moeda e os preços variam na mesma proporção."],
+[["ciclos reais","ciclos economicos reais"],"Ciclos reais de negócios","Escola que atribui as flutuações a choques reais, sobretudo de produtividade, com moeda neutra."],
+[["salario minimo"],"Salário mínimo","Piso acima do salário de equilíbrio gera excesso de oferta de trabalho (desemprego) no modelo clássico."],
+// ---- Microeconomia ----
+[["elasticidade"],"Elasticidade-preço da demanda","Variação % da quantidade ÷ variação % do preço. Se |E| < 1 (inelástica), subir o preço aumenta a receita; se |E| > 1 (elástica), reduz."],
+[["monopol"],"Monopólio","Firma única que escolhe a quantidade em que receita marginal = custo marginal e cobra preço acima do custo marginal, gerando peso morto."],
+[["seguro total","risco moral","selecao adversa"],"Assimetria de informação","Seleção adversa: informação oculta antes do contrato. Risco moral: mudança de comportamento (ação oculta) depois do contrato."],
+[["bem publico","nao rival","nao excludente"],"Bens públicos","Não rivais e não excludentes, como iluminação pública. Geram o problema do carona e tendem a ser subofertados pelo mercado."],
+[["dilema dos prisioneiros","nash"],"Equilíbrio de Nash","Combinação de estratégias em que ninguém ganha ao mudar sozinho. No dilema dos prisioneiros, o equilíbrio é ineficiente."],
+[["subjogos","inducao retroativa","sequencia"],"Jogos sequenciais","Resolvidos por indução retroativa, do fim para o começo, o que leva ao equilíbrio perfeito em subjogos e elimina ameaças não críveis."],
+[["walras"],"Lei de Walras","A soma dos valores dos excessos de demanda é zero: se n−1 mercados estão em equilíbrio, o restante também está."],
+[["bem-estar","bem estar"],"Teoremas do bem-estar","1º: equilíbrio competitivo é eficiente no sentido de Pareto. 2º: qualquer alocação eficiente pode ser alcançada com redistribuição e mercado. Eficiência não implica justiça distributiva."],
+[["spence","sinaliza"],"Sinalização","O lado informado envia um sinal custoso (como a educação) para revelar seu tipo; funciona porque é mais caro para os de menor qualidade."],
+[["quase-linear","quase linear"],"Preferências quase-lineares","U = v(x) + y: a demanda por x não depende da renda em soluções interiores (efeito-renda nulo)."],
+// ---- Finanças ----
+[["capm","beta"],"CAPM","E(R) = rf + β × [E(Rm) − rf]. O beta mede o risco sistemático do ativo em relação ao mercado."],
+[["apt"],"APT","Modelo de precificação por arbitragem, multifatorial. Ao contrário do CAPM, admite vários fatores de risco sistemático."],
+[["diversifica"],"Diversificação","Reduz o risco específico (não sistemático) de uma carteira. O risco sistemático, de mercado, permanece."],
+[["duration"],"Duration","Prazo médio ponderado dos fluxos de um título e medida da sensibilidade do preço às taxas. Zero cupom: duration = prazo. Quanto maior a duration, maior a oscilação do preço."],
+[["convexidade"],"Convexidade","Curvatura da relação preço-taxa. Com convexidade positiva, a alta de preço quando as taxas caem supera a perda quando sobem na mesma medida."],
+[["zero cupom","prefixado","tesouro"],"Títulos prefixados","Pagam valor conhecido no vencimento. Antes disso, o preço segue o mercado e cai quando as taxas sobem (marcação a mercado)."],
+[[" var ","value at risk"],"Value at Risk (VaR)","Perda que só deve ser superada com probabilidade baixa (ex.: 1%) em um horizonte. Não é a perda máxima possível."],
+[["compromissad"],"Operações compromissadas","Compra ou venda de títulos com compromisso de revenda ou recompra. O BCB vende com recompra para enxugar liquidez e compra com revenda para injetar."],
+[["opcao de venda","(put)","pagou premio"],"Opções","Put (opção de venda): direito de vender ao preço de exercício. O ganho líquido do titular = (exercício − preço do ativo) − prêmio pago, quando positivo."],
+[["acoes preferenciais","acoes ordinarias","preferenciais"],"Ações ordinárias x preferenciais","Ordinárias (ON) dão direito a voto. Preferenciais (PN) dão prioridade em dividendos ou reembolso e, em regra, não votam ou têm voto restrito."],
+[["mercado eficiente","forma fraca","analise tecnica"],"Hipótese de mercado eficiente","Forma fraca: preços refletem o histórico de preços. Semiforte: toda informação pública. Forte: inclusive informação privada."],
+// ---- Econometria ----
+[["heterocedastic","mqo","minimos quadrados"],"Hipóteses do MQO","Com as hipóteses clássicas, o MQO é o melhor estimador linear não viesado. Heterocedasticidade mantém a ausência de viés, mas tira a eficiência e invalida os erros-padrão usuais."],
+[["p-valor","significancia"],"Teste de hipóteses","Rejeita-se H0 quando o p-valor é menor que o nível de significância. O p-valor não é a probabilidade de H0 ser verdadeira."],
+[["estacionaria","raiz unitaria","passeio aleatorio"],"Estacionariedade","Série com média, variância e autocovariâncias constantes no tempo. Passeio aleatório (raiz unitária) não é estacionário."],
+[["painel","efeitos fixos","efeitos aleatorios"],"Dados em painel","Efeitos fixos eliminam a heterogeneidade não observada, mesmo correlacionada com os regressores. Efeitos aleatórios exigem que não haja essa correlação (teste de Hausman)."],
+[["markov"],"Cadeias de Markov","O próximo estado depende só do estado atual, não da trajetória passada."],
+[["vetores autorregressivos","modelo var"],"Modelo VAR","Sistema em que cada variável é explicada por suas defasagens e pelas defasagens das demais."],
+[["grandes numeros","nao viesado","estimador"],"Propriedades de estimadores","Não viesado: a esperança é igual ao parâmetro. Consistente: converge para o parâmetro com amostras maiores (lei dos grandes números)."],
+// ---- COSIF / Contabilidade ----
+[["cosif"],"COSIF","Plano Contábil das Instituições do Sistema Financeiro Nacional: padroniza registros e demonstrações das instituições autorizadas pelo BCB."],
+[["4.966","perda esperada","ifrs 9","vjora","custo amortizado"],"Resolução CMN 4.966/2021","Em vigor desde 2025, alinhada à IFRS 9. Classifica ativos em custo amortizado, VJORA ou valor justo no resultado, conforme o modelo de negócios e os fluxos, e adota a perda esperada em três estágios."],
+[["deposito"],"Depósitos","Para o banco, os depósitos captados são obrigações perante os clientes (passivo)."],
+[["empresti","financiamento"],"Empréstimos x financiamentos","Empréstimos não têm destinação específica; financiamentos são vinculados à aquisição de bens ou serviços."],
+[["cpc"],"CPC e instituições financeiras","Os pronunciamentos do CPC só valem para as instituições reguladas pelo BCB quando recepcionados por norma do CMN/BCB."],
+[["dacao","dação"],"Bens recebidos em dação","Bens recebidos para quitar operações de crédito são registrados no ativo como ativos não financeiros mantidos para venda."],
+[["comite de auditoria"],"Comitê de auditoria","Órgão estatutário exigido de instituições acima de certos limites de porte; reporta-se ao conselho de administração."],
+[["permutativ","fato contabil","comprou um equipamento"],"Fatos contábeis","Permutativos alteram a composição do patrimônio sem mudar o PL; modificativos alteram o PL; mistos combinam os dois."],
+[["regime de competencia","regime de caixa"],"Regime de competência","Receitas e despesas são reconhecidas quando ocorrem, independentemente de recebimento ou pagamento."],
+[["deprecia"],"Depreciação","Perda de valor de bens do imobilizado pelo uso. No método linear: (custo − valor residual) ÷ vida útil."],
+[["partidas dobradas","natureza devedora","natureza credora"],"Partidas dobradas","Todo débito tem crédito de igual valor. Ativo e despesas aumentam a débito; passivo, PL e receitas aumentam a crédito."],
+// ---- Gestão ----
+[["gerencial","1995"],"Administração pública gerencial","Modelo introduzido pelo Plano Diretor de 1995: foco em resultados, eficiência e no cidadão, em vez do controle rígido de procedimentos."],
+[["14.133","licitac","modalidade"],"Lei 14.133/2021","Nova Lei de Licitações. Modalidades: pregão, concorrência, concurso, leilão e diálogo competitivo (tomada de preços e convite foram extintos)."],
+[["abc"],"Curva ABC","Classifica itens pelo valor: poucos itens (classe A) concentram a maior parte do valor e exigem controle mais rigoroso."],
+[["360"],"Avaliação 360 graus","Avaliação com feedback de superiores, pares, subordinados e clientes internos, reduzindo o viés de um único avaliador."],
+[["descentraliza","desconcentra","outorga"],"Descentralização x desconcentração","Descentralização: transferência a outra pessoa jurídica (por lei, como autarquias, ou por contrato). Desconcentração: distribuição interna entre órgãos da mesma pessoa jurídica."],
+[["forma de estado","forma de governo","sistema de governo"],"Estado e governo","Forma de Estado: unitário ou federado. Forma de governo: república ou monarquia. Sistema de governo: presidencialismo ou parlamentarismo."],
+[["governanca"],"Governança pública","Decreto 9.203/2017. Princípios: capacidade de resposta, integridade, confiabilidade, melhoria regulatória, prestação de contas e responsabilidade, e transparência."],
+[["recrutamento"],"Recrutamento","Interno: aproveita e motiva o pessoal, mais rápido e barato. Externo: traz novas ideias e experiências, porém é mais caro e lento."],
+[["competencias"],"Gestão por competências","Mapeia as competências necessárias e as existentes; a diferença (lacuna ou gap) orienta capacitação e seleção."],
+[["treinamento"],"Ciclo de treinamento","Diagnóstico (levantamento de necessidades), programação, execução e avaliação."],
+[["lideranca","hersey","blanchard"],"Liderança situacional","Hersey e Blanchard: o estilo depende da maturidade dos liderados (determinar, persuadir, compartilhar, delegar)."],
+[["clima","cultura organizacional"],"Clima x cultura","Clima: percepção momentânea do ambiente de trabalho, mais volátil. Cultura: valores e pressupostos compartilhados, mais estáveis."],
+[["estoque de seguranca"],"Estoque de segurança","Reserva para absorver variações da demanda e do prazo de reposição, evitando falta."],
+[["inventario"],"Inventário","Periódico: conta tudo em datas definidas. Rotativo: conta grupos de itens continuamente ao longo do ano."],
+[["manutencao"],"Tipos de manutenção","Corretiva: após a falha. Preventiva: em intervalos programados. Preditiva: pelo monitoramento das condições do equipamento."],
+[["tombamento"],"Tombamento","Registro e identificação de um bem no patrimônio do órgão (número de patrimônio)."],
+// ---- Segurança (Técnico Área 2) ----
+[["tratamento de risco","seguro contra"],"Tratamento de riscos","Opções: evitar, mitigar (reduzir), transferir ou compartilhar (como seguro e terceirização) e aceitar."],
+[["continuidade","bia","impacto nos negocios"],"Continuidade de negócios","A análise de impacto nos negócios (BIA) identifica processos críticos e tempos máximos de parada toleráveis. Ela fundamenta o plano de continuidade."],
+[["vulnerabilidade","ameaca"],"Ameaça x vulnerabilidade","Vulnerabilidade: fragilidade interna que pode ser explorada. Ameaça: agente ou evento capaz de explorá-la. Risco: probabilidade × impacto."],
+[["atividade de inteligencia","ciclo de inteligencia"],"Ciclo de inteligência","Planejamento, coleta, análise (transformar dados em conhecimento) e difusão ao usuário."],
+[["incendio","classe c","extintor"],"Classes de incêndio","A: sólidos que deixam resíduos. B: líquidos inflamáveis. C: equipamentos elétricos energizados. D: metais pirofóricos. K: óleos de cozinha. Na classe C, não se usa água."],
+[["eclusa","portas intertravadas","controle de acesso"],"Controle de acesso","Eclusa (clausura): duas portas intertravadas, que só abrem uma de cada vez. Há também catracas, cancelas e detectores de metal."],
+[["guardas municipais","art. 144"],"Segurança pública (CF, art. 144)","Órgãos: polícias federal, rodoviária e ferroviária federal, civis, militares, penais e corpos de bombeiros. As guardas municipais protegem bens, serviços e instalações do município."],
+[["primeiros socorros","socorrista"],"Primeiros socorros","A primeira providência é avaliar a segurança da cena, para o socorrista não virar outra vítima. Depois, avaliar a vítima e acionar ajuda."],
+[["protecao de autoridades","seguranca de autoridades"],"Proteção de autoridades","O planejamento parte da análise de riscos, que define efetivo, itinerários e medidas de proteção."],
+[["7.102","vigilante","estabelecimento financeiro"],"Lei 7.102/1983","Segurança em estabelecimentos financeiros e segurança privada: exige plano de segurança aprovado pela Polícia Federal. O vigilante deve ter no mínimo 21 anos e curso de formação, entre outros requisitos."],
+[["sinarm","10.826","desarmamento"],"Estatuto do Desarmamento","Lei 10.826/2003: o SINARM funciona no âmbito da Polícia Federal e controla armas, registros e portes."],
+[["dedicacao exclusiva","terceiriz","encargos"],"Terceirização na Administração","Lei 14.133/2021, art. 121: em serviços com dedicação exclusiva de mão de obra, a Administração responde solidariamente pelos encargos previdenciários e subsidiariamente pelos trabalhistas se falhar na fiscalização."],
+[["fiscal do contrato"],"Fiscalização de contratos","O fiscal designado acompanha a execução, registra ocorrências e determina a correção de falhas (Lei 14.133/2021, art. 117)."],
+// ---- Informática ----
+[["phishing","e-mail que imita","link para"],"Phishing","Golpe com mensagens falsas que imitam instituições para roubar dados ou instalar malware. Desconfie de urgência e links inesperados."],
+[["dois fatores","2fa"],"Autenticação de dois fatores","Combina fatores de categorias diferentes: algo que você sabe (senha), algo que tem (celular, token) ou algo que é (biometria)."],
+[["backup"],"Tipos de backup","Completo: copia tudo. Incremental: copia o que mudou desde o último backup de qualquer tipo. Diferencial: copia o que mudou desde o último backup completo."],
+[["planilha","formula","celula"],"Fórmulas de planilha","Fórmulas começam com \"=\". Para acrescer um percentual: =valor*(1+taxa). Referências como A1 apontam para células."]
+];
+const norm=t=>(" "+t+" ").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
+const nk=k=>k.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+function conceptsFor(q){
+  const split=GLOSS.findIndex(g=>g[1]==="Crase"),pool=q.topic.startsWith("bc-")?GLOSS.slice(split):GLOSS.slice(0,split);
+  const find=txt=>pool.filter(([ks])=>ks.some(k=>txt.includes(nk(k))));
+  let hits=find(norm(q.question));
+  if(hits.length<2){const more=find(norm(q.options.join(" "))).filter(x=>!hits.includes(x));hits=hits.concat(more)}
+  return hits.slice(0,3);
+}
+function showInfo(id){
+  const q=QMAP.get(id);if(!q)return;const T=TOPICS[q.topic],cs=conceptsFor(q);
+  showModal(`<div class="row"><h2>💡 Mais informações</h2><div class="spacer"></div><button class="icon-btn" onclick="closeModal()">✕</button></div>
+    <div class="small muted" style="margin:4px 0 12px">Os conceitos que a questão cobra. Use quando travar: às vezes a explicação praticamente entrega a resposta.</div>
+    <div class="card" style="margin-bottom:10px"><div class="qtag">${esc(T.short)}</div><b>${esc(T.label)}</b><p class="small muted" style="margin-top:4px">${esc(T.desc)}</p></div>
+    ${cs.length?cs.map(([,t,d])=>`<div class="card" style="margin-bottom:10px"><b>${esc(t)}</b><p class="small" style="margin-top:4px">${esc(d)}</p></div>`).join(""):`<p class="small muted">Releia o enunciado com atenção: a questão cobra a aplicação dos conceitos desta matéria em uma situação prática.</p>`}
+    <div class="small muted">📚 Base: ${esc(T.ref)}</div>`);
+}
+
 function examSwitch(){
   return `<div class="seg" style="justify-content:center;margin-bottom:6px">${Object.values(EXAMS).map(e=>`<button class="${e.id===EX.id?"on":""}" onclick="setExam('${e.id}')">${e.short}</button>`).join("")}</div>`;
 }
@@ -1247,6 +1436,7 @@ function Exam(){
     <div class="progress" style="margin-bottom:16px"><i style="width:${answeredCount/total*100}%"></i></div>
     <div class="card">
       <div class="row"><span class="qtag">${esc(TOPICS[q.topic].short)}</span><div class="spacer"></div>
+        ${s.mode!=="official"?`<button class="btn btn-g small" style="padding:4px 8px;color:var(--primary)" onclick="showInfo('${id}')">💡 Mais informações</button>`:""}
         <button class="btn btn-g small" style="padding:4px 8px;${s.flags[id]?"color:var(--warn)":""}" onclick="toggleFlag()">${s.flags[id]?"⚑ Marcada":"⚐ Marcar p/ revisar"}</button></div>
       <div class="qtext" style="white-space:pre-line">${esc(q.question)}</div>
       ${q.multi?`<div class="small muted" style="margin:-8px 0 12px">Selecione ${q.correct.length} alternativas.</div>`:""}${q.ce?`<div class="small muted" style="margin:-8px 0 12px">Julgue o item. Errar desconta 0,5 ponto, então deixe em branco se não souber (toque de novo para desmarcar).</div>`:""}
@@ -1338,7 +1528,7 @@ function Result(){
     <div class="section"><div class="row" style="margin-bottom:12px"><h2>Gabarito comentado</h2><div class="spacer"></div>
       <div class="seg">${[["all","Todas"],["wrong","Erradas"],["right","Certas"]].map(([k,l])=>`<button class="${resultFilter===k?"on":""}" onclick="resultFilter='${k}';render()">${l}</button>`).join("")}</div></div>
       ${list.length?list.map(({i,q,a})=>`<div class="card" style="margin-bottom:10px">
-        <div class="row"><span class="qtag">Questão ${i+1} · ${esc(TOPICS[q.topic].short)}</span><div class="spacer"></div><span class="small" style="font-weight:700;color:${a?(a.correct?"var(--ok)":"var(--bad)"):"var(--muted)"}">${a?(a.correct?"✓ Certa":"✗ Errada"):"Em branco"}</span></div>
+        <div class="row"><span class="qtag">Questão ${i+1} · ${esc(TOPICS[q.topic].short)}</span><div class="spacer"></div><button class="btn btn-g small" style="padding:2px 6px;color:var(--primary)" onclick="showInfo('${q.id}')">💡</button><span class="small" style="font-weight:700;color:${a?(a.correct?"var(--ok)":"var(--bad)"):"var(--muted)"}">${a?(a.correct?"✓ Certa":"✗ Errada"):"Em branco"}</span></div>
         <div style="font-weight:600;margin:6px 0 10px">${esc(q.question)}</div>
         ${q.options.map((o,k)=>{const r=q.correct.includes(k),m=a&&a.selected.includes(k);const letters=q.ce?"CE":"ABCDEFG";return `<div class="opt locked ${q.multi?"multi":""} ${r?"right":m?"wrong":""}" style="padding:10px;margin-bottom:6px;font-size:14px"><span class="mk">${letters[k]}</span><span>${esc(o)}${m?' <span class="small muted">(sua resposta)</span>':""}</span></div>`}).join("")}
         <div class="explain ${a&&a.correct?"ok":"bad"}" style="margin-top:8px">${esc(q.explanation)}</div>
