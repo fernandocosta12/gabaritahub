@@ -128,6 +128,10 @@ h3{font-size:16px}
 @media(min-width:640px){.modal{border-radius:20px}}
 .seg-b{flex:1;padding:7px 0;border-radius:8px;border:1px solid var(--border);background:var(--card);font-weight:700;font-size:14px}
 .seg-b.sel{background:var(--primary);color:var(--primary-fg);border-color:var(--primary)}
+.cad{min-height:200px}
+.pdfpage{width:100%;display:block;margin-bottom:8px;background:#fff;border-radius:8px;box-shadow:var(--shadow)}
+.realbar{position:sticky;bottom:0;z-index:25;display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:8px;margin-top:10px;box-shadow:0 -4px 20px rgba(0,0,0,.08)}
+.realbar .seg-b{padding:12px 0}
 .avatar{width:34px;height:34px;border-radius:50%;background:var(--primary);color:var(--primary-fg);display:grid;place-items:center;font-weight:800;font-size:14px;position:relative}
 .avatar .dot{position:absolute;right:-1px;bottom:-1px;width:10px;height:10px;border-radius:50%;border:2px solid var(--bg);background:var(--ok)}
 .avatar .dot.off{background:var(--warn)}
@@ -460,20 +464,20 @@ const CB24="https://cdn.cebraspe.org.br/concursos/bcb_24/arquivos/";
 const CB13="https://cdn.cebraspe.org.br/concursos/BACEN_13_ANALISTA_TECNICO/arquivos/";
 const REAL_EXAMS = {
   "bcb24-ef":{exams:["bacen-auditor"],short:"Bacen 2024 · Analista Economia e Finanças",title:"Bacen 2024 — Analista (atual Auditor) · Economia e Finanças",banca:"Cebraspe",date:"04/08/2024",minutes:210,penalty:0.5,totalMin:36,
-    blocks:[{name:"P1 · Conhecimentos básicos",from:1,to:50,min:10,pdf:CB24+"959_BCB_CB1_01.PDF",gabPdf:CB24+"GAB_DEFINITIVO_959_BCB_CB1_01.PDF",gab:"CECEECECEECCECEEECCC"+"EEEECECECEECCECEECCC"+"CEEXECECCE"},
-            {name:"P2 · Conhecimentos específicos",from:51,to:120,min:21,pdf:CB24+"959_BCB_001_01.PDF",gabPdf:CB24+"GAB_DEFINITIVO_959_BCB_001_01.PDF",gab:"EXCECCCCECCCEXECECCE"+"CCCCEEECECEEXEECCECC"+"ECECECCEECCECECCCECE"+"ECCEECCEXE"}]},
+    blocks:[{name:"P1 · Conhecimentos básicos",from:1,to:50,min:10,doc:"bcb24-cb1",pdf:CB24+"959_BCB_CB1_01.PDF",gabPdf:CB24+"GAB_DEFINITIVO_959_BCB_CB1_01.PDF",gab:"CECEECECEECCECEEECCC"+"EEEECECECEECCECEECCC"+"CEEXECECCE"},
+            {name:"P2 · Conhecimentos específicos",from:51,to:120,min:21,doc:"bcb24-ef",pdf:CB24+"959_BCB_001_01.PDF",gabPdf:CB24+"GAB_DEFINITIVO_959_BCB_001_01.PDF",gab:"EXCECCCCECCCEXECECCE"+"CCCCEEECECEEXEECCECC"+"ECECECCEECCECECCCECE"+"ECCEECCEXE"}]},
   "bcb13-a3":{exams:["bacen-auditor"],short:"Bacen 2013 · Analista Política Econômica e Monetária",title:"Bacen 2013 — Analista Área 3 · Política Econômica e Monetária",banca:"Cespe",date:"20/10/2013",minutes:210,penalty:1,totalMin:36,
-    blocks:[{name:"P1 · Conhecimentos básicos",from:1,to:50,min:10,pdf:CB13+"BACEN13_CB2_01.pdf",gabPdf:CB13+"Gab_definitivo_BACEN13_CB2_01.PDF",gab:"CCEEEECEECCEECCEEEEC"+"EECCECCCCEXEEECEEECC"+"CECXCCEEEE"},
-            {name:"P2 · Conhecimentos específicos",from:51,to:120,min:21,pdf:CB13+"BACEN13_003_07.pdf",gabPdf:CB13+"Gab_definitivo_BACEN13_003_07.PDF",gab:"CCCEECEEEEECEXECECCE"+"ECEEEECECECECEECECEC"+"CCCECCECEEECECCEECEC"+"CCCCCEECEC"}]},
+    blocks:[{name:"P1 · Conhecimentos básicos",from:1,to:50,min:10,doc:"bcb13-cb2",pdf:CB13+"BACEN13_CB2_01.pdf",gabPdf:CB13+"Gab_definitivo_BACEN13_CB2_01.PDF",gab:"CCEEEECEECCEECCEEEEC"+"EECCECCCCEXEEECEEECC"+"CECXCCEEEE"},
+            {name:"P2 · Conhecimentos específicos",from:51,to:120,min:21,doc:"bcb13-a3",pdf:CB13+"BACEN13_003_07.pdf",gabPdf:CB13+"Gab_definitivo_BACEN13_003_07.PDF",gab:"CCCEECEEEEECEXECECCE"+"ECEEEECECECECEECECEC"+"CCCECCECEEECECCEECEC"+"CCCCCEECEC"}]},
   "bcb13-a4":{exams:["bacen-auditor"],short:"Bacen 2013 · Analista Contabilidade e Finanças",title:"Bacen 2013 — Analista Área 4 · Contabilidade e Finanças",banca:"Cespe",date:"20/10/2013",minutes:210,penalty:1,totalMin:36,
-    blocks:[{name:"P1 · Conhecimentos básicos",from:1,to:50,min:10,pdf:CB13+"BACEN13_CB1_01.pdf",gabPdf:CB13+"Gab_definitivo_BACEN13_CB1_01.PDF",gab:"CEEEECCCECECECEECCEE"+"EECCCCEEXCCCCCEXEEEC"+"EECXCECECX"},
-            {name:"P2 · Conhecimentos específicos",from:51,to:120,min:21,pdf:CB13+"BACEN13_004_10.pdf",gabPdf:CB13+"Gab_definitivo_BACEN13_004_10.PDF",gab:"EXECECCECEXEECEEECXC"+"CEECCEEEECCCECCECECE"+"ECCCCEEEEEEXCCCCEEEC"+"EXCXXXCEEE"}]},
+    blocks:[{name:"P1 · Conhecimentos básicos",from:1,to:50,min:10,doc:"bcb13-cb1",pdf:CB13+"BACEN13_CB1_01.pdf",gabPdf:CB13+"Gab_definitivo_BACEN13_CB1_01.PDF",gab:"CEEEECCCECECECEECCEE"+"EECCCCEEXCCCCCEXEEEC"+"EECXCECECX"},
+            {name:"P2 · Conhecimentos específicos",from:51,to:120,min:21,doc:"bcb13-a4",pdf:CB13+"BACEN13_004_10.pdf",gabPdf:CB13+"Gab_definitivo_BACEN13_004_10.PDF",gab:"EXECECCECEXEECEEECXC"+"CEECCEEEECCCECCECECE"+"ECCCCEEEEEEXCCCCEEEC"+"EXCXXXCEEE"}]},
   "bcb13-t1":{exams:["bacen-tecnico"],short:"Bacen 2013 · Técnico Suporte Técnico-Administrativo",title:"Bacen 2013 — Técnico Área 1 · Suporte Técnico-Administrativo",banca:"Cespe",date:"20/10/2013",minutes:240,penalty:1,totalMin:36,
-    blocks:[{name:"P1 · Conhecimentos básicos",from:1,to:60,min:12,pdf:CB13+"BACEN13_CB4_01.pdf",gabPdf:CB13+"Gab_definitivo_BACEN13_CB4_01.PDF",gab:"CCCECCEEECECCEEEEEEC"+"CECEECEECEEECCECCEEC"+"ECECCCCXCEEEEEECECEE"},
-            {name:"P2 · Conhecimentos específicos",from:61,to:120,min:18,pdf:CB13+"BACEN13_007_20.pdf",gabPdf:CB13+"Gab_definitivo_BACEN13_007_20.PDF",gab:"ECCECCECCEEEECCCECCE"+"CCECEXCECECEECCEEECC"+"CECEEEECCECCEEEEECCE"}]},
+    blocks:[{name:"P1 · Conhecimentos básicos",from:1,to:60,min:12,doc:"bcb13-cb4",pdf:CB13+"BACEN13_CB4_01.pdf",gabPdf:CB13+"Gab_definitivo_BACEN13_CB4_01.PDF",gab:"CCCECCEEECECCEEEEEEC"+"CECEECEECEEECCECCEEC"+"ECECCCCXCEEEEEECECEE"},
+            {name:"P2 · Conhecimentos específicos",from:61,to:120,min:18,doc:"bcb13-t1",pdf:CB13+"BACEN13_007_20.pdf",gabPdf:CB13+"Gab_definitivo_BACEN13_007_20.PDF",gab:"ECCECCECCEEEECCCECCE"+"CCECEXCECECEECCEEECC"+"CECEEEECCECCEEEEECCE"}]},
   "bcb13-t2":{exams:["bacen-tecnico"],short:"Bacen 2013 · Técnico Segurança Institucional",title:"Bacen 2013 — Técnico Área 2 · Segurança Institucional",banca:"Cespe",date:"20/10/2013",minutes:240,penalty:1,totalMin:36,
-    blocks:[{name:"P1 · Conhecimentos básicos",from:1,to:60,min:12,pdf:CB13+"BACEN13_CB4_01.pdf",gabPdf:CB13+"Gab_definitivo_BACEN13_CB4_01.PDF",gab:"CCCECCEEECECCEEEEEEC"+"CECEECEECEEECCECCEEC"+"ECECCCCXCEEEEEECECEE"},
-            {name:"P2 · Conhecimentos específicos",from:61,to:120,min:18,pdf:CB13+"BACEN13_008_25.pdf",gabPdf:CB13+"Gab_definitivo_BACEN13_008_25.PDF",gab:"ECEEECCECECEECEEECCE"+"CECECECECEEECCCECEEE"+"ECECCCCEECCEEECEXEEC"}]}
+    blocks:[{name:"P1 · Conhecimentos básicos",from:1,to:60,min:12,doc:"bcb13-cb4",pdf:CB13+"BACEN13_CB4_01.pdf",gabPdf:CB13+"Gab_definitivo_BACEN13_CB4_01.PDF",gab:"CCCECCEEECECCEEEEEEC"+"CECEECEECEEECCECCEEC"+"ECECCCCXCEEEEEECECEE"},
+            {name:"P2 · Conhecimentos específicos",from:61,to:120,min:18,doc:"bcb13-t2",pdf:CB13+"BACEN13_008_25.pdf",gabPdf:CB13+"Gab_definitivo_BACEN13_008_25.PDF",gab:"ECEEECCECECEECEEECCE"+"CECECECECEEECCCECEEE"+"ECECCCCEECCEEECEXEEC"}]}
 };
 const realKey=(rid,n)=>"r:"+rid+":"+n;
 function realGab(R,n){for(const b of R.blocks){if(n>=b.from&&n<=b.to)return b.gab[n-b.from]}return null}
@@ -809,7 +813,8 @@ function render(){
   document.querySelectorAll("[data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v===view||(view==="exam"&&b.dataset.v==="setup")||(view==="result"&&b.dataset.v==="history")));
   const V={home:Home,setup:Setup,exam:Exam,result:Result,history:History,dashboard:Dashboard,auth:Auth}[view]||Home;
   $("#app").innerHTML=V();
-  if(view==="exam")startTimer();
+  if(view==="exam"){startTimer();realAfter()}
+  if(view==="result")resultAfter();
 }
 
 /* ===================== TELAS ===================== */
@@ -833,7 +838,7 @@ const realList=()=>Object.entries(REAL_EXAMS).filter(([,R])=>R.exams.includes(EX
 function openReal(){
   if(needsLogin("exam")){authNext="setup";go("auth");return}
   showModal(`<div class="row"><h2>Provas reais do Bacen</h2><div class="spacer"></div><button class="icon-btn" onclick="closeModal()">✕</button></div>
-  <p class="small muted" style="margin:6px 0 14px">São as provas que caíram de verdade. As questões ficam no caderno oficial do Cebraspe (PDF); aqui você marca a folha de respostas com o cronômetro da prova e o app corrige pelo gabarito definitivo, com a mesma pontuação e as notas mínimas do edital.</p>
+  <p class="small muted" style="margin:6px 0 14px">São as provas que caíram de verdade. Você lê as questões no caderno original da prova, aqui mesmo no app, marca Certo ou Errado com o cronômetro da prova e o app corrige pelo gabarito definitivo, com a mesma pontuação e as notas mínimas do edital.</p>
   <div class="grid" style="gap:10px">${realList().map(([id,R])=>{const n=R.blocks.reduce((a,b)=>a+b.to-b.from+1,0);return `<button class="card mode" onclick="startReal('${id}')"><span class="ic">📄</span><span><div class="t">${esc(R.title)}</div><div class="d">${R.banca} · ${R.date} · ${n} itens Certo/Errado · ${Math.floor(R.minutes/60)}h${R.minutes%60?R.minutes%60:""} · cada erro anula ${R.penalty===1?"um acerto":"meio acerto"}</div></span></button>`}).join("")}</div>
   <p class="small muted" style="margin-top:12px">A FGV ainda não fez prova do Bacen; estas são as últimas, aplicadas pelo Cebraspe. O conteúdo é o mesmo que o edital costuma cobrar.</p>`);
 }
@@ -844,7 +849,7 @@ function startReal(rid){
   const R=REAL_EXAMS[rid],ids=[];R.blocks.forEach(b=>{for(let n=b.from;n<=b.to;n++)ids.push(realKey(rid,n))});
   const s={id:(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random()),exam:EX.id,mode:"real",realId:rid,questionIds:ids,answers:{},draft:{},flags:{},currentIndex:0,
     startedAt:Date.now(),durationLimitMs:R.minutes*60000,passingScore:0,qStart:Date.now()};
-  mem.sessions[s.id]=s;mem.current=s.id;persist();closeModal();go("exam",s.id);
+  realTab=0;realCur=1;mem.sessions[s.id]=s;mem.current=s.id;persist();closeModal();go("exam",s.id);
 }
 function markReal(n,v){
   const s=cur(),k=realKey(s.realId,n),a=s.answers[k],R=REAL_EXAMS[s.realId];
@@ -854,6 +859,48 @@ function markReal(n,v){
   const row=document.getElementById("rr"+n);if(row){row.querySelectorAll("button").forEach((b,i)=>b.classList.toggle("sel",!!s.answers[k]&&s.answers[k].selected[0]===i))}
   const c=document.getElementById("realCount");if(c)c.textContent=Object.keys(s.answers).length;
 }
+/* ----- Visualizador do caderno oficial dentro do app ----- */
+let PDFJS=null;const docCache={};
+async function loadPdfjs(){if(PDFJS)return PDFJS;PDFJS=await import("https://cdn.jsdelivr.net/npm/pdfjs-dist@4.4.168/build/pdf.min.mjs");PDFJS.GlobalWorkerOptions.workerSrc="https://cdn.jsdelivr.net/npm/pdfjs-dist@4.4.168/build/pdf.worker.min.mjs";return PDFJS}
+async function getCaderno(key){
+  if(docCache[key])return docCache[key];
+  const {data}=await sb.auth.getSession();const tok=data.session&&data.session.access_token;
+  if(!tok)throw new Error("entre na sua conta para ver o caderno");
+  const r=await fetch(SB_URL+"/functions/v1/caderno?f="+key,{headers:{Authorization:"Bearer "+tok,apikey:SB_KEY}});
+  if(!r.ok)throw new Error("erro "+r.status);
+  const pdfjs=await loadPdfjs();
+  return docCache[key]=await pdfjs.getDocument({data:new Uint8Array(await r.arrayBuffer())}).promise;
+}
+async function renderCaderno(key,el){
+  if(!el||el.dataset.done===key)return;el.dataset.done=key;
+  el.innerHTML='<div class="empty">Carregando o caderno da prova…</div>';
+  try{const doc=await getCaderno(key);el.innerHTML="";const w=el.clientWidth||360,dpr=Math.min(window.devicePixelRatio||1,2);
+    for(let p=1;p<=doc.numPages;p++){const page=await doc.getPage(p),v0=page.getViewport({scale:1}),vp=page.getViewport({scale:w/v0.width*dpr});
+      const c=document.createElement("canvas");c.width=vp.width;c.height=vp.height;c.className="pdfpage";el.appendChild(c);
+      await page.render({canvasContext:c.getContext("2d"),viewport:vp}).promise}
+  }catch(e){el.dataset.done="";el.innerHTML=`<div class="empty">Não foi possível carregar o caderno (${esc(e.message)}). Verifique a internet e <a href="#" onclick="renderCaderno('${key}',this.closest('.cad'));return false">tente de novo</a>.</div>`}
+}
+let realTab=0,realCur=1;
+function realBlockOf(R,n){return R.blocks.findIndex(b=>n>=b.from&&n<=b.to)}
+function realTabSet(t){
+  realTab=t;const s=cur(),R=REAL_EXAMS[s.realId];
+  document.querySelectorAll("[data-rtab]").forEach(b=>b.classList.toggle("on",b.dataset.rtab==String(t)));
+  R.blocks.forEach((b,i)=>{const el=document.getElementById("cad"+i);if(el)el.style.display=t===i?"block":"none"});
+  const sh=document.getElementById("sheetView");if(sh)sh.style.display=t==="sheet"?"block":"none";
+  if(t!=="sheet")renderCaderno(R.blocks[t].doc,document.getElementById("cad"+t));
+}
+function setRealCur(n){
+  const s=cur(),R=REAL_EXAMS[s.realId],last=R.blocks[R.blocks.length-1].to;
+  realCur=Math.max(1,Math.min(last,n));
+  const a=s.answers[realKey(s.realId,realCur)],v=a?a.selected[0]:-1;
+  const lab=document.getElementById("rbN");if(lab)lab.textContent=realCur;
+  document.querySelectorAll("#realbar .seg-b").forEach((b,i)=>b.classList.toggle("sel",v===i));
+  const bi=realBlockOf(R,realCur);if(realTab!=="sheet"&&bi!==realTab)realTabSet(bi);
+}
+function barMark(v){const n=realCur;const s=cur();const a=s.answers[realKey(s.realId,n)];markReal(n,v);
+  if(!(a&&a.selected[0]===v))setRealCur(n+1);else setRealCur(n)}
+function realAfter(){const s=cur();if(!s||s.mode!=="real")return;realTabSet(realTab);setRealCur(realCur)}
+
 function ExamReal(s){
   const R=REAL_EXAMS[s.realId],total=s.questionIds.length;
   return `<div class="exam-bar">
@@ -861,23 +908,33 @@ function ExamReal(s){
       <span class="small muted">Prova real</span><div class="spacer"></div>
       <span class="timer" id="timer">--:--</span>
     </div>
-    <div class="card" style="margin-bottom:12px"><b>${esc(R.title)}</b><div class="small muted">${R.banca} · ${R.date} · acerto +1 · erro −${String(R.penalty).replace(".",",")} · em branco 0</div>
-      <div class="grid" style="gap:8px;margin-top:12px">${R.blocks.map(b=>`<a class="btn btn-o btn-block" href="${b.pdf}" target="_blank" rel="noopener">📄 Abrir caderno: ${esc(b.name)} (itens ${b.from}–${b.to})</a>`).join("")}</div>
-      <p class="small muted" style="margin-top:10px">Leia cada item no caderno oficial e marque aqui <b>C</b> (certo) ou <b>E</b> (errado). Toque de novo para deixar em branco. Respondidos: <b id="realCount">${Object.keys(s.answers).length}</b>/${total}.</p></div>
+    <div class="card" style="margin-bottom:12px"><b>${esc(R.title)}</b><div class="small muted">${R.banca} · ${R.date} · acerto +1 · erro −${String(R.penalty).replace(".",",")} · em branco 0 · respondidos <b id="realCount">${Object.keys(s.answers).length}</b>/${total}</div></div>
+    <div class="seg" style="margin-bottom:10px">${R.blocks.map((b,i)=>`<button data-rtab="${i}" onclick="realTabSet(${i})">${esc(b.name.split(" · ")[0])} · itens ${b.from}–${b.to}</button>`).join("")}<button data-rtab="sheet" onclick="realTabSet('sheet')">Folha de respostas</button></div>
+    ${R.blocks.map((b,i)=>`<div class="cad" id="cad${i}" style="display:none"></div>`).join("")}
+    <div id="sheetView" style="display:none">
     ${R.blocks.map(b=>`<div class="card" style="margin-bottom:12px"><h3 style="margin-bottom:8px">${esc(b.name)}</h3>
       <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px">
       ${Array.from({length:b.to-b.from+1},(_,i)=>b.from+i).map(n=>{const a=s.answers[realKey(s.realId,n)],v=a?a.selected[0]:-1;
         return `<div id="rr${n}" class="row" style="gap:6px;flex-wrap:nowrap;border:1px solid var(--border);border-radius:10px;padding:4px 6px"><b style="min-width:30px;font-size:13px">${n}</b>
-          <button class="seg-b ${v===0?"sel":""}" onclick="markReal(${n},0)">C</button><button class="seg-b ${v===1?"sel":""}" onclick="markReal(${n},1)">E</button></div>`}).join("")}
+          <button class="seg-b ${v===0?"sel":""}" onclick="markReal(${n},0);setRealCur(${n})">C</button><button class="seg-b ${v===1?"sel":""}" onclick="markReal(${n},1);setRealCur(${n})">E</button></div>`}).join("")}
       </div></div>`).join("")}
-    <button class="btn btn-p btn-block" onclick="askFinishReal()">Finalizar e corrigir</button>`;
+    </div>
+    <div id="realbar" class="realbar">
+      <button class="icon-btn" onclick="setRealCur(realCur-1)">‹</button>
+      <div style="text-align:center;min-width:64px"><div class="small muted" style="line-height:1">item</div><b id="rbN" style="font-size:20px">${realCur}</b></div>
+      <button class="icon-btn" onclick="setRealCur(realCur+1)">›</button>
+      <button class="seg-b" onclick="barMark(0)">Certo</button><button class="seg-b" onclick="barMark(1)">Errado</button>
+    </div>
+    <button class="btn btn-p btn-block" style="margin-top:12px" onclick="askFinishReal()">Finalizar e corrigir</button>`;
 }
 function askFinishReal(){
   const s=cur(),done=Object.keys(s.answers).length,total=s.questionIds.length;
   showModal(`<h2>Finalizar e corrigir?</h2><p class="muted" style="margin:8px 0 16px">Você marcou <b>${done} de ${total}</b> itens. Os itens em branco valem zero.</p>
     <div class="row"><button class="btn btn-o" style="flex:1" onclick="closeModal()">Voltar</button><button class="btn btn-p" style="flex:1" onclick="doFinish()">Corrigir</button></div>`);
 }
-let realFilter="all";
+let realFilter="all",resTab=null;
+function resCad(i){resTab=i;const s=mem.sessions[param];if(!s||s.mode!=="real")return;const R=REAL_EXAMS[s.realId];document.querySelectorAll("[data-res]").forEach(b=>b.classList.toggle("on",b.dataset.res==String(i)));const el=document.getElementById("resCad");if(el){el.dataset.done="";renderCaderno(R.blocks[i].doc,el)}}
+function resultAfter(){if(resTab!==null)resCad(resTab)}
 function ResultReal(s){
   const R=REAL_EXAMS[s.realId],sc=scoreReal(s),dur=s.finishedAt-s.startedAt;
   const items=[];R.blocks.forEach(b=>{for(let n=b.from;n<=b.to;n++){const g=b.gab[n-b.from],a=s.answers[realKey(s.realId,n)],v=a?["C","E"][a.selected[0]]:"";
@@ -907,8 +964,10 @@ function ResultReal(s){
       <div class="card"><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px">
       ${shown.map(i=>`<div style="border:1px solid var(--border);border-radius:10px;padding:6px 8px;font-size:13px;background:${i.st==="r"?"var(--ok-soft)":i.st==="w"?"var(--bad-soft)":"transparent"}"><b>${i.n}</b> · gab. <b>${i.g==="X"?"anulado":i.g}</b><br><span class="muted">você: ${i.v||"—"}</span></div>`).join("")||'<div class="muted">Nada por aqui.</div>'}
       </div>
-      <div class="grid" style="gap:8px;margin-top:12px">${R.blocks.map(b=>`<a href="${b.pdf}" target="_blank" rel="noopener">Rever no caderno: ${esc(b.name)} ↗</a><a class="small" href="${b.gabPdf}" target="_blank" rel="noopener">Gabarito definitivo oficial (PDF) ↗</a>`).join("")}</div>
-    </div></div>`;
+    </div></div>
+    <div class="section"><h2>Rever o caderno</h2>
+      <div class="seg" style="margin-bottom:10px">${R.blocks.map((b,i)=>`<button data-res="${i}" onclick="resCad(${i})">${esc(b.name.split(" · ")[0])} · itens ${b.from}–${b.to}</button>`).join("")}</div>
+      <div class="cad" id="resCad"></div></div>`;
 }
 
 function examSwitch(){
@@ -919,8 +978,6 @@ function bacenInfo(){
   return `<div class="section"><h2>Sobre o concurso</h2><div class="card">
     ${BACEN_INFO.status.map(([k,v])=>`<div class="row" style="padding:6px 0;border-bottom:1px solid var(--border);gap:12px;flex-wrap:nowrap"><b style="min-width:84px;font-size:14px">${k}</b><span class="small">${esc(v)}</span></div>`).join("")}
     <p class="small muted" style="margin-top:10px">⚠ O formato do simulado (${OFFICIAL.count} questões, ${OFFICIAL.minutes/60}h${OFFICIAL.minutes%60?OFFICIAL.minutes%60:""}, corte de ${OFFICIAL.pass}%) é provisório. Ele será ajustado quando o edital da FGV sair. Atualizado em ${BACEN_INFO.updated}.</p>
-    <h3 style="margin:14px 0 6px">Provas e editais anteriores</h3>
-    ${BACEN_INFO.links.map(([t,u])=>`<div style="padding:4px 0"><a href="${u}" target="_blank" rel="noopener">${esc(t)} ↗</a></div>`).join("")}
   </div></div>`;
 }
 function Home(){
@@ -952,7 +1009,7 @@ function Home(){
 function modeCards(){
   const w=wrongIds().length;
   return `<div class="grid g2">
-    ${EX.bacen?`<button class="card mode" style="border-color:var(--primary)" onclick="openReal()"><span class="ic">📄</span><span><div class="t">Prova real (questões que caíram)</div><div class="d">${realList().length} provas oficiais do Bacen com cronômetro, folha de respostas e correção pelo gabarito definitivo.</div></span></button>`:`<a class="card mode" style="text-decoration:none;color:inherit" href="https://www.scrum.org/open-assessments/product-owner-open" target="_blank" rel="noopener"><span class="ic">📄</span><span><div class="t">Teste oficial da Scrum.org ↗</div><div class="d">A prova PSPO I real é sigilosa; o Product Owner Open é o treino oficial e gratuito da própria Scrum.org.</div></span></a>`}
+    ${EX.bacen?`<button class="card mode" style="border-color:var(--primary)" onclick="openReal()"><span class="ic">📄</span><span><div class="t">Prova real (questões que caíram)</div><div class="d">${realList().length} provas oficiais do Bacen com cronômetro, folha de respostas e correção pelo gabarito definitivo.</div></span></button>`:""}
     <button class="card mode" onclick="startMode('official')"><span class="ic">🎯</span><span><div class="t">${OFFICIAL.label}</div><div class="d">${OFFICIAL.count} questões em ${OFFICIAL.minutes} min, meta de ${OFFICIAL.pass}%. O resultado só aparece no final, como na prova.</div></span></button>
     <button class="card mode" onclick="openConfig('adaptive')"><span class="ic">🧠</span><span><div class="t">Treino adaptativo</div><div class="d">Prioriza as áreas em que você mais erra e as questões que você ainda não viu.</div></span></button>
     ${EX.bacen&&ceQs().length?`<button class="card mode" onclick="startMode('cebraspe')"><span class="ic">✅</span><span><div class="t">Treino estilo Cebraspe (itens autorais)</div><div class="d">${ceQs().length} itens sobre os assuntos da prova de 2024, em ${Math.round(ceQs().length*1.75)} min. Cada erro anula meio acerto.</div></span></button>`:""}
