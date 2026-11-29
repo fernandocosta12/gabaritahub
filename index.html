@@ -126,6 +126,8 @@ h3{font-size:16px}
 @media(min-width:640px){.modal-bg{align-items:center}}
 .modal{background:var(--card);width:100%;max-width:520px;border-radius:20px 20px 0 0;padding:20px;max-height:85vh;overflow:auto}
 @media(min-width:640px){.modal{border-radius:20px}}
+.seg-b{flex:1;padding:7px 0;border-radius:8px;border:1px solid var(--border);background:var(--card);font-weight:700;font-size:14px}
+.seg-b.sel{background:var(--primary);color:var(--primary-fg);border-color:var(--primary)}
 .avatar{width:34px;height:34px;border-radius:50%;background:var(--primary);color:var(--primary-fg);display:grid;place-items:center;font-weight:800;font-size:14px;position:relative}
 .avatar .dot{position:absolute;right:-1px;bottom:-1px;width:10px;height:10px;border-radius:50%;border:2px solid var(--bg);background:var(--ok)}
 .avatar .dot.off{background:var(--warn)}
@@ -384,10 +386,10 @@ const BACEN_RAW = [
 ["bc-t03","bc-contab",0,"Um bem adquirido por R$ 50.000, com vida útil de 10 anos e valor residual de R$ 10.000, depreciado pelo método linear, terá depreciação anual de:",["R$ 5.000","R$ 4.000","R$ 6.000","R$ 1.000","R$ 10.000"],[1],"Depreciação linear = (custo − valor residual)/vida útil = (50.000 − 10.000)/10 = R$ 4.000 por ano."],
 ["bc-t04","bc-contab",0,"No método das partidas dobradas, as contas de ativo têm natureza:",["credora: aumentam a crédito.","devedora: aumentam a débito.","mista, conforme o valor.","credora, assim como as despesas.","devedora, assim como o patrimônio líquido."],[1],"Ativo e despesas têm natureza devedora (aumentam a débito); passivo, PL e receitas têm natureza credora."],
 // ---------- GESTÃO (TÉCNICO) ----------
-["bc-g01","bc-gestao",0,"O modelo de administração pública gerencial, introduzido no Brasil a partir da reforma de 1995, enfatiza:",["o controle rígido dos processos e a hierarquia como fins em si mesmos.","o patrimonialismo e a confusão entre o público e o privado.","o foco em resultados, a eficiência e o cidadão como destinatário dos serviços.","a eliminação de qualquer forma de controle.","a centralização total das decisões no Executivo federal."],[2],"A administração gerencial (Plano Diretor de 1995) desloca o foco do controle de procedimentos (burocracia) para resultados, eficiência e orientação ao cidadão."],
-["bc-g02","bc-gestao",0,"Na Lei 14.133/2021 (nova Lei de Licitações), é modalidade de licitação:",["tomada de preços.","convite.","diálogo competitivo.","pregão presencial obrigatório para obras.","RDC (Regime Diferenciado de Contratações)."],[2],"As modalidades da Lei 14.133/2021 são pregão, concorrência, concurso, leilão e diálogo competitivo. Tomada de preços e convite deixaram de existir."],
-["bc-g03","bc-gestao",0,"Na classificação ABC de estoques, os itens da classe A são aqueles que:",["têm maior quantidade física em estoque.","representam a menor parte do valor total.","concentram a maior parte do valor investido, embora em pequeno número de itens.","são de baixo giro e obsoletos.","não precisam de controle."],[2],"Pela curva ABC (Pareto), poucos itens (classe A) concentram grande parte do valor e exigem controle mais rigoroso."],
-["bc-g04","bc-gestao",0,"A avaliação de desempenho em que o servidor recebe feedback de superiores, pares, subordinados e, por vezes, clientes internos é denominada avaliação:",["por escalas gráficas.","de incidentes críticos.","360 graus.","por pesquisa de campo.","autoavaliação pura."],[2],"A avaliação 360° reúne múltiplas fontes de feedback ao redor do avaliado, reduzindo o viés de um único avaliador."]
+["bc-g01","bc-gpub",0,"O modelo de administração pública gerencial, introduzido no Brasil a partir da reforma de 1995, enfatiza:",["o controle rígido dos processos e a hierarquia como fins em si mesmos.","o patrimonialismo e a confusão entre o público e o privado.","o foco em resultados, a eficiência e o cidadão como destinatário dos serviços.","a eliminação de qualquer forma de controle.","a centralização total das decisões no Executivo federal."],[2],"A administração gerencial (Plano Diretor de 1995) desloca o foco do controle de procedimentos (burocracia) para resultados, eficiência e orientação ao cidadão."],
+["bc-g02","bc-gmat",0,"Na Lei 14.133/2021 (nova Lei de Licitações), é modalidade de licitação:",["tomada de preços.","convite.","diálogo competitivo.","pregão presencial obrigatório para obras.","RDC (Regime Diferenciado de Contratações)."],[2],"As modalidades da Lei 14.133/2021 são pregão, concorrência, concurso, leilão e diálogo competitivo. Tomada de preços e convite deixaram de existir."],
+["bc-g03","bc-gmat",0,"Na classificação ABC de estoques, os itens da classe A são aqueles que:",["têm maior quantidade física em estoque.","representam a menor parte do valor total.","concentram a maior parte do valor investido, embora em pequeno número de itens.","são de baixo giro e obsoletos.","não precisam de controle."],[2],"Pela curva ABC (Pareto), poucos itens (classe A) concentram grande parte do valor e exigem controle mais rigoroso."],
+["bc-g04","bc-gpes",0,"A avaliação de desempenho em que o servidor recebe feedback de superiores, pares, subordinados e, por vezes, clientes internos é denominada avaliação:",["por escalas gráficas.","de incidentes críticos.","360 graus.","por pesquisa de campo.","autoavaliação pura."],[2],"A avaliação 360° reúne múltiplas fontes de feedback ao redor do avaliado, reduzindo o viés de um único avaliador."]
 ];
 
 const BACEN_QUESTIONS = BACEN_RAW.map(r=>({id:r[0],topic:r[1],multi:!!r[2],question:r[3],options:r[4],correct:r[5],explanation:r[6]}));
@@ -408,6 +410,85 @@ const BACEN_INFO = {
     ["Página do concurso 2024 no Cebraspe (gabaritos)","https://www.cebraspe.org.br/concursos/bcb_24"]
   ]
 };
+
+// Matérias completas do Técnico (edital BCB 2013, item 22) — questões autorais estilo FGV
+Object.assign(BACEN_TOPICS,{
+  "bc-gpub":{label:"Gestão Pública e Ética no Serviço Público",short:"Gestão Pública",desc:"Estado e governo, organização administrativa, governança, atendimento, ética (Dec. 1.171/94) e improbidade.",ref:"Edital BCB 2013 (Técnico) — Gestão Pública"},
+  "bc-gpes":{label:"Fundamentos de Gestão de Pessoas",short:"Gestão de Pessoas",desc:"Recrutamento e seleção, competências, desempenho, treinamento, liderança, clima e cultura.",ref:"Edital BCB 2013 (Técnico Área 1) — Gestão de Pessoas"},
+  "bc-gmat":{label:"Fundamentos de Gestão de Recursos Materiais",short:"Gestão de Materiais",desc:"Suprimento, compras e licitações, armazenagem, curva ABC, inventário, patrimônio e manutenção.",ref:"Edital BCB 2013 (Técnico Área 1) — Gestão de Recursos Materiais"},
+  "bc-risco":{label:"Gestão de Riscos, Continuidade de Negócios e Inteligência",short:"Riscos e Inteligência",desc:"Riscos operacionais, continuidade e crises, prevenção de fraudes, inteligência e informação classificada.",ref:"Edital BCB 2013 (Técnico Área 2) — Gestão de Riscos"},
+  "bc-segfis":{label:"Segurança Física, Operacional e Pública",short:"Segurança Física",desc:"Instalações, vigilância eletrônica, emergências e incêndio, proteção de autoridades e segurança pública (CF art. 144).",ref:"Edital BCB 2013 (Técnico Área 2) — Segurança Física"},
+  "bc-segcont":{label:"Fiscalização de Contratos Terceirizados de Segurança",short:"Contratos de Segurança",desc:"Licitações e contratos, terceirização, armas (Lei 10.826/03) e segurança privada (Lei 7.102/83).",ref:"Edital BCB 2013 (Técnico Área 2) — Fiscalização de Contratos"}
+});
+const TEC_RAW=[
+["bc-gp1","bc-gpub",0,"A União edita lei criando uma autarquia para executar um serviço que antes era prestado diretamente por um ministério. Essa medida caracteriza:",["desconcentração administrativa.","descentralização por serviços (outorga).","delegação do serviço a particular.","concentração administrativa.","subordinação hierárquica da nova entidade ao ministério."],[1],"Criar outra pessoa jurídica para titularizar e executar o serviço é descentralização por serviços (outorga legal). Desconcentração ocorre dentro da mesma pessoa jurídica, com a criação de órgãos."],
+["bc-gp2","bc-gpub",0,"Quanto à forma de Estado, à forma de governo e ao sistema de governo adotados pela Constituição de 1988, o Brasil é, respectivamente:",["Estado unitário, monarquia e parlamentarismo.","Federação, república e presidencialismo.","Confederação, república e parlamentarismo.","Federação, monarquia e presidencialismo.","Estado unitário, república e presidencialismo."],[1],"O Brasil é uma República Federativa (forma de Estado federal e forma de governo republicana) com sistema presidencialista."],
+["bc-gp3","bc-gpub",0,"Segundo o Código de Ética Profissional do Servidor Público Civil do Poder Executivo Federal (Decreto 1.171/1994), é vedado ao servidor:",["ser assíduo e frequente ao serviço.","usar do cargo ou função, facilidades, amizades, tempo, posição e influências para obter favorecimento para si ou para outrem.","comunicar imediatamente a seus superiores atos contrários ao interesse público.","manter-se atualizado com as instruções e normas de serviço.","tratar cuidadosamente os usuários do serviço."],[1],"Usar do cargo para obter favorecimento é vedação expressa do Código. As demais opções são deveres do servidor."],
+["bc-gp4","bc-gpub",0,"Um servidor recebe vantagem econômica para deixar de praticar ato de ofício. Nos termos da Lei 8.429/1992, essa conduta configura ato de improbidade que:",["atenta contra os princípios da Administração, apenas.","importa enriquecimento ilícito.","causa prejuízo ao erário, exclusivamente na modalidade culposa.","não configura improbidade, por ausência de dano ao erário.","configura apenas infração disciplinar leve."],[1],"Receber vantagem econômica para omitir ato de ofício está entre os atos que importam enriquecimento ilícito (art. 9º). Desde a Lei 14.230/2021, exige-se dolo."],
+["bc-gp5","bc-gpub",0,"Entre os princípios da governança pública previstos no Decreto 9.203/2017 está:",["o sigilo das decisões estratégicas.","a integridade.","a centralização decisória.","a discricionariedade ampla do gestor.","a estabilidade do servidor."],[1],"O Decreto 9.203/2017 elenca capacidade de resposta, integridade, confiabilidade, melhoria regulatória, prestação de contas e responsabilidade, e transparência."],
+["bc-pe1","bc-gpes",0,"Constitui vantagem típica do recrutamento interno em relação ao externo:",["a maior entrada de ideias e experiências novas.","o aproveitamento e a motivação dos funcionários, com processo geralmente mais rápido e econômico.","a renovação da cultura organizacional.","a ausência total de conflitos entre candidatos.","a dispensa de qualquer avaliação dos candidatos."],[1],"O recrutamento interno valoriza o pessoal da casa, motiva e costuma ser mais rápido e barato. A entrada de ideias novas é vantagem do recrutamento externo."],
+["bc-pe2","bc-gpes",0,"Na gestão por competências, a diferença entre as competências necessárias para alcançar os objetivos organizacionais e as competências já disponíveis na organização é denominada:",["avaliação 360 graus.","lacuna (gap) de competências.","plano de cargos e salários.","rotatividade de pessoal.","clima organizacional."],[1],"O mapeamento de competências identifica a lacuna (gap), que orienta ações de capacitação e de captação."],
+["bc-pe3","bc-gpes",0,"No processo de treinamento, a etapa que deve anteceder a programação e a execução das ações é:",["a avaliação de reação dos participantes.","o levantamento (diagnóstico) das necessidades de treinamento.","a certificação dos instrutores.","o desligamento dos servidores com baixo desempenho.","a definição do plano de carreira."],[1],"O ciclo clássico é: diagnóstico (levantamento de necessidades), programação, execução e avaliação."],
+["bc-pe4","bc-gpes",0,"Segundo a teoria da liderança situacional de Hersey e Blanchard, diante de liderados com baixa maturidade (pouca capacidade e pouca disposição), o estilo mais adequado é:",["delegar.","compartilhar (participar).","determinar (dirigir), com alta orientação para a tarefa.","persuadir com baixa orientação para a tarefa.","laissez-faire."],[2],"Com maturidade baixa, recomenda-se determinar: instruções claras e supervisão próxima. Delegar é indicado para maturidade alta."],
+["bc-pe5","bc-gpes",0,"Sobre clima e cultura organizacional, é correto afirmar que:",["são sinônimos e mudam com a mesma velocidade.","o clima reflete a percepção momentânea das pessoas sobre o ambiente de trabalho, enquanto a cultura envolve valores e pressupostos compartilhados, mais estáveis.","a cultura é medida apenas por pesquisas de satisfação mensais.","o clima independe das políticas de gestão de pessoas.","a cultura organizacional não influencia o comportamento dos servidores."],[1],"O clima é mais volátil e ligado à percepção do momento; a cultura é mais profunda e duradoura."],
+["bc-ma1","bc-gmat",0,"A principal finalidade do estoque de segurança é:",["eliminar a necessidade de previsão de demanda.","proteger a organização contra variações da demanda e do tempo de reposição, evitando rupturas.","reduzir a zero os custos de armazenagem.","substituir o inventário físico.","aumentar o giro dos itens obsoletos."],[1],"O estoque de segurança absorve incertezas de consumo e de prazo de entrega, reduzindo o risco de falta."],
+["bc-ma2","bc-gmat",0,"O inventário em que os itens são contados de forma contínua ao longo do ano, por grupos, sem paralisar as atividades do almoxarifado, é chamado de inventário:",["periódico.","rotativo.","anual obrigatório.","por amostragem estatística única.","extraordinário."],[1],"No inventário rotativo, grupos de itens são contados em ciclos ao longo do ano. O periódico conta todos os itens em datas determinadas."],
+["bc-ma3","bc-gmat",0,"A manutenção baseada no monitoramento das condições do equipamento (vibração, temperatura etc.) para intervir antes da falha é a manutenção:",["corretiva.","preditiva.","emergencial.","de oportunidade, sem planejamento.","reativa."],[1],"A preditiva acompanha parâmetros do equipamento para prever falhas. A preventiva segue intervalos programados e a corretiva atua após a falha."],
+["bc-ma4","bc-gmat",0,"Na administração patrimonial, o tombamento de um bem móvel consiste em:",["sua alienação por leilão.","seu registro e identificação no patrimônio do órgão, normalmente com número de patrimônio.","sua baixa por obsolescência.","seu cadastro como bem de consumo.","sua cessão definitiva a outro ente."],[1],"Tombar é incorporar o bem ao patrimônio, registrando-o e identificando-o (plaqueta ou número patrimonial)."],
+["bc-r01","bc-risco",0,"A contratação de seguro contra roubo de valores transportados é exemplo de tratamento de risco por meio de:",["eliminação (evitar o risco).","transferência (compartilhamento) do risco.","aceitação passiva.","aumento da exposição.","mitigação por controle físico."],[1],"Ao contratar seguro, a organização transfere a terceiro parte das consequências financeiras do risco."],
+["bc-r02","bc-risco",0,"Na gestão de continuidade de negócios, a análise que identifica os processos críticos e os impactos de sua interrupção ao longo do tempo, definindo tempos máximos toleráveis de parada, é a:",["auditoria contábil.","análise de impacto nos negócios (BIA).","análise SWOT.","avaliação de desempenho.","matriz de responsabilidades."],[1],"A BIA (Business Impact Analysis) fundamenta as estratégias e o plano de continuidade."],
+["bc-r03","bc-risco",0,"Em uma análise de riscos, uma porta de acesso a área sensível sem qualquer controle de entrada é exemplo de:",["ameaça.","vulnerabilidade.","impacto.","contramedida.","risco residual."],[1],"Vulnerabilidade é a fragilidade que pode ser explorada; ameaça é o agente ou evento que pode explorá-la."],
+["bc-r04","bc-risco",0,"Segundo a Lei de Acesso à Informação, o prazo máximo de restrição de acesso à informação classificada como reservada é de:",["5 anos.","10 anos.","15 anos.","25 anos.","50 anos."],[0],"LAI, art. 24: ultrassecreta, até 25 anos; secreta, até 15 anos; reservada, até 5 anos."],
+["bc-r05","bc-risco",0,"Na atividade de inteligência, a etapa em que os dados coletados são avaliados, integrados e interpretados para produzir conhecimento é a:",["difusão.","coleta.","análise (processamento).","contrainteligência.","planejamento."],[2],"No ciclo de inteligência, a análise transforma dados em conhecimento útil, que depois é difundido ao usuário."],
+["bc-sf1","bc-segfis",0,"Em incêndio de classe C, que envolve equipamentos elétricos energizados, é inadequado como agente extintor:",["o dióxido de carbono (CO2).","o pó químico seco.","a água em jato.","o desligamento prévio da energia, seguido do combate.","o uso de extintor apropriado para a classe C."],[2],"A água conduz eletricidade e expõe o operador a choque. Para a classe C, usam-se CO2 ou pó químico."],
+["bc-sf2","bc-segfis",0,"O dispositivo de controle de acesso composto por duas portas intertravadas, que só permite a abertura de uma delas por vez, é denominado:",["catraca simples.","eclusa (clausura).","cancela veicular.","detector de metais portátil.","câmera PTZ."],[1],"A eclusa garante que a segunda porta só se abra depois que a primeira se fechar, isolando a passagem."],
+["bc-sf3","bc-segfis",0,"Nos termos do art. 144 da Constituição Federal, os municípios poderão constituir guardas municipais destinadas:",["ao policiamento ostensivo de rodovias federais.","à proteção de seus bens, serviços e instalações, conforme dispuser a lei.","à apuração de infrações penais contra a União.","à polícia judiciária estadual.","à execução penal em presídios estaduais."],[1],"CF, art. 144, §8º: as guardas municipais protegem bens, serviços e instalações do município."],
+["bc-sf4","bc-segfis",0,"No atendimento de primeiros socorros, a primeira providência do socorrista deve ser:",["remover imediatamente a vítima do local, em qualquer situação.","avaliar a segurança da cena, para não se tornar outra vítima.","oferecer água à vítima.","aplicar torniquete preventivamente.","aguardar a chegada do serviço médico sem nenhuma ação."],[1],"A avaliação da segurança do local precede qualquer intervenção, protegendo socorrista, vítima e terceiros."],
+["bc-sf5","bc-segfis",0,"No planejamento da segurança de autoridades, a etapa que fundamenta a definição do efetivo, dos itinerários e das medidas de proteção é:",["a divulgação antecipada da agenda.","a análise de riscos.","a escolha do uniforme.","a avaliação posterior ao evento, apenas.","a contratação de imprensa."],[1],"A análise de riscos identifica ameaças e vulnerabilidades e orienta todo o planejamento da proteção."],
+["bc-sc1","bc-segcont",0,"De acordo com a Lei 7.102/1983, o estabelecimento financeiro onde haja guarda de valores ou movimentação de numerário somente pode funcionar com sistema de segurança:",["aprovado pela própria instituição, sem controle externo.","aprovado pela Polícia Federal, nos termos da lei.","aprovado pelo Banco Central.","dispensado se houver seguro.","aprovado pela guarda municipal."],[1],"A Lei 7.102/83 exige sistema de segurança aprovado pelo órgão competente do Ministério da Justiça, hoje exercido pela Polícia Federal."],
+["bc-sc2","bc-segcont",0,"O Sistema Nacional de Armas (SINARM), instituído pela Lei 10.826/2003 (Estatuto do Desarmamento), funciona no âmbito:",["do Exército Brasileiro, exclusivamente.","da Polícia Federal.","das polícias militares estaduais.","do Banco Central.","das guardas municipais."],[1],"Art. 1º da Lei 10.826/2003: o SINARM é instituído no Ministério da Justiça, no âmbito da Polícia Federal."],
+["bc-sc3","bc-segcont",0,"Na contratação de serviços contínuos com dedicação exclusiva de mão de obra, como vigilância, a Lei 14.133/2021 prevê que a Administração:",["responde sempre de forma integral e automática por todas as dívidas da contratada.","responde solidariamente pelos encargos previdenciários e subsidiariamente pelos trabalhistas, se comprovada falha na fiscalização.","jamais responde por qualquer encargo.","responde apenas por encargos fiscais.","transfere toda a responsabilidade ao sindicato."],[1],"Art. 121, §2º, da Lei 14.133/2021: responsabilidade solidária pelos encargos previdenciários e subsidiária pelos trabalhistas em caso de falha na fiscalização."],
+["bc-sc4","bc-segcont",0,"Na execução de contrato administrativo, o fiscal do contrato designado pela Administração deve:",["alterar unilateralmente o objeto conforme sua conveniência.","acompanhar e fiscalizar a execução, anotando em registro próprio as ocorrências e determinando a regularização de faltas.","efetuar pagamentos sem conferência.","substituir o preposto da contratada.","dispensar a apresentação de documentos trabalhistas."],[1],"Lei 14.133/2021, art. 117: o fiscal acompanha a execução, registra ocorrências e determina o necessário para a regularização."],
+["bc-sc5","bc-segcont",0,"Para o exercício da profissão de vigilante, a Lei 7.102/1983 exige, entre outros requisitos, idade mínima de:",["18 anos.","21 anos.","25 anos.","30 anos.","não há idade mínima."],[1],"Art. 16 da Lei 7.102/83: idade mínima de 21 anos, além de curso de formação aprovado e outros requisitos."]
+];
+const TEC_QUESTIONS=TEC_RAW.map(r=>({id:r[0],topic:r[1],multi:!!r[2],question:r[3],options:r[4],correct:r[5],explanation:r[6]}));
+
+/* ===================== PROVAS REAIS (gabaritos oficiais definitivos do Cebraspe) ===================== */
+// O caderno de questões é o PDF oficial do Cebraspe (aberto pelo link); o app traz a folha de respostas,
+// o cronômetro e a correção pelo gabarito definitivo. X = item anulado (não conta).
+const CB24="https://cdn.cebraspe.org.br/concursos/bcb_24/arquivos/";
+const CB13="https://cdn.cebraspe.org.br/concursos/BACEN_13_ANALISTA_TECNICO/arquivos/";
+const REAL_EXAMS = {
+  "bcb24-ef":{exams:["bacen-auditor"],short:"Bacen 2024 · Analista Economia e Finanças",title:"Bacen 2024 — Analista (atual Auditor) · Economia e Finanças",banca:"Cebraspe",date:"04/08/2024",minutes:210,penalty:0.5,totalMin:36,
+    blocks:[{name:"P1 · Conhecimentos básicos",from:1,to:50,min:10,pdf:CB24+"959_BCB_CB1_01.PDF",gabPdf:CB24+"GAB_DEFINITIVO_959_BCB_CB1_01.PDF",gab:"CECEECECEECCECEEECCC"+"EEEECECECEECCECEECCC"+"CEEXECECCE"},
+            {name:"P2 · Conhecimentos específicos",from:51,to:120,min:21,pdf:CB24+"959_BCB_001_01.PDF",gabPdf:CB24+"GAB_DEFINITIVO_959_BCB_001_01.PDF",gab:"EXCECCCCECCCEXECECCE"+"CCCCEEECECEEXEECCECC"+"ECECECCEECCECECCCECE"+"ECCEECCEXE"}]},
+  "bcb13-a3":{exams:["bacen-auditor"],short:"Bacen 2013 · Analista Política Econômica e Monetária",title:"Bacen 2013 — Analista Área 3 · Política Econômica e Monetária",banca:"Cespe",date:"20/10/2013",minutes:210,penalty:1,totalMin:36,
+    blocks:[{name:"P1 · Conhecimentos básicos",from:1,to:50,min:10,pdf:CB13+"BACEN13_CB2_01.pdf",gabPdf:CB13+"Gab_definitivo_BACEN13_CB2_01.PDF",gab:"CCEEEECEECCEECCEEEEC"+"EECCECCCCEXEEECEEECC"+"CECXCCEEEE"},
+            {name:"P2 · Conhecimentos específicos",from:51,to:120,min:21,pdf:CB13+"BACEN13_003_07.pdf",gabPdf:CB13+"Gab_definitivo_BACEN13_003_07.PDF",gab:"CCCEECEEEEECEXECECCE"+"ECEEEECECECECEECECEC"+"CCCECCECEEECECCEECEC"+"CCCCCEECEC"}]},
+  "bcb13-a4":{exams:["bacen-auditor"],short:"Bacen 2013 · Analista Contabilidade e Finanças",title:"Bacen 2013 — Analista Área 4 · Contabilidade e Finanças",banca:"Cespe",date:"20/10/2013",minutes:210,penalty:1,totalMin:36,
+    blocks:[{name:"P1 · Conhecimentos básicos",from:1,to:50,min:10,pdf:CB13+"BACEN13_CB1_01.pdf",gabPdf:CB13+"Gab_definitivo_BACEN13_CB1_01.PDF",gab:"CEEEECCCECECECEECCEE"+"EECCCCEEXCCCCCEXEEEC"+"EECXCECECX"},
+            {name:"P2 · Conhecimentos específicos",from:51,to:120,min:21,pdf:CB13+"BACEN13_004_10.pdf",gabPdf:CB13+"Gab_definitivo_BACEN13_004_10.PDF",gab:"EXECECCECEXEECEEECXC"+"CEECCEEEECCCECCECECE"+"ECCCCEEEEEEXCCCCEEEC"+"EXCXXXCEEE"}]},
+  "bcb13-t1":{exams:["bacen-tecnico"],short:"Bacen 2013 · Técnico Suporte Técnico-Administrativo",title:"Bacen 2013 — Técnico Área 1 · Suporte Técnico-Administrativo",banca:"Cespe",date:"20/10/2013",minutes:240,penalty:1,totalMin:36,
+    blocks:[{name:"P1 · Conhecimentos básicos",from:1,to:60,min:12,pdf:CB13+"BACEN13_CB4_01.pdf",gabPdf:CB13+"Gab_definitivo_BACEN13_CB4_01.PDF",gab:"CCCECCEEECECCEEEEEEC"+"CECEECEECEEECCECCEEC"+"ECECCCCXCEEEEEECECEE"},
+            {name:"P2 · Conhecimentos específicos",from:61,to:120,min:18,pdf:CB13+"BACEN13_007_20.pdf",gabPdf:CB13+"Gab_definitivo_BACEN13_007_20.PDF",gab:"ECCECCECCEEEECCCECCE"+"CCECEXCECECEECCEEECC"+"CECEEEECCECCEEEEECCE"}]},
+  "bcb13-t2":{exams:["bacen-tecnico"],short:"Bacen 2013 · Técnico Segurança Institucional",title:"Bacen 2013 — Técnico Área 2 · Segurança Institucional",banca:"Cespe",date:"20/10/2013",minutes:240,penalty:1,totalMin:36,
+    blocks:[{name:"P1 · Conhecimentos básicos",from:1,to:60,min:12,pdf:CB13+"BACEN13_CB4_01.pdf",gabPdf:CB13+"Gab_definitivo_BACEN13_CB4_01.PDF",gab:"CCCECCEEECECCEEEEEEC"+"CECEECEECEEECCECCEEC"+"ECECCCCXCEEEEEECECEE"},
+            {name:"P2 · Conhecimentos específicos",from:61,to:120,min:18,pdf:CB13+"BACEN13_008_25.pdf",gabPdf:CB13+"Gab_definitivo_BACEN13_008_25.PDF",gab:"ECEEECCECECEECEEECCE"+"CECECECECEEECCCECEEE"+"ECECCCCEECCEEECEXEEC"}]}
+};
+const realKey=(rid,n)=>"r:"+rid+":"+n;
+function realGab(R,n){for(const b of R.blocks){if(n>=b.from&&n<=b.to)return b.gab[n-b.from]}return null}
+function scoreReal(s){
+  const R=REAL_EXAMS[s.realId];let correct=0,wrong=0,answered=0,valid=0;const blocks=[];
+  R.blocks.forEach(b=>{let c=0,w=0,bl=0,v=0,x=0;
+    for(let n=b.from;n<=b.to;n++){const g=b.gab[n-b.from];if(g==="X"){x++;continue}v++;
+      const a=s.answers[realKey(s.realId,n)];if(!a||!a.selected.length){bl++;continue}
+      if(a.selected[0]===(g==="C"?0:1))c++;else w++;}
+    const net=c-R.penalty*w;blocks.push({name:b.name,c,w,bl,v,x,net,min:b.min,ok:net>=b.min});
+    correct+=c;wrong+=w;answered+=c+w;valid+=v;});
+  const net=correct-R.penalty*wrong,percent=valid?net/valid*100:0;
+  const passed=blocks.every(b=>b.ok)&&net>=R.totalMin;
+  return {correct,wrong,answered,total:valid,net,percent,passed,blocks,byTopic:{}};
+}
 
 Object.assign(TOPICS,BACEN_TOPICS);
 // Itens autorais de Certo/Errado no estilo Cebraspe, escritos sobre os ASSUNTOS cobrados
@@ -466,7 +547,7 @@ const CE_RAW = [
 ];
 const CE_QUESTIONS = CE_RAW.map(r=>({id:r[0],topic:r[1],ce:true,multi:false,question:r[3],options:["Certo","Errado"],correct:[r[2]?0:1],explanation:r[4]}));
 
-const ALLQ=[...PSPO_QUESTIONS,...BACEN_QUESTIONS,...CE_QUESTIONS];
+const ALLQ=[...PSPO_QUESTIONS,...BACEN_QUESTIONS,...TEC_QUESTIONS,...CE_QUESTIONS];
 const QMAP = new Map(ALLQ.map(q=>[q.id,q]));
 const BASICOS=["bc-port","bc-logica","bc-dadm","bc-sfn"];
 const EXAMS={
@@ -478,22 +559,22 @@ const EXAMS={
     footer:"Questões autorais baseadas no Scrum Guide 2020 · Não afiliado à Scrum.org"},
   "bacen-auditor":{id:"bacen-auditor",name:"Bacen · Auditor",short:"Bacen Auditor",bacen:true,badge:"🏦 Banco Central · Auditor · Banca FGV",
     topics:[...BASICOS,"bc-macro","bc-micro","bc-fin","bc-econo","bc-cosif"],
-    official:{count:50,minutes:150,pass:60,label:"Simulado FGV"},
+    official:{count:50,minutes:150,pass:60,label:"Simulado de treino FGV"},
     h1:'Prepare-se para <span class="hl">Auditor do Bacen</span> no estilo FGV',
-    lead:"Questões de 5 alternativas com enunciados contextualizados, como a FGV cobra. Conteúdo baseado no último edital (2024), enquanto o novo não sai.",
+    lead:"Provas reais do Bacen corrigidas pelo gabarito oficial, mais treino no estilo FGV com o conteúdo do último edital (2024).",
     footer:"Questões autorais no estilo FGV · Não afiliado ao Banco Central nem à FGV"},
   "bacen-tecnico":{id:"bacen-tecnico",name:"Bacen · Técnico",short:"Bacen Técnico",bacen:true,badge:"🏦 Banco Central · Técnico · Banca FGV",
-    topics:[...BASICOS,"bc-dconst","bc-info","bc-contab","bc-gestao"],
-    official:{count:40,minutes:120,pass:60,label:"Simulado FGV"},
+    topics:[...BASICOS,"bc-dconst","bc-info","bc-gpub","bc-contab","bc-gpes","bc-gmat","bc-risco","bc-segfis","bc-segcont"],
+    official:{count:60,minutes:180,pass:60,label:"Simulado de treino FGV"},
     h1:'Prepare-se para <span class="hl">Técnico do Bacen</span> no estilo FGV',
-    lead:"Questões de 5 alternativas com enunciados contextualizados, como a FGV cobra. Conteúdo baseado no último edital de Técnico (2013) e no de 2024.",
+    lead:"Provas reais do Bacen corrigidas pelo gabarito oficial, mais treino com todas as matérias do edital de Técnico (básicas, Área 1 e Área 2) no estilo FGV.",
     footer:"Questões autorais no estilo FGV · Não afiliado ao Banco Central nem à FGV"}
 };
 let EX=EXAMS.pspo;
 const OFFICIAL=new Proxy({},{get:(_,k)=>EX.official[k]});
 const examQs=()=>ALLQ.filter(q=>!q.ce&&EX.topics.includes(q.topic));
 const ceQs=()=>ALLQ.filter(q=>q.ce&&EX.topics.includes(q.topic));
-const MODE_LABEL={cebraspe:"Estilo Cebraspe (C/E)",study:"Modo estudo",topic:"Por tópico",review:"Revisão de erros",adaptive:"Treino adaptativo"};
+const MODE_LABEL={real:"Prova real",cebraspe:"Treino estilo Cebraspe (C/E)",study:"Modo estudo",topic:"Por tópico",review:"Revisão de erros",adaptive:"Treino adaptativo"};
 const ml=(mode,exam)=>mode==="official"?EXAMS[exam||"pspo"].official.label:MODE_LABEL[mode];
 function setExam(id){EX=EXAMS[id];LS.set("gh-exam",id);closeModal();render();window.scrollTo(0,0)}
 
@@ -520,8 +601,8 @@ function history(){return allHistory().filter(s=>(s.exam||"pspo")===EX.id)}
 function toRow(s){const sc=score(s);return{
   id:s.id,user_id:user.id,exam:s.exam||"pspo",mode:s.mode,percent:Math.round(sc.percent*100)/100,correct:sc.correct,total:sc.total,
   passed:s.mode==="official"?sc.passed:null,started_at:new Date(s.startedAt).toISOString(),finished_at:new Date(s.finishedAt).toISOString(),
-  data:{questionIds:s.questionIds,answers:s.answers,topics:s.topics||null,durationLimitMs:s.durationLimitMs||null,passingScore:s.passingScore}}}
-function fromRow(r){const d=r.data||{};return{id:r.id,exam:r.exam||"pspo",mode:r.mode,questionIds:d.questionIds||[],answers:d.answers||{},topics:d.topics||undefined,
+  data:{realId:s.realId||null,questionIds:s.questionIds,answers:s.answers,topics:s.topics||null,durationLimitMs:s.durationLimitMs||null,passingScore:s.passingScore}}}
+function fromRow(r){const d=r.data||{};return{id:r.id,exam:r.exam||"pspo",mode:r.mode,realId:d.realId||undefined,questionIds:d.questionIds||[],answers:d.answers||{},topics:d.topics||undefined,
   durationLimitMs:d.durationLimitMs||null,passingScore:d.passingScore||85,draft:{},flags:{},currentIndex:0,
   startedAt:Date.parse(r.started_at),finishedAt:Date.parse(r.finished_at),synced:true}}
 
@@ -682,6 +763,7 @@ function createSession({mode,topics,count}){
 }
 
 function score(s){
+  if(s.mode==="real")return scoreReal(s);
   const ids=s.questionIds;let correct=0,answered=0;const byTopic={};
   ids.forEach(id=>{const q=QMAP.get(id);if(!q)return;
     const t=byTopic[q.topic]||(byTopic[q.topic]={correct:0,total:0});t.total++;
@@ -738,12 +820,96 @@ function resumeCard(){
   if(left!==null&&left<=0){finish(s);return ""}
   const done=Object.keys(s.answers).length+Object.keys(s.draft||{}).filter(k=>!s.answers[k]&&s.draft[k].length).length;
   return `<div class="card row" style="border-color:var(--primary);margin-bottom:16px">
-    <div><b>Você tem um simulado em andamento</b><div class="small muted">${ml(s.mode,s.exam)} · ${done}/${s.questionIds.length} respondidas${left!==null?" · "+fmtTime(left)+" restantes":""}</div></div>
+    <div><b>Você tem um simulado em andamento</b><div class="small muted">${label(s)} · ${done}/${s.questionIds.length} respondidas${left!==null?" · "+fmtTime(left)+" restantes":""}</div></div>
     <div class="spacer"></div>
     <button class="btn btn-g" onclick="discardCurrent()">Descartar</button>
     <button class="btn btn-p" onclick="go('exam','${s.id}')">Continuar</button></div>`;
 }
 function discardCurrent(){const id=mem.current;if(!id)return;if(!confirm("Descartar o simulado em andamento?"))return;delete mem.sessions[id];mem.current=null;persist();render()}
+
+/* ----- PROVA REAL (caderno oficial + folha de respostas + gabarito oficial) ----- */
+const label=s=>s.mode==="real"&&REAL_EXAMS[s.realId]?"Prova real · "+REAL_EXAMS[s.realId].short:ml(s.mode,s.exam);
+const realList=()=>Object.entries(REAL_EXAMS).filter(([,R])=>R.exams.includes(EX.id));
+function openReal(){
+  if(needsLogin("exam")){authNext="setup";go("auth");return}
+  showModal(`<div class="row"><h2>Provas reais do Bacen</h2><div class="spacer"></div><button class="icon-btn" onclick="closeModal()">✕</button></div>
+  <p class="small muted" style="margin:6px 0 14px">São as provas que caíram de verdade. As questões ficam no caderno oficial do Cebraspe (PDF); aqui você marca a folha de respostas com o cronômetro da prova e o app corrige pelo gabarito definitivo, com a mesma pontuação e as notas mínimas do edital.</p>
+  <div class="grid" style="gap:10px">${realList().map(([id,R])=>{const n=R.blocks.reduce((a,b)=>a+b.to-b.from+1,0);return `<button class="card mode" onclick="startReal('${id}')"><span class="ic">📄</span><span><div class="t">${esc(R.title)}</div><div class="d">${R.banca} · ${R.date} · ${n} itens Certo/Errado · ${Math.floor(R.minutes/60)}h${R.minutes%60?R.minutes%60:""} · cada erro anula ${R.penalty===1?"um acerto":"meio acerto"}</div></span></button>`}).join("")}</div>
+  <p class="small muted" style="margin-top:12px">A FGV ainda não fez prova do Bacen; estas são as últimas, aplicadas pelo Cebraspe. O conteúdo é o mesmo que o edital costuma cobrar.</p>`);
+}
+function startReal(rid){
+  if(mem.current&&mem.sessions[mem.current]&&!mem.sessions[mem.current].finishedAt){
+    if(!confirm("Você tem um simulado em andamento. Começar a prova real vai descartá-lo. Continuar?"))return;
+    delete mem.sessions[mem.current];mem.current=null;}
+  const R=REAL_EXAMS[rid],ids=[];R.blocks.forEach(b=>{for(let n=b.from;n<=b.to;n++)ids.push(realKey(rid,n))});
+  const s={id:(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random()),exam:EX.id,mode:"real",realId:rid,questionIds:ids,answers:{},draft:{},flags:{},currentIndex:0,
+    startedAt:Date.now(),durationLimitMs:R.minutes*60000,passingScore:0,qStart:Date.now()};
+  mem.sessions[s.id]=s;mem.current=s.id;persist();closeModal();go("exam",s.id);
+}
+function markReal(n,v){
+  const s=cur(),k=realKey(s.realId,n),a=s.answers[k],R=REAL_EXAMS[s.realId];
+  if(a&&a.selected[0]===v){delete s.answers[k]}
+  else{const g=realGab(R,n);s.answers[k]={questionId:k,selected:[v],correct:g!=="X"&&v===(g==="C"?0:1),timeMs:0}}
+  persist();
+  const row=document.getElementById("rr"+n);if(row){row.querySelectorAll("button").forEach((b,i)=>b.classList.toggle("sel",!!s.answers[k]&&s.answers[k].selected[0]===i))}
+  const c=document.getElementById("realCount");if(c)c.textContent=Object.keys(s.answers).length;
+}
+function ExamReal(s){
+  const R=REAL_EXAMS[s.realId],total=s.questionIds.length;
+  return `<div class="exam-bar">
+      <button class="btn btn-g" style="padding:8px 10px" onclick="go('home')">← Sair</button>
+      <span class="small muted">Prova real</span><div class="spacer"></div>
+      <span class="timer" id="timer">--:--</span>
+    </div>
+    <div class="card" style="margin-bottom:12px"><b>${esc(R.title)}</b><div class="small muted">${R.banca} · ${R.date} · acerto +1 · erro −${String(R.penalty).replace(".",",")} · em branco 0</div>
+      <div class="grid" style="gap:8px;margin-top:12px">${R.blocks.map(b=>`<a class="btn btn-o btn-block" href="${b.pdf}" target="_blank" rel="noopener">📄 Abrir caderno: ${esc(b.name)} (itens ${b.from}–${b.to})</a>`).join("")}</div>
+      <p class="small muted" style="margin-top:10px">Leia cada item no caderno oficial e marque aqui <b>C</b> (certo) ou <b>E</b> (errado). Toque de novo para deixar em branco. Respondidos: <b id="realCount">${Object.keys(s.answers).length}</b>/${total}.</p></div>
+    ${R.blocks.map(b=>`<div class="card" style="margin-bottom:12px"><h3 style="margin-bottom:8px">${esc(b.name)}</h3>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px">
+      ${Array.from({length:b.to-b.from+1},(_,i)=>b.from+i).map(n=>{const a=s.answers[realKey(s.realId,n)],v=a?a.selected[0]:-1;
+        return `<div id="rr${n}" class="row" style="gap:6px;flex-wrap:nowrap;border:1px solid var(--border);border-radius:10px;padding:4px 6px"><b style="min-width:30px;font-size:13px">${n}</b>
+          <button class="seg-b ${v===0?"sel":""}" onclick="markReal(${n},0)">C</button><button class="seg-b ${v===1?"sel":""}" onclick="markReal(${n},1)">E</button></div>`}).join("")}
+      </div></div>`).join("")}
+    <button class="btn btn-p btn-block" onclick="askFinishReal()">Finalizar e corrigir</button>`;
+}
+function askFinishReal(){
+  const s=cur(),done=Object.keys(s.answers).length,total=s.questionIds.length;
+  showModal(`<h2>Finalizar e corrigir?</h2><p class="muted" style="margin:8px 0 16px">Você marcou <b>${done} de ${total}</b> itens. Os itens em branco valem zero.</p>
+    <div class="row"><button class="btn btn-o" style="flex:1" onclick="closeModal()">Voltar</button><button class="btn btn-p" style="flex:1" onclick="doFinish()">Corrigir</button></div>`);
+}
+let realFilter="all";
+function ResultReal(s){
+  const R=REAL_EXAMS[s.realId],sc=scoreReal(s),dur=s.finishedAt-s.startedAt;
+  const items=[];R.blocks.forEach(b=>{for(let n=b.from;n<=b.to;n++){const g=b.gab[n-b.from],a=s.answers[realKey(s.realId,n)],v=a?["C","E"][a.selected[0]]:"";
+    const st=g==="X"?"x":!v?"b":v===g?"r":"w";items.push({n,g,v,st,b})}});
+  const shown=items.filter(i=>realFilter==="all"||(realFilter==="wrong"&&i.st==="w")||(realFilter==="blank"&&i.st==="b"));
+  const fmt=x=>x.toLocaleString("pt-BR");
+  return `<div class="card" style="text-align:center">
+      <div class="small muted">Prova real · ${esc(R.title)} · ${fmtDate(s.finishedAt)}</div>
+      <div style="margin:14px 0">${ring(sc.percent)}</div>
+      <div style="margin-bottom:8px"><b>Nota líquida: ${fmt(sc.net)} de ${sc.total}</b><div class="small muted">acertos − ${String(R.penalty).replace(".",",")} × erros · itens anulados não contam</div></div>
+      <span class="badge ${sc.passed?"ok":"bad"}">${sc.passed?"Atingiu as notas mínimas do edital 🎉":"Abaixo das notas mínimas do edital"}</span>
+      <div class="grid g4" style="margin-top:18px">
+        <div class="stat"><div class="v" style="color:var(--ok)">${sc.correct}</div><div class="l">Acertos</div></div>
+        <div class="stat"><div class="v" style="color:var(--bad)">${sc.wrong}</div><div class="l">Erros</div></div>
+        <div class="stat"><div class="v">${sc.total-sc.answered}</div><div class="l">Em branco</div></div>
+        <div class="stat"><div class="v">${fmtTime(dur)}</div><div class="l">Tempo</div></div>
+      </div>
+      <div class="row" style="justify-content:center;margin-top:18px"><button class="btn btn-p" onclick="startReal('${s.realId}')">Refazer esta prova</button><button class="btn btn-o" onclick="openReal()">Outras provas</button></div>
+    </div>
+    <div class="section"><h2>Notas por prova</h2><div class="card">
+      ${sc.blocks.map(b=>`<div class="bar-row"><div class="top"><span>${esc(b.name)}</span><b style="color:${b.ok?"var(--ok)":"var(--bad)"}">${fmt(b.net)} pts <span class="small muted">(mínimo ${b.min})</span></b></div>
+        <div class="small muted">${b.c} acertos · ${b.w} erros · ${b.bl} em branco${b.x?` · ${b.x} anulado${b.x>1?"s":""}`:""}</div></div>`).join("")}
+      <div class="small muted">Mínimo no total das objetivas: ${R.totalMin} pts. Você fez ${fmt(sc.net)}.</div>
+    </div></div>
+    <div class="section"><div class="row" style="margin-bottom:12px"><h2>Gabarito oficial</h2><div class="spacer"></div>
+      <div class="seg">${[["all","Todos"],["wrong","Erros"],["blank","Em branco"]].map(([k,l])=>`<button class="${realFilter===k?"on":""}" onclick="realFilter='${k}';render()">${l}</button>`).join("")}</div></div>
+      <div class="card"><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px">
+      ${shown.map(i=>`<div style="border:1px solid var(--border);border-radius:10px;padding:6px 8px;font-size:13px;background:${i.st==="r"?"var(--ok-soft)":i.st==="w"?"var(--bad-soft)":"transparent"}"><b>${i.n}</b> · gab. <b>${i.g==="X"?"anulado":i.g}</b><br><span class="muted">você: ${i.v||"—"}</span></div>`).join("")||'<div class="muted">Nada por aqui.</div>'}
+      </div>
+      <div class="grid" style="gap:8px;margin-top:12px">${R.blocks.map(b=>`<a href="${b.pdf}" target="_blank" rel="noopener">Rever no caderno: ${esc(b.name)} ↗</a><a class="small" href="${b.gabPdf}" target="_blank" rel="noopener">Gabarito definitivo oficial (PDF) ↗</a>`).join("")}</div>
+    </div></div>`;
+}
 
 function examSwitch(){
   return `<div class="seg" style="justify-content:center;margin-bottom:6px">${Object.values(EXAMS).map(e=>`<button class="${e.id===EX.id?"on":""}" onclick="setExam('${e.id}')">${e.short}</button>`).join("")}</div>`;
@@ -766,7 +932,7 @@ function Home(){
     <h1 style="margin-top:18px">${EX.h1}</h1>
     <p class="lead">${EX.lead} Modo estudo, prática por tópico, treino adaptativo, revisão de erros e painel de evolução.</p>
     <div class="cta">
-      <button class="btn btn-p" onclick="startMode('official')">▶ Começar ${OFFICIAL.label}</button>
+      ${EX.bacen?`<button class="btn btn-p" onclick="openReal()">📄 Fazer prova real</button>`:`<button class="btn btn-p" onclick="startMode('official')">▶ Começar ${OFFICIAL.label}</button>`}
       <button class="btn btn-o" onclick="go('setup')">Ver todos os modos</button>
     </div>
     ${sb?`<p class="small muted" style="margin-top:14px">${user?"Olá, "+esc(user.name)+"! Seus resultados ficam salvos na sua conta.":`Crie uma conta grátis para salvar seus resultados e acessar de qualquer aparelho. <a href="#" onclick="authMode='signup';go('auth');return false">Criar conta</a>`}</p>`:""}
@@ -786,9 +952,10 @@ function Home(){
 function modeCards(){
   const w=wrongIds().length;
   return `<div class="grid g2">
+    ${EX.bacen?`<button class="card mode" style="border-color:var(--primary)" onclick="openReal()"><span class="ic">📄</span><span><div class="t">Prova real (questões que caíram)</div><div class="d">${realList().length} provas oficiais do Bacen com cronômetro, folha de respostas e correção pelo gabarito definitivo.</div></span></button>`:`<a class="card mode" style="text-decoration:none;color:inherit" href="https://www.scrum.org/open-assessments/product-owner-open" target="_blank" rel="noopener"><span class="ic">📄</span><span><div class="t">Teste oficial da Scrum.org ↗</div><div class="d">A prova PSPO I real é sigilosa; o Product Owner Open é o treino oficial e gratuito da própria Scrum.org.</div></span></a>`}
     <button class="card mode" onclick="startMode('official')"><span class="ic">🎯</span><span><div class="t">${OFFICIAL.label}</div><div class="d">${OFFICIAL.count} questões em ${OFFICIAL.minutes} min, meta de ${OFFICIAL.pass}%. O resultado só aparece no final, como na prova.</div></span></button>
     <button class="card mode" onclick="openConfig('adaptive')"><span class="ic">🧠</span><span><div class="t">Treino adaptativo</div><div class="d">Prioriza as áreas em que você mais erra e as questões que você ainda não viu.</div></span></button>
-    ${EX.bacen&&ceQs().length?`<button class="card mode" onclick="startMode('cebraspe')"><span class="ic">✅</span><span><div class="t">Estilo Cebraspe (Certo/Errado)</div><div class="d">${ceQs().length} itens sobre os assuntos da prova de 2024, em ${Math.round(ceQs().length*1.75)} min. Cada erro anula meio acerto.</div></span></button>`:""}
+    ${EX.bacen&&ceQs().length?`<button class="card mode" onclick="startMode('cebraspe')"><span class="ic">✅</span><span><div class="t">Treino estilo Cebraspe (itens autorais)</div><div class="d">${ceQs().length} itens sobre os assuntos da prova de 2024, em ${Math.round(ceQs().length*1.75)} min. Cada erro anula meio acerto.</div></span></button>`:""}
     <button class="card mode" onclick="openConfig('study')"><span class="ic">📖</span><span><div class="t">Modo estudo</div><div class="d">Sem cronômetro. Feedback e explicação logo após cada resposta.</div></span></button>
     <button class="card mode" onclick="openConfig('topic')"><span class="ic">⚡</span><span><div class="t">Por tópico</div><div class="d">Escolha entre ${EX.topics.length} áreas da prova e treine o que precisa.</div></span></button>
     <button class="card mode" onclick="${w?"openConfig('review')":"toast('Nenhum erro para revisar ainda 🎉')"}"><span class="ic">🔁</span><span><div class="t">Revisão de erros</div><div class="d">${w?w+" questões que você errou na última vez.":"Faça um simulado primeiro — suas questões erradas aparecem aqui."}</div></span></button>
@@ -856,6 +1023,7 @@ function cur(){return mem.sessions[param]}
 function isInstant(s){return s.mode!=="official"&&s.mode!=="cebraspe"}
 function Exam(){
   const s=cur();if(!s||s.finishedAt){setTimeout(()=>go("home"));return ""}
+  if(s.mode==="real")return ExamReal(s);
   const i=s.currentIndex,id=s.questionIds[i],q=QMAP.get(id),total=s.questionIds.length;
   const ans=s.answers[id],sel=ans?ans.selected:(s.draft[id]||[]);
   const locked=isInstant(s)&&!!ans;
@@ -874,7 +1042,7 @@ function Exam(){
   else primary=`<button class="btn btn-p" onclick="move(1)">Próxima →</button>`;
   return `<div class="exam-bar">
       <button class="btn btn-g" style="padding:8px 10px" onclick="go('home')">← Sair</button>
-      <span class="small muted">${ml(s.mode,s.exam)}</span>
+      <span class="small muted">${label(s)}</span>
       <div class="spacer"></div>
       ${s.durationLimitMs?`<span class="timer" id="timer">--:--</span>`:""}
       <button class="btn btn-o" style="padding:8px 12px" onclick="openNav()">${i+1}/${total} ▦</button>
@@ -943,6 +1111,7 @@ function stopTimer(){if(timerId){clearInterval(timerId);timerId=null}}
 let resultFilter="all";
 function Result(){
   const s=mem.sessions[param];if(!s){setTimeout(()=>go("history"));return ""}
+  if(s.mode==="real")return ResultReal(s);
   const sc=score(s),dur=(s.finishedAt-s.startedAt);
   const topics=Object.entries(sc.byTopic).sort((a,b)=>a[1].correct/a[1].total-b[1].correct/b[1].total);
   const weakest=topics[0];
@@ -950,7 +1119,7 @@ function Result(){
     .filter(x=>resultFilter==="all"||(resultFilter==="wrong"&&!(x.a&&x.a.correct))||(resultFilter==="right"&&x.a&&x.a.correct));
   const letters="ABCDEFG";
   return `<div class="card" style="text-align:center">
-      <div class="small muted">${ml(s.mode,s.exam)} · ${fmtDate(s.finishedAt)}</div>
+      <div class="small muted">${label(s)} · ${fmtDate(s.finishedAt)}</div>
       <div style="margin:14px 0">${ring(sc.percent)}</div>
       ${s.mode==="cebraspe"?`<div style="margin-bottom:8px"><b>Nota líquida: ${sc.net.toLocaleString("pt-BR")} de ${sc.total}</b><div class="small muted">certos − 0,5 × errados · em branco não conta</div></div><span class="badge ${sc.passed?"ok":"bad"}">${sc.passed?"Acima de 50% de nota líquida 🎉":"Abaixo de 50% de nota líquida"}</span>`:""}
       ${s.mode==="official"?`<span class="badge ${sc.passed?"ok":"bad"}">${sc.passed?"Aprovado 🎉":"Abaixo do corte de "+s.passingScore+"%"}</span>`:""}
@@ -986,7 +1155,7 @@ function History(){
   return `${resumeCard()}${examSwitch()}<div class="row" style="margin:12px 0 14px"><h2>Histórico — ${EX.short}</h2><div class="spacer"></div>${h.length?`<button class="btn btn-g small" onclick="openBackup()">Backup</button>`:""}</div>
   ${h.length?`<div class="grid" style="gap:10px">${h.map(s=>{const sc=score(s);return `<button class="card hist-item" onclick="resultFilter='all';go('result','${s.id}')">
     <span class="sc" style="color:${color(sc.percent)}">${pct(sc.percent)}</span>
-    <span style="flex:1"><b>${ml(s.mode,s.exam)}</b><div class="small muted">${fmtDate(s.finishedAt)} · ${sc.correct}/${sc.total} acertos · ${fmtTime(s.finishedAt-s.startedAt)}</div></span>
+    <span style="flex:1"><b>${label(s)}</b><div class="small muted">${fmtDate(s.finishedAt)} · ${sc.correct}/${sc.total} acertos · ${fmtTime(s.finishedAt-s.startedAt)}</div></span>
     ${s.mode==="official"?`<span class="badge ${sc.passed?"ok":"bad"}" style="font-size:12px">${sc.passed?"Aprovado":"Reprovado"}</span>`:""}
     <span class="muted">›</span></button>`}).join("")}</div>`
   :`<div class="card empty"><div style="font-size:36px">📝</div><p style="margin:8px 0 16px">Você ainda não fez nenhum simulado.</p><button class="btn btn-p" onclick="go('setup')">Começar agora</button><p class="small" style="margin-top:16px"><a href="#" onclick="openBackup();return false">Restaurar backup</a></p></div>`}`;
@@ -1003,7 +1172,7 @@ function Dashboard(){
   // por tópico (todas as respostas)
   const byT={};h.forEach(s=>Object.values(s.answers).forEach(a=>{const q=QMAP.get(a.questionId);if(!q)return;const t=byT[q.topic]||(byT[q.topic]={c:0,n:0});t.n++;if(a.correct)t.c++}));
   const tList=EX.topics.map(t=>[t,byT[t]||{c:0,n:0}]);
-  const seen=new Set();h.forEach(s=>Object.keys(s.answers).forEach(id=>seen.add(id)));
+  const seen=new Set();h.forEach(s=>Object.keys(s.answers).forEach(id=>{if(QMAP.has(id)&&!QMAP.get(id).ce)seen.add(id)}));
   // evolução
   const evo=h.slice(0,15).reverse().map(s=>({p:score(s).percent,o:s.mode==="official"}));
   const W=600,H=180,P=24;
