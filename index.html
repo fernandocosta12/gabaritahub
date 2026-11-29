@@ -410,7 +410,63 @@ const BACEN_INFO = {
 };
 
 Object.assign(TOPICS,BACEN_TOPICS);
-const ALLQ=[...PSPO_QUESTIONS,...BACEN_QUESTIONS];
+// Itens autorais de Certo/Errado no estilo Cebraspe, escritos sobre os ASSUNTOS cobrados
+// na prova BCB 2024 (Cebraspe). Não reproduzem os itens originais. [id, tópico, gabarito(true=Certo), item, explicação]
+const CE_RAW = [
+["ce-p01","bc-port",true,"Texto: \"As plataformas digitais, que reorganizaram o trabalho de milhões de pessoas, ainda carecem de regulação adequada.\"\n\nA supressão das vírgulas que isolam a oração \"que reorganizaram o trabalho de milhões de pessoas\" manteria a correção gramatical do período, mas alteraria seu sentido.","Com vírgulas, a oração é explicativa (vale para todas as plataformas); sem elas, vira restritiva (apenas as plataformas que reorganizaram o trabalho). Continua correta, mas o sentido muda."],
+["ce-p02","bc-port",false,"Texto: \"As plataformas digitais, que reorganizaram o trabalho de milhões de pessoas, ainda carecem de regulação adequada.\"\n\nO vocábulo \"carecem\" poderia ser substituído por \"prescindem\", sem prejuízo do sentido original do texto.","\"Carecer\" significa ter falta de; \"prescindir\" significa dispensar. A troca inverteria o sentido."],
+["ce-p03","bc-port",false,"No período \"Os algoritmos decidem quem recebe as tarefas, e os trabalhadores raramente compreendem seus critérios\", o pronome \"seus\" retoma \"os trabalhadores\".","Pelo contexto, os critérios são dos algoritmos: são eles que decidem quem recebe as tarefas."],
+["ce-p04","bc-port",true,"Em \"O relatório referiu-se às diretrizes da UNESCO\", o emprego do sinal indicativo de crase é obrigatório.","\"Referir-se\" exige a preposição \"a\", e \"diretrizes\" está determinado pelo artigo \"as\": a + as = às."],
+["ce-p05","bc-port",false,"Em \"Discutiram-se os riscos da inteligência artificial\", o verbo poderia ser flexionado no singular (\"Discutiu-se os riscos\"), em conformidade com a norma-padrão.","É voz passiva sintética: \"os riscos\" é sujeito paciente, e o verbo deve concordar com ele no plural."],
+["ce-p06","bc-port",false,"No período \"Me parece que o debate sobre a ética da IA avançou\", a colocação do pronome átono está de acordo com a norma-padrão escrita.","A norma-padrão não admite pronome átono no início do período; o correto é \"Parece-me\"."],
+["ce-p07","bc-port",true,"No trecho \"A recomendação não tem força de lei; ainda assim, orienta políticas públicas em vários países\", a expressão \"ainda assim\" introduz ideia que se contrapõe à expectativa criada pela oração anterior.","\"Ainda assim\" tem valor concessivo/adversativo: apesar de não ter força de lei, a recomendação orienta políticas."],
+["ce-p08","bc-port",true,"Em \"Os dados pessoais — sobretudo os sensíveis — exigem proteção reforçada\", os travessões poderiam ser substituídos por vírgulas, sem prejuízo da correção gramatical.","Travessões duplos e vírgulas podem isolar a mesma expressão intercalada; a troca só altera o grau de destaque."],
+["ce-l01","bc-logica",true,"Uma variável aleatória discreta X assume os valores 0, 1 e 2 com probabilidades 0,2, 0,5 e 0,3, respectivamente. Nesse caso, a esperança de X é igual a 1,1.","E(X) = 0×0,2 + 1×0,5 + 2×0,3 = 1,1."],
+["ce-l02","bc-logica",false,"Uma variável aleatória discreta X assume os valores 0, 1 e 2 com probabilidades 0,2, 0,5 e 0,3, respectivamente. Nesse caso, a moda de X é igual a 2.","A moda é o valor de maior probabilidade: X = 1 (0,5)."],
+["ce-l03","bc-logica",true,"Se A e B são eventos independentes, com P(A) = 0,4 e P(B) = 0,5, então P(A ∪ B) = 0,7.","P(A ∩ B) = 0,4 × 0,5 = 0,2; P(A ∪ B) = 0,4 + 0,5 − 0,2 = 0,7."],
+["ce-l04","bc-logica",false,"Se X e Y são variáveis aleatórias independentes, com Var(X) = 4 e Var(Y) = 9, então Var(X − Y) = 5.","Para independentes, Var(X − Y) = Var(X) + Var(Y) = 13. As variâncias se somam mesmo na diferença."],
+["ce-l05","bc-logica",true,"Uma amostra com média igual a 50 e desvio padrão igual a 10 apresenta coeficiente de variação de 20%.","CV = desvio padrão / média = 10/50 = 0,20 = 20%."],
+["ce-l06","bc-logica",true,"A proposição \"Se a Selic sobe, então o crédito encarece\" é logicamente equivalente a \"Se o crédito não encarece, então a Selic não sobe\".","p → q equivale à contrapositiva ¬q → ¬p."],
+["ce-a01","bc-dadm",true,"Pelo princípio da indisponibilidade do interesse público, o administrador não pode renunciar livremente a direitos e interesses cuja titularidade pertence à coletividade.","O administrador gere interesses alheios (da coletividade) e não pode deles dispor livremente."],
+["ce-a02","bc-dadm",false,"Os bens das autarquias, como o Banco Central do Brasil, são bens privados e, por isso, podem ser penhorados em execução judicial.","Bens de autarquias são bens públicos, sujeitos ao regime de impenhorabilidade; as execuções seguem o regime de precatórios."],
+["ce-a03","bc-dadm",true,"Conforme a Lei 8.112/1990, como medida cautelar, a autoridade instauradora do processo disciplinar poderá afastar o servidor do exercício do cargo por até 60 dias, sem prejuízo da remuneração, prorrogáveis por igual prazo.","Art. 147 da Lei 8.112/90: afastamento preventivo de até 60 dias, prorrogável por igual período, sem prejuízo da remuneração."],
+["ce-a04","bc-dadm",true,"De acordo com o Código de Ética Profissional do Servidor Público Civil do Poder Executivo Federal (Decreto 1.171/1994), a pena aplicável ao servidor pela comissão de ética é a de censura.","O Decreto 1.171/94 prevê a pena de censura, aplicada pela comissão de ética."],
+["ce-a05","bc-dadm",false,"A LGPD veda, em qualquer hipótese, o tratamento de dados pessoais relativos à saúde sem o consentimento específico do titular.","O art. 11 da LGPD admite tratamento de dados sensíveis sem consentimento em hipóteses como cumprimento de obrigação legal, execução de políticas públicas e tutela da saúde."],
+["ce-a06","bc-dadm",true,"A anulação de ato administrativo eivado de ilegalidade produz, em regra, efeitos retroativos à data da sua edição.","Anulação tem efeitos ex tunc, ressalvados terceiros de boa-fé; a revogação é que tem efeitos ex nunc."],
+["ce-s01","bc-sfn",true,"O Comitê de Política Monetária (Copom) é composto pelo presidente e pelos diretores do Banco Central e se reúne ordinariamente oito vezes por ano.","O Copom reúne a Diretoria Colegiada do BCB (9 membros) em oito reuniões ordinárias anuais."],
+["ce-s02","bc-sfn",true,"A Lei Complementar 179/2021 fixou mandatos de quatro anos para o presidente e os diretores do Banco Central, não coincidentes com o mandato do Presidente da República.","O mandato do presidente do BCB começa no 1º dia útil do terceiro ano do mandato presidencial; os dos diretores são escalonados."],
+["ce-s03","bc-sfn",false,"O Banco Central do Brasil pode conceder empréstimos diretamente ao Tesouro Nacional para cobrir déficits orçamentários.","A CF (art. 164, §1º) veda ao BCB conceder, direta ou indiretamente, empréstimos ao Tesouro Nacional."],
+["ce-s04","bc-sfn",false,"Compete à Comissão de Valores Mobiliários fixar a meta para a inflação a ser perseguida pelo Banco Central.","A meta de inflação é fixada pelo Conselho Monetário Nacional. A CVM regula o mercado de valores mobiliários."],
+["ce-m01","bc-macro",true,"O PIB a preços de mercado corresponde ao PIB a custo de fatores acrescido dos impostos indiretos e deduzido dos subsídios.","PIBpm = PIBcf + impostos indiretos − subsídios."],
+["ce-m02","bc-macro",true,"O produto nacional bruto (PNB) é igual ao PIB menos a renda líquida enviada ao exterior.","PNB = PIB − RLEE. Para o Brasil, que envia mais renda do que recebe, o PNB costuma ser menor que o PIB."],
+["ce-m03","bc-macro",false,"No modelo de Solow, um aumento permanente da taxa de crescimento populacional eleva o capital por trabalhador no estado estacionário.","Mais crescimento populacional dilui o capital: o investimento de reposição sobe e o capital por trabalhador de estado estacionário cai."],
+["ce-m04","bc-macro",true,"Segundo a teoria quantitativa da moeda (MV = PY), se a velocidade e o produto real forem constantes, um aumento de 10% na oferta de moeda elevará o nível de preços em cerca de 10%.","Com V e Y fixos, M e P variam na mesma proporção."],
+["ce-m05","bc-macro",true,"No modelo clássico do mercado de trabalho, um salário mínimo fixado acima do salário de equilíbrio tende a gerar desemprego involuntário.","Um piso acima do equilíbrio faz a oferta de trabalho superar a demanda."],
+["ce-m06","bc-macro",true,"Pela paridade coberta da taxa de juros, o diferencial entre as taxas de juros doméstica e externa iguala-se ao prêmio a termo da moeda, o que elimina oportunidades de arbitragem sem risco.","Paridade coberta: (1+i) = (1+i*)·F/S. Diferencial de juros ≈ prêmio a termo."],
+["ce-m07","bc-macro",false,"Na teoria dos ciclos reais de negócios, as flutuações econômicas são explicadas principalmente por choques monetários não antecipados.","Os ciclos reais atribuem as flutuações a choques reais, sobretudo de produtividade/tecnologia; a moeda é neutra nesse modelo."],
+["ce-u01","bc-micro",true,"Com preferências quase-lineares do tipo U(x, y) = v(x) + y, em soluções interiores, a quantidade demandada do bem x não depende da renda do consumidor.","Com utilidade quase-linear, o efeito-renda sobre x é nulo em soluções interiores; a renda adicional vai toda para y."],
+["ce-u02","bc-micro",true,"Em jogos sequenciais com informação perfeita, o equilíbrio perfeito em subjogos pode ser obtido por indução retroativa.","A indução retroativa resolve o jogo do último estágio para o primeiro e elimina ameaças não críveis."],
+["ce-u03","bc-micro",true,"Pela lei de Walras, em uma economia com n mercados, se n − 1 deles estiverem em equilíbrio, o n-ésimo mercado também estará.","A soma dos valores dos excessos de demanda é zero; logo, equilíbrio em n−1 mercados implica equilíbrio no restante."],
+["ce-u04","bc-micro",false,"O primeiro teorema do bem-estar estabelece que todo equilíbrio competitivo é justo do ponto de vista distributivo.","O teorema garante eficiência de Pareto, não justiça distributiva. Uma alocação eficiente pode ser muito desigual."],
+["ce-u05","bc-micro",true,"No modelo de sinalização de Spence, a educação pode funcionar como sinal de produtividade mesmo que não aumente a produtividade do trabalhador.","O sinal funciona porque é mais custoso para os menos produtivos, o que permite separar os tipos."],
+["ce-f01","bc-fin",true,"O Tesouro Prefixado tem valor de resgate conhecido no momento da compra; contudo, se o título for vendido antes do vencimento, o investidor poderá ter perda caso as taxas de juros tenham subido.","A venda antecipada ocorre a preço de mercado, que cai quando as taxas sobem (marcação a mercado)."],
+["ce-f02","bc-fin",true,"O titular de uma opção de venda com preço de exercício de R$ 30, que pagou prêmio de R$ 2, obtém ganho líquido de R$ 3 se o ativo-objeto estiver cotado a R$ 25 no vencimento.","Ganho líquido = (30 − 25) − 2 = R$ 3."],
+["ce-f03","bc-fin",false,"As ações preferenciais conferem, em regra, direito a voto e prioridade no recebimento de dividendos.","Em regra, as preferenciais têm prioridade nos dividendos ou no reembolso de capital, mas sem voto ou com voto restrito. O voto pleno é das ações ordinárias."],
+["ce-f04","bc-fin",true,"Diferentemente do CAPM, o modelo APT admite que o retorno esperado dos ativos seja explicado por múltiplos fatores de risco sistemático.","O CAPM tem um único fator (mercado); o APT é multifatorial e se baseia em ausência de arbitragem."],
+["ce-f05","bc-fin",true,"Para um título sem opções embutidas, a convexidade positiva implica que, para uma mesma variação absoluta das taxas, o ganho de preço com a queda dos juros supera a perda com a alta dos juros.","A curva preço-taxa é convexa: as quedas de taxa geram valorizações maiores que as desvalorizações causadas por altas equivalentes."],
+["ce-f06","bc-fin",false,"Sob a hipótese de mercado eficiente na forma fraca, a análise técnica, baseada em preços passados, permite obter retornos anormais de forma consistente.","Na forma fraca, os preços já refletem toda a informação histórica; a análise técnica não gera retornos anormais consistentes."],
+["ce-e01","bc-econo",true,"A média amostral é um estimador não viesado da média populacional.","E(X̄) = μ para amostras aleatórias."],
+["ce-e02","bc-econo",true,"Pela lei dos grandes números, a média amostral converge para a média populacional à medida que o tamanho da amostra aumenta.","A lei (fraca) dos grandes números garante convergência em probabilidade de X̄ para μ."],
+["ce-e03","bc-econo",false,"Em uma cadeia de Markov, a probabilidade de transição para o próximo estado depende de toda a trajetória passada do processo.","Propriedade de Markov: o futuro depende apenas do estado presente, não do caminho até ele."],
+["ce-e04","bc-econo",true,"Em um modelo de vetores autorregressivos (VAR), cada variável é explicada por suas próprias defasagens e pelas defasagens das demais variáveis do sistema.","Essa é a estrutura básica do VAR: equações simétricas com defasagens de todas as variáveis."],
+["ce-k01","bc-cosif",true,"Na classificação das operações de crédito, empréstimos são operações sem destinação específica dos recursos, enquanto financiamentos têm destinação específica, vinculada à aquisição de bens ou serviços.","É a distinção clássica do COSIF entre empréstimos (livre uso) e financiamentos (finalidade vinculada)."],
+["ce-k02","bc-cosif",false,"Os pronunciamentos do Comitê de Pronunciamentos Contábeis (CPC) aplicam-se automaticamente às instituições financeiras, independentemente de recepção por norma do CMN ou do Banco Central.","Para as instituições reguladas pelo BCB, os CPCs só se aplicam quando recepcionados por ato do CMN/BCB."],
+["ce-k03","bc-cosif",false,"Bens recebidos em dação em pagamento para liquidação de operações de crédito não podem ser registrados no ativo da instituição financeira.","Esses bens são registrados no ativo como ativos não financeiros mantidos para venda, observadas as regras de mensuração."],
+["ce-k04","bc-cosif",true,"Instituições financeiras que atendam a determinados critérios de porte devem constituir comitê de auditoria, órgão estatutário que se reporta ao conselho de administração.","A regulação do CMN exige comitê de auditoria estatutário para instituições acima de certos limites de porte ou de captação."]
+];
+const CE_QUESTIONS = CE_RAW.map(r=>({id:r[0],topic:r[1],ce:true,multi:false,question:r[3],options:["Certo","Errado"],correct:[r[2]?0:1],explanation:r[4]}));
+
+const ALLQ=[...PSPO_QUESTIONS,...BACEN_QUESTIONS,...CE_QUESTIONS];
 const QMAP = new Map(ALLQ.map(q=>[q.id,q]));
 const BASICOS=["bc-port","bc-logica","bc-dadm","bc-sfn"];
 const EXAMS={
@@ -435,8 +491,9 @@ const EXAMS={
 };
 let EX=EXAMS.pspo;
 const OFFICIAL=new Proxy({},{get:(_,k)=>EX.official[k]});
-const examQs=()=>ALLQ.filter(q=>EX.topics.includes(q.topic));
-const MODE_LABEL={study:"Modo estudo",topic:"Por tópico",review:"Revisão de erros",adaptive:"Treino adaptativo"};
+const examQs=()=>ALLQ.filter(q=>!q.ce&&EX.topics.includes(q.topic));
+const ceQs=()=>ALLQ.filter(q=>q.ce&&EX.topics.includes(q.topic));
+const MODE_LABEL={cebraspe:"Estilo Cebraspe (C/E)",study:"Modo estudo",topic:"Por tópico",review:"Revisão de erros",adaptive:"Treino adaptativo"};
 const ml=(mode,exam)=>mode==="official"?EXAMS[exam||"pspo"].official.label:MODE_LABEL[mode];
 function setExam(id){EX=EXAMS[id];LS.set("gh-exam",id);closeModal();render();window.scrollTo(0,0)}
 
@@ -540,7 +597,7 @@ function drawAccount(){
     ?`<button class="avatar" title="${esc(user.email)}" onclick="openAccount()">${esc(user.name[0].toUpperCase())}<i class="dot ${syncState==="off"?"off":syncState==="busy"?"busy":""}"></i></button>`
     :`<button class="btn btn-p" style="padding:8px 14px;font-size:14px" onclick="go('auth')">Entrar</button>`;
 }
-const ERR={"Invalid login credentials":"E-mail ou senha incorretos.","User already registered":"Este e-mail já tem conta. Use a aba Entrar.","Email not confirmed":"Confirme seu e-mail antes de entrar — o link está na sua caixa de entrada (veja o spam também).","Password should be at least 6 characters.":"A senha precisa ter pelo menos 6 caracteres."};
+const ERR={"Invalid login credentials":"E-mail ou senha incorretos. Ainda não tem conta? Toque em \"Criar conta\" acima.","User already registered":"Este e-mail já tem conta. Use a aba Entrar.","Email not confirmed":"Confirme seu e-mail antes de entrar — o link está na sua caixa de entrada (veja o spam também).","Password should be at least 6 characters.":"A senha precisa ter pelo menos 6 caracteres."};
 const trErr=e=>{const m=(e&&e.message)||String(e);if(/rate limit|security purposes/i.test(m))return "Muitas tentativas seguidas. Espere alguns minutos e tente de novo.";if(/fetch|network/i.test(m))return "Sem conexão com a internet.";return ERR[m]||m};
 function Auth(){
   if(user&&authMode!=="recovery"){setTimeout(()=>go(authNext||"home"));return ""}
@@ -582,7 +639,7 @@ function doAuth(ev){ev.preventDefault();const f=ev.target,e=f.e.value.trim(),p=f
     }
   })}
 function doForgot(ev){ev.preventDefault();const e=ev.target.e.value.trim();
-  busy(async()=>{const {error}=await sb.auth.resetPasswordForEmail(e,{redirectTo:backUrl()});if(error)throw error;authMsg=["ok","Se esse e-mail tiver conta, o link chega em instantes."]})}
+  busy(async()=>{const {error}=await sb.auth.resetPasswordForEmail(e,{redirectTo:backUrl()});if(error)throw error;authMsg=["ok","Se esse e-mail tiver conta, o link chega em instantes. Se você nunca se cadastrou, use \"Criar conta\"."]})}
 function doRecovery(ev){ev.preventDefault();const p=ev.target.p.value;
   busy(async()=>{const {error}=await sb.auth.updateUser({password:p});if(error)throw error;authMode="login";authMsg=null;toast("Senha atualizada");setTimeout(()=>go("home"))})}
 function openAccount(){
@@ -609,17 +666,17 @@ function wrongIds(){
 }
 
 function createSession({mode,topics,count}){
-  let pool=examQs();
+  let pool=mode==="cebraspe"?ceQs():examQs();
   if(mode==="topic") pool=pool.filter(q=>topics.includes(q.topic));
   if(mode==="review"){const w=new Set(wrongIds());pool=pool.filter(q=>w.has(q.id))}
-  const n = mode==="official" ? Math.min(OFFICIAL.count,pool.length) : Math.min(count||20,pool.length);
+  const n = mode==="official" ? Math.min(OFFICIAL.count,pool.length) : mode==="cebraspe" ? Math.min(count||pool.length,pool.length) : Math.min(count||20,pool.length);
   const picked = mode==="adaptive" ? adaptivePick(pool,n) : mode==="official" ? stratified(pool,n) : shuffle(pool).slice(0,n);
   const s={
     id:(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random()),
     exam:EX.id,mode,topics,questionIds:picked.map(q=>q.id),
     answers:{},draft:{},flags:{},currentIndex:0,startedAt:Date.now(),
-    durationLimitMs: mode==="official"?OFFICIAL.minutes*60000:null,
-    passingScore:OFFICIAL.pass, qStart:Date.now()
+    durationLimitMs: mode==="official"?OFFICIAL.minutes*60000:mode==="cebraspe"?n*105000:null,
+    passingScore:mode==="cebraspe"?50:OFFICIAL.pass, qStart:Date.now()
   };
   mem.sessions[s.id]=s;mem.current=s.id;persist();return s;
 }
@@ -630,7 +687,10 @@ function score(s){
     const t=byTopic[q.topic]||(byTopic[q.topic]={correct:0,total:0});t.total++;
     const a=s.answers[id];if(a){answered++;if(a.correct){correct++;t.correct++}}
   });
-  const total=ids.length,percent=total?correct/total*100:0;
+  const total=ids.length;
+  if(s.mode==="cebraspe"){const wrong=answered-correct,net=correct-0.5*wrong,percent=total?net/total*100:0;
+    return {correct,answered,total,percent,net,wrong,passed:percent>=s.passingScore,byTopic}}
+  const percent=total?correct/total*100:0;
   return {correct,answered,total,percent,passed:percent>=s.passingScore,byTopic};
 }
 
@@ -654,8 +714,8 @@ const fmtTime=ms=>{ms=Math.max(0,ms);const m=Math.floor(ms/60000),s=Math.floor(m
 const fmtDate=t=>new Date(t).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",year:"2-digit",hour:"2-digit",minute:"2-digit"});
 const color=p=>p>=85?"var(--ok)":p>=60?"var(--warn)":"var(--bad)";
 function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove("on"),2200)}
-function ring(p,size=150){const r=size/2-10,c=2*Math.PI*r,off=c*(1-p/100);
-  return `<svg class="score-ring" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}"><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="var(--border)" stroke-width="12"/><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${color(p)}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${off}" transform="rotate(-90 ${size/2} ${size/2})"/><text x="50%" y="50%" text-anchor="middle" dominant-baseline="central" font-size="30" font-weight="800" fill="var(--fg)">${pct(p)}</text></svg>`}
+function ring(p,size=150){const shown=p;p=Math.max(0,Math.min(100,p));const r=size/2-10,c=2*Math.PI*r,off=c*(1-p/100);
+  return `<svg class="score-ring" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}"><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="var(--border)" stroke-width="12"/><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${color(p)}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${off}" transform="rotate(-90 ${size/2} ${size/2})"/><text x="50%" y="50%" text-anchor="middle" dominant-baseline="central" font-size="30" font-weight="800" fill="var(--fg)">${pct(shown)}</text></svg>`}
 
 /* ===================== ROTEAMENTO ===================== */
 let view="home",param=null,timerId=null;
@@ -728,6 +788,7 @@ function modeCards(){
   return `<div class="grid g2">
     <button class="card mode" onclick="startMode('official')"><span class="ic">🎯</span><span><div class="t">${OFFICIAL.label}</div><div class="d">${OFFICIAL.count} questões em ${OFFICIAL.minutes} min, meta de ${OFFICIAL.pass}%. O resultado só aparece no final, como na prova.</div></span></button>
     <button class="card mode" onclick="openConfig('adaptive')"><span class="ic">🧠</span><span><div class="t">Treino adaptativo</div><div class="d">Prioriza as áreas em que você mais erra e as questões que você ainda não viu.</div></span></button>
+    ${EX.bacen&&ceQs().length?`<button class="card mode" onclick="startMode('cebraspe')"><span class="ic">✅</span><span><div class="t">Estilo Cebraspe (Certo/Errado)</div><div class="d">${ceQs().length} itens sobre os assuntos da prova de 2024, em ${Math.round(ceQs().length*1.75)} min. Cada erro anula meio acerto.</div></span></button>`:""}
     <button class="card mode" onclick="openConfig('study')"><span class="ic">📖</span><span><div class="t">Modo estudo</div><div class="d">Sem cronômetro. Feedback e explicação logo após cada resposta.</div></span></button>
     <button class="card mode" onclick="openConfig('topic')"><span class="ic">⚡</span><span><div class="t">Por tópico</div><div class="d">Escolha entre ${EX.topics.length} áreas da prova e treine o que precisa.</div></span></button>
     <button class="card mode" onclick="${w?"openConfig('review')":"toast('Nenhum erro para revisar ainda 🎉')"}"><span class="ic">🔁</span><span><div class="t">Revisão de erros</div><div class="d">${w?w+" questões que você errou na última vez.":"Faça um simulado primeiro — suas questões erradas aparecem aqui."}</div></span></button>
@@ -792,14 +853,14 @@ function closeModal(){const m=$("#modal");if(m)m.remove()}
 
 /* ----- PROVA ----- */
 function cur(){return mem.sessions[param]}
-function isInstant(s){return s.mode!=="official"}
+function isInstant(s){return s.mode!=="official"&&s.mode!=="cebraspe"}
 function Exam(){
   const s=cur();if(!s||s.finishedAt){setTimeout(()=>go("home"));return ""}
   const i=s.currentIndex,id=s.questionIds[i],q=QMAP.get(id),total=s.questionIds.length;
   const ans=s.answers[id],sel=ans?ans.selected:(s.draft[id]||[]);
   const locked=isInstant(s)&&!!ans;
   const answeredCount=s.questionIds.filter(x=>s.answers[x]||(s.draft[x]&&s.draft[x].length)).length;
-  const letters="ABCDEFG";
+  const letters=q.ce?"CE":"ABCDEFG";
   const opts=q.options.map((o,k)=>{
     let c="opt"+(q.multi?" multi":"");
     if(locked){ if(q.correct.includes(k))c+=" right"; else if(sel.includes(k))c+=" wrong"; c+=" locked"}
@@ -822,8 +883,8 @@ function Exam(){
     <div class="card">
       <div class="row"><span class="qtag">${esc(TOPICS[q.topic].short)}</span><div class="spacer"></div>
         <button class="btn btn-g small" style="padding:4px 8px;${s.flags[id]?"color:var(--warn)":""}" onclick="toggleFlag()">${s.flags[id]?"⚑ Marcada":"⚐ Marcar p/ revisar"}</button></div>
-      <div class="qtext">${esc(q.question)}</div>
-      ${q.multi?`<div class="small muted" style="margin:-8px 0 12px">Selecione ${q.correct.length} alternativas.</div>`:""}
+      <div class="qtext" style="white-space:pre-line">${esc(q.question)}</div>
+      ${q.multi?`<div class="small muted" style="margin:-8px 0 12px">Selecione ${q.correct.length} alternativas.</div>`:""}${q.ce?`<div class="small muted" style="margin:-8px 0 12px">Julgue o item. Errar desconta 0,5 ponto, então deixe em branco se não souber (toque de novo para desmarcar).</div>`:""}
       ${opts}${exp}
     </div>
     <div class="exam-nav">
@@ -837,7 +898,7 @@ function pick(k){
   if(isInstant(s)&&s.answers[id])return;
   let sel=[...(s.draft[id]||[])];
   if(q.multi){sel=sel.includes(k)?sel.filter(x=>x!==k):[...sel,k]}
-  else sel=[k];
+  else sel=(q.ce&&sel[0]===k)?[]:[k];
   s.draft[id]=sel;
   if(!isInstant(s)) delete s.answers[id]; // oficial: grava no finish
   persist();render();
@@ -891,6 +952,7 @@ function Result(){
   return `<div class="card" style="text-align:center">
       <div class="small muted">${ml(s.mode,s.exam)} · ${fmtDate(s.finishedAt)}</div>
       <div style="margin:14px 0">${ring(sc.percent)}</div>
+      ${s.mode==="cebraspe"?`<div style="margin-bottom:8px"><b>Nota líquida: ${sc.net.toLocaleString("pt-BR")} de ${sc.total}</b><div class="small muted">certos − 0,5 × errados · em branco não conta</div></div><span class="badge ${sc.passed?"ok":"bad"}">${sc.passed?"Acima de 50% de nota líquida 🎉":"Abaixo de 50% de nota líquida"}</span>`:""}
       ${s.mode==="official"?`<span class="badge ${sc.passed?"ok":"bad"}">${sc.passed?"Aprovado 🎉":"Abaixo do corte de "+s.passingScore+"%"}</span>`:""}
       <div class="grid g4" style="margin-top:18px">
         <div class="stat"><div class="v" style="color:var(--ok)">${sc.correct}</div><div class="l">Acertos</div></div>
@@ -912,7 +974,7 @@ function Result(){
       ${list.length?list.map(({i,q,a})=>`<div class="card" style="margin-bottom:10px">
         <div class="row"><span class="qtag">Questão ${i+1} · ${esc(TOPICS[q.topic].short)}</span><div class="spacer"></div><span class="small" style="font-weight:700;color:${a?(a.correct?"var(--ok)":"var(--bad)"):"var(--muted)"}">${a?(a.correct?"✓ Certa":"✗ Errada"):"Em branco"}</span></div>
         <div style="font-weight:600;margin:6px 0 10px">${esc(q.question)}</div>
-        ${q.options.map((o,k)=>{const r=q.correct.includes(k),m=a&&a.selected.includes(k);return `<div class="opt locked ${q.multi?"multi":""} ${r?"right":m?"wrong":""}" style="padding:10px;margin-bottom:6px;font-size:14px"><span class="mk">${letters[k]}</span><span>${esc(o)}${m?' <span class="small muted">(sua resposta)</span>':""}</span></div>`}).join("")}
+        ${q.options.map((o,k)=>{const r=q.correct.includes(k),m=a&&a.selected.includes(k);const letters=q.ce?"CE":"ABCDEFG";return `<div class="opt locked ${q.multi?"multi":""} ${r?"right":m?"wrong":""}" style="padding:10px;margin-bottom:6px;font-size:14px"><span class="mk">${letters[k]}</span><span>${esc(o)}${m?' <span class="small muted">(sua resposta)</span>':""}</span></div>`}).join("")}
         <div class="explain ${a&&a.correct?"ok":"bad"}" style="margin-top:8px">${esc(q.explanation)}</div>
       </div>`).join(""):`<div class="empty">Nada por aqui.</div>`}
     </div>`;
