@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>GabaritaHub — Simulado PSPO I</title>
+<title>GabaritaHub — Simulados PSPO I e Bacen (FGV)</title>
 <meta name="description" content="Simule a prova PSPO I: 80 questões, 60 minutos, 85% para aprovação. Funciona offline.">
 <meta name="theme-color" content="#4f46e5">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -287,10 +287,158 @@ const RAW = [
 ["vd-012","value-delivery",0,"Qual das opções abaixo é a MELHOR indicação de valor entregue?",["Número de itens 'done' na Sprint.","Uso real, satisfação de clientes, receita ou resultados-chave para o negócio.","Story points completados.","Reuniões realizadas."],[1],"Valor está no impacto/uso real, não em atividade ou produção."],
 ["sf-030","scrum-framework",0,"Se em uma Sprint de 2 semanas os Developers percebem que a DoD foi violada em um item marcado como pronto, eles devem:",["Ignorar — já foi entregue.","Tornar transparente, tratar como não terminado e retorná-lo ao backlog.","Solicitar aprovação do PO para relaxar a DoD.","Culpar o QA."],[1],"Sem DoD, não é Incremento. Transparência acima de aparência de progresso."]
 ];
-const QUESTIONS = RAW.map(r=>({id:r[0],topic:r[1],multi:!!r[2],question:r[3],options:r[4],correct:r[5],explanation:r[6]}));
-const QMAP = new Map(QUESTIONS.map(q=>[q.id,q]));
-const OFFICIAL = {count:80,minutes:60,pass:85};
-const MODE_LABEL = {official:"Simulado oficial",study:"Modo estudo",topic:"Por tópico",review:"Revisão de erros"};
+const PSPO_QUESTIONS = RAW.map(r=>({id:r[0],topic:r[1],multi:!!r[2],question:r[3],options:r[4],correct:r[5],explanation:r[6]}));
+/* ===================== BACEN 2027 (FGV) ===================== */
+// Questões autorais no estilo FGV (5 alternativas, enunciados contextualizados).
+// Conteúdo baseado no edital BCB 2024 (Auditor, ex-Analista) e no edital BCB 2013 (Técnico),
+// enquanto o edital FGV não é publicado (previsto até 30/12/2026).
+const BACEN_TOPICS = {
+  "bc-port":{label:"Língua Portuguesa",short:"Português",desc:"Interpretação, coesão, concordância, regência, crase, pontuação e reescrita.",ref:"Edital BCB 2024 — Conhecimentos básicos"},
+  "bc-logica":{label:"Raciocínio Lógico e Estatística",short:"Lógica e Estatística",desc:"Lógica sentencial, equivalências, negações, probabilidade e estatística descritiva.",ref:"Edital BCB 2024 — Noções de lógica e estatística"},
+  "bc-dadm":{label:"Direito Administrativo e Ética",short:"Dir. Administrativo",desc:"Princípios, atos, poderes, Lei 8.112/90, improbidade, LAI e LGPD.",ref:"Edital BCB 2024 — Direito administrativo"},
+  "bc-sfn":{label:"Sistema Financeiro Nacional e Banco Central",short:"SFN e BCB",desc:"CMN, Copom, metas de inflação, autonomia do BCB, Pix, FGC e regulação.",ref:"LC 179/2021, Lei 4.595/64 e normas do CMN/BCB"},
+  "bc-dconst":{label:"Noções de Direito Constitucional",short:"Dir. Constitucional",desc:"Direitos fundamentais, remédios constitucionais, administração pública e ordem financeira.",ref:"Edital BCB 2013 (Técnico) — Constituição Federal"},
+  "bc-info":{label:"Informática e Segurança da Informação",short:"Informática",desc:"Planilhas, segurança, backup, nuvem e boas práticas.",ref:"Edital BCB 2013 (Técnico) — Informática para usuários"},
+  "bc-macro":{label:"Macroeconomia",short:"Macroeconomia",desc:"Contas nacionais, moeda, IS-LM, Mundell-Fleming, Phillips, política monetária e fiscal.",ref:"Edital BCB 2024 — Macroeconomia"},
+  "bc-micro":{label:"Microeconomia",short:"Microeconomia",desc:"Consumidor, firma, estruturas de mercado, jogos e falhas de mercado.",ref:"Edital BCB 2024 — Microeconomia"},
+  "bc-fin":{label:"Finanças",short:"Finanças",desc:"Instrumentos financeiros, carteiras, CAPM, renda fixa, duration e risco.",ref:"Edital BCB 2024 — Finanças"},
+  "bc-econo":{label:"Estatística e Econometria",short:"Econometria",desc:"Inferência, regressão, hipóteses do MQO, séries temporais e painel.",ref:"Edital BCB 2024 — Estatística e econometria"},
+  "bc-cosif":{label:"Contabilidade de Instituições Financeiras (COSIF)",short:"COSIF",desc:"COSIF, Res. CMN 4.966/2021, instrumentos financeiros e demonstrações.",ref:"Edital BCB 2024 — COSIF"},
+  "bc-contab":{label:"Fundamentos de Contabilidade",short:"Contabilidade",desc:"Patrimônio, débito e crédito, competência, depreciação e demonstrações.",ref:"Edital BCB 2013 (Técnico) — Fundamentos de contabilidade"},
+  "bc-gestao":{label:"Gestão Pública, de Pessoas e de Materiais",short:"Gestão",desc:"Modelos de administração, licitações (Lei 14.133/21), gestão de pessoas e materiais.",ref:"Edital BCB 2013 (Técnico) — Gestão pública e fundamentos de gestão"}
+};
+
+const BACEN_RAW = [
+// ---------- LÍNGUA PORTUGUESA ----------
+["bc-p01","bc-port",0,"Leia o trecho: \"A autonomia do banco central não o afasta da sociedade; ao contrário, obriga-o a explicar suas decisões com clareza ainda maior.\" A expressão \"ao contrário\" estabelece, entre as orações, uma relação de:",["adição, pois soma duas características da autonomia.","oposição, pois corrige a ideia de afastamento sugerida antes.","conclusão, pois resume o argumento anterior.","explicação, pois justifica por que o banco é autônomo.","tempo, pois indica a sequência das decisões."],[1],"\"Ao contrário\" introduz ideia que se opõe ao que foi negado (\"não o afasta\"), corrigindo a interpretação de que autonomia significaria distanciamento."],
+["bc-p02","bc-port",0,"Assinale a opção em que o acento indicativo de crase está empregado corretamente.",["O relatório foi entregue à diretores da autarquia.","A reunião começará às 14 horas, no auditório.","Os técnicos passaram à analisar os dados.","Referiu-se à uma norma revogada.","O documento chegou à Brasília ontem à tarde."],[1],"Antes de horas determinadas há crase (às 14 horas). Não há crase antes de palavra masculina plural, verbo, artigo indefinido ou nome de cidade que não admite artigo (\"chegou a Brasília\")."],
+["bc-p03","bc-port",0,"Assinale a frase que respeita a norma-padrão quanto à concordância verbal.",["Fazem dois anos que o último concurso foi realizado.","Houveram mudanças significativas na regulação.","Devem existir alternativas para reduzir o risco.","Precisam-se de analistas com experiência em crédito.","Os Estados Unidos anunciou novas regras para os bancos."],[2],"\"Existir\" é pessoal e concorda com o sujeito (alternativas); o auxiliar \"devem\" acompanha. \"Fazer\" (tempo) e \"haver\" (existir) são impessoais; \"precisar de\" com \"se\" é índice de indeterminação (verbo no singular)."],
+["bc-p04","bc-port",0,"\"Os bancos que cumpriram as exigências foram dispensados da nova auditoria.\" Se a oração adjetiva fosse isolada por vírgulas, o sentido do período passaria a indicar que:",["apenas alguns bancos cumpriram as exigências.","todos os bancos mencionados cumpriram as exigências e foram dispensados.","nenhum banco foi dispensado.","a auditoria foi cancelada para todo o sistema.","as exigências deixaram de existir."],[1],"Sem vírgulas, a oração é restritiva (só os que cumpriram). Com vírgulas, torna-se explicativa: generaliza a informação a todos os bancos referidos. É um tipo de cobrança muito frequente na FGV."],
+["bc-p05","bc-port",0,"Assinale a opção em que a regência verbal está de acordo com a norma-padrão.",["Os analistas preferem mais o modelo antigo do que o novo.","O servidor assistiu o seminário sobre política monetária.","A diretoria visa ao aprimoramento dos controles internos.","Esqueceu do prazo de entrega do parecer.","Informamos aos clientes de que o sistema mudará."],[2],"\"Visar\" no sentido de ter como objetivo é transitivo indireto (visa ao aprimoramento). \"Preferir\" não aceita \"mais... do que\"; \"assistir\" (ver) pede \"a\"; \"esquecer\" sem pronome não leva \"de\"; \"informar algo a alguém\" ou \"alguém de algo\", não ambos."],
+["bc-p06","bc-port",0,"\"Embora a inflação tenha recuado, o Comitê manteve a taxa de juros.\" Mantendo o sentido original, a oração destacada pode ser reescrita como:",["Porque a inflação recuou,","Desde que a inflação recue,","Ainda que a inflação tenha recuado,","À medida que a inflação recuou,","Assim que a inflação recuou,"],[2],"\"Embora\" e \"ainda que\" são conjunções concessivas. As demais indicam causa, condição, proporção e tempo, alterando o sentido."],
+["bc-p07","bc-port",0,"Leia: \"O novo sistema de pagamentos reduziu custos e ampliou o acesso; ele, contudo, exige atenção redobrada à segurança.\" O termo \"ele\" exerce função coesiva de:",["retomar \"custos\".","retomar \"o acesso\".","retomar \"o novo sistema de pagamentos\".","antecipar \"a segurança\".","retomar \"atenção redobrada\"."],[2],"O pronome \"ele\" é anafórico e retoma o referente principal do período, \"o novo sistema de pagamentos\", que é o que exige atenção à segurança."],
+// ---------- LÓGICA E ESTATÍSTICA ----------
+["bc-l01","bc-logica",0,"A negação lógica da proposição \"Todo relatório entregue foi revisado\" é:",["Nenhum relatório entregue foi revisado.","Todo relatório não entregue foi revisado.","Algum relatório entregue não foi revisado.","Algum relatório revisado não foi entregue.","Todo relatório revisado foi entregue."],[2],"A negação de \"Todo A é B\" é \"Algum A não é B\". \"Nenhum A é B\" é a contrária, não a negação."],
+["bc-l02","bc-logica",0,"Considere: \"Se a inflação sobe, então os juros aumentam.\" Uma proposição logicamente equivalente é:",["Se os juros aumentam, então a inflação sobe.","Se a inflação não sobe, então os juros não aumentam.","Se os juros não aumentam, então a inflação não sobe.","A inflação sobe e os juros não aumentam.","A inflação sobe ou os juros aumentam."],[2],"p→q equivale à contrapositiva ¬q→¬p e também a ¬p ∨ q. A recíproca (q→p) e a inversa (¬p→¬q) não são equivalentes; (p ∧ ¬q) é a negação."],
+["bc-l03","bc-logica",0,"A negação de \"Se o cliente tem renda comprovada, então o crédito é aprovado\" é:",["Se o cliente não tem renda comprovada, então o crédito não é aprovado.","O cliente tem renda comprovada e o crédito não é aprovado.","O cliente não tem renda comprovada ou o crédito é aprovado.","O cliente não tem renda comprovada e o crédito é aprovado.","Se o crédito não é aprovado, o cliente não tem renda comprovada."],[1],"A negação de p→q é p ∧ ¬q: mantém-se o antecedente e nega-se o consequente."],
+["bc-l04","bc-logica",0,"Em uma equipe, as idades (em anos) de cinco analistas são 25, 28, 30, 35 e 42. A diferença entre a média e a mediana dessas idades é:",["0","1","2","3","4"],[2],"Média = (25+28+30+35+42)/5 = 160/5 = 32. Mediana (valor central) = 30. Diferença = 2."],
+["bc-l05","bc-logica",0,"De um grupo de 10 servidores (6 economistas e 4 contadores), sorteia-se 1 pessoa. Sabendo que a pessoa sorteada não é contador, a probabilidade de ser um economista específico, João, é:",["1/10","1/6","1/4","6/10","1/2"],[1],"Probabilidade condicional: o espaço amostral passa a ser os 6 economistas. P(João | não contador) = 1/6."],
+["bc-l06","bc-logica",0,"Um título valorizou 20% em um mês e desvalorizou 20% no mês seguinte. Em relação ao valor inicial, ao fim dos dois meses o título está:",["igual.","4% abaixo.","4% acima.","2% abaixo.","20% abaixo."],[1],"Fatores sucessivos: 1,20 × 0,80 = 0,96, ou seja, queda acumulada de 4%. Variações percentuais não se somam."],
+// ---------- DIREITO ADMINISTRATIVO E ÉTICA ----------
+["bc-a01","bc-dadm",0,"O Banco Central do Brasil é uma autarquia de natureza especial. Sobre as autarquias, é correto afirmar que:",["são pessoas jurídicas de direito privado criadas por autorização legal.","integram a Administração direta da União.","são criadas por lei específica, têm personalidade jurídica de direito público e autonomia administrativa.","dependem de registro em cartório para adquirir personalidade jurídica.","subordinam-se hierarquicamente ao ministério a que se vinculam."],[2],"Autarquias são criadas diretamente por lei específica (CF, art. 37, XIX), têm personalidade de direito público e integram a Administração indireta. Há vinculação (supervisão/tutela), não subordinação hierárquica."],
+["bc-a02","bc-dadm",0,"Um diretor revoga, por razões de conveniência, um ato administrativo discricionário válido. Essa revogação:",["produz efeitos retroativos (ex tunc).","pode ser feita pelo Poder Judiciário no exercício da função jurisdicional.","produz efeitos a partir de sua edição (ex nunc), respeitados os direitos adquiridos.","é obrigatória sempre que o ato se tornar inconveniente.","só é possível em até cinco anos, sob pena de decadência."],[2],"A revogação recai sobre ato válido, por conveniência e oportunidade, com efeitos ex nunc e respeito a direitos adquiridos. Só a própria Administração revoga. A anulação (ilegalidade) tem efeitos ex tunc e o prazo decadencial de 5 anos do art. 54 da Lei 9.784/99."],
+["bc-a03","bc-dadm",0,"Entre os atributos do ato administrativo, aquele que permite à Administração executar suas decisões sem prévia autorização judicial é a:",["presunção de legitimidade.","imperatividade.","autoexecutoriedade.","tipicidade.","motivação."],[2],"Autoexecutoriedade é a possibilidade de executar o ato diretamente, sem recorrer ao Judiciário. Imperatividade é a imposição a terceiros independentemente de concordância."],
+["bc-a04","bc-dadm",0,"Segundo a Lei de Acesso à Informação (Lei 12.527/2011), não sendo possível conceder o acesso imediato, o órgão deve responder ao pedido em prazo:",["de 5 dias, improrrogável.","não superior a 20 dias, prorrogável por mais 10 dias mediante justificativa.","de 30 dias, prorrogável por igual período.","de 15 dias úteis, prorrogável por mais 15.","definido livremente pela autoridade competente."],[1],"Art. 11, §§1º e 2º da LAI: prazo de até 20 dias, prorrogável por mais 10, com justificativa expressa."],
+["bc-a05","bc-dadm",0,"Após a reforma promovida pela Lei 14.230/2021, para a configuração de ato de improbidade administrativa exige-se:",["culpa grave ou dolo, indistintamente.","apenas o dano ao erário, independentemente da intenção.","dolo, entendido como vontade livre e consciente de alcançar o resultado ilícito.","mera irregularidade formal no procedimento.","condenação criminal prévia do agente."],[2],"A Lei 14.230/2021 eliminou a modalidade culposa: todos os atos de improbidade exigem dolo específico."],
+["bc-a06","bc-dadm",0,"De acordo com a Lei Geral de Proteção de Dados (Lei 13.709/2018), é exemplo de dado pessoal sensível:",["o número de telefone comercial do titular.","o endereço de e-mail funcional.","o dado referente à convicção religiosa do titular.","o salário bruto do servidor.","o número de matrícula funcional."],[2],"O art. 5º, II, da LGPD lista como sensíveis dados sobre origem racial ou étnica, convicção religiosa, opinião política, filiação sindical, saúde, vida sexual, dado genético ou biométrico."],
+// ---------- SFN E BANCO CENTRAL ----------
+["bc-s01","bc-sfn",0,"Nos termos da Lei Complementar 179/2021, o objetivo fundamental do Banco Central do Brasil é:",["fomentar o pleno emprego, acima de qualquer outro objetivo.","assegurar a estabilidade de preços.","financiar o Tesouro Nacional em momentos de crise.","fixar a meta de inflação anual.","maximizar o crescimento do PIB."],[1],"A LC 179/2021 define a estabilidade de preços como objetivo fundamental. Sem prejuízo dele, o BCB também deve zelar pela estabilidade e eficiência do sistema financeiro, suavizar as flutuações da atividade econômica e fomentar o pleno emprego."],
+["bc-s02","bc-sfn",0,"A meta para a inflação, no regime brasileiro, é fixada pelo:",["Comitê de Política Monetária (Copom).","Banco Central, por decisão da sua Diretoria Colegiada.","Conselho Monetário Nacional (CMN).","Ministério da Fazenda, por portaria.","Congresso Nacional, na Lei de Diretrizes Orçamentárias."],[2],"O CMN fixa a meta de inflação; ao Copom cabe definir a taxa Selic para alcançá-la."],
+["bc-s03","bc-sfn",0,"Integram o Conselho Monetário Nacional:",["o Presidente da República, o Ministro da Fazenda e o Presidente do BCB.","o Ministro da Fazenda, o Ministro do Planejamento e Orçamento e o Presidente do Banco Central.","os nove membros do Copom.","o Presidente do BCB, o Presidente da CVM e o Presidente do Banco do Brasil.","representantes dos bancos privados e o Ministro da Fazenda."],[1],"O CMN é composto pelo Ministro da Fazenda (que o preside), pelo Ministro do Planejamento e Orçamento e pelo Presidente do Banco Central."],
+["bc-s04","bc-sfn",0,"Desde 2025, o Brasil adota o sistema de meta contínua de inflação. Nesse sistema, considera-se descumprida a meta quando a inflação acumulada em 12 meses:",["ultrapassar o centro da meta em qualquer mês.","permanecer fora do intervalo de tolerância por seis meses consecutivos.","encerrar o ano-calendário fora do intervalo de tolerância.","ficar acima de 6% em dois meses seguidos.","superar a taxa Selic vigente."],[1],"Na meta contínua, o descumprimento ocorre quando a inflação acumulada em 12 meses fica fora do intervalo de tolerância por seis meses consecutivos, e não mais apenas no fechamento do ano-calendário."],
+["bc-s05","bc-sfn",0,"Ao elevar a alíquota do recolhimento compulsório sobre depósitos à vista, o Banco Central tende a:",["aumentar o multiplicador monetário e a oferta de crédito.","reduzir o multiplicador monetário e a capacidade de os bancos emprestarem.","aumentar a base monetária e reduzir os juros.","eliminar o risco de liquidez do sistema.","elevar o superávit primário do governo."],[1],"Compulsório maior significa mais reservas retidas, logo menor multiplicador bancário e menor criação de moeda escritural via crédito."],
+["bc-s06","bc-sfn",0,"Sobre o Fundo Garantidor de Créditos (FGC), é correto afirmar que:",["é uma autarquia federal mantida pelo Tesouro Nacional.","garante depósitos e certos investimentos até R$ 250 mil por CPF/CNPJ por conglomerado, com limite global por titular em período de quatro anos.","cobre integralmente qualquer aplicação financeira, inclusive ações.","é administrado pelo Banco Central, que aporta seus recursos.","garante apenas depósitos em poupança."],[1],"O FGC é entidade privada, sem fins lucrativos, mantida pelas instituições associadas. Garante até R$ 250 mil por titular por conglomerado, com teto global de R$ 1 milhão a cada quatro anos. Não cobre ações nem fundos de investimento."],
+// ---------- DIREITO CONSTITUCIONAL ----------
+["bc-c01","bc-dconst",0,"Um cidadão deseja conhecer informações relativas à sua pessoa constantes de banco de dados de entidade governamental. O remédio constitucional adequado é o:",["habeas corpus.","mandado de injunção.","habeas data.","mandado de segurança coletivo.","ação popular."],[2],"O habeas data (CF, art. 5º, LXXII) assegura o conhecimento e a retificação de informações relativas à pessoa do impetrante em registros de entidades governamentais ou de caráter público."],
+["bc-c02","bc-dconst",0,"Nos termos da Constituição Federal, a competência da União para emitir moeda será exercida:",["pelo Tesouro Nacional.","exclusivamente pelo Banco Central.","pelo Conselho Monetário Nacional.","pela Casa da Moeda, com autorização do Senado.","pelo Ministério da Fazenda."],[1],"CF, art. 164: a competência da União para emitir moeda será exercida exclusivamente pelo Banco Central. O §1º veda ao BCB conceder empréstimos ao Tesouro."],
+["bc-c03","bc-dconst",0,"De acordo com a Constituição, a investidura em cargo ou emprego público depende de aprovação prévia em concurso público, ressalvadas as nomeações para:",["qualquer cargo de nível médio.","cargos em comissão declarados em lei de livre nomeação e exoneração.","empregos em sociedades de economia mista.","cargos técnicos de autarquias especiais.","funções em órgãos com autonomia financeira."],[1],"CF, art. 37, II: concurso público é a regra, ressalvados os cargos em comissão declarados em lei de livre nomeação e exoneração."],
+["bc-c04","bc-dconst",0,"A remuneração dos servidores públicos, conforme a Constituição, somente pode ser fixada ou alterada por:",["decreto do Chefe do Poder Executivo.","resolução do órgão empregador.","lei específica, observada a iniciativa privativa em cada caso.","portaria ministerial.","acordo coletivo com o sindicato da categoria."],[2],"CF, art. 37, X: remuneração e subsídio somente por lei específica, observada a iniciativa privativa em cada caso."],
+// ---------- INFORMÁTICA ----------
+["bc-i01","bc-info",0,"Um servidor recebe um e-mail que imita a identidade visual do banco, com link para \"atualizar sua senha urgentemente\". Esse tipo de ataque é denominado:",["ransomware.","phishing.","DDoS.","keylogger físico.","backup diferencial."],[1],"Phishing usa mensagens falsas que se passam por instituições confiáveis para induzir a vítima a fornecer credenciais ou clicar em links maliciosos."],
+["bc-i02","bc-info",0,"Em uma planilha, a célula A1 contém 200 e B1 contém 5%. A fórmula que calcula o valor de A1 acrescido do percentual de B1 é:",["=A1+B1","=A1*B1","=A1*(1+B1)","=A1/(1-B1)","=SOMA(A1;B1)"],[2],"Acréscimo percentual: valor × (1 + taxa) = 200 × 1,05 = 210. \"=A1+B1\" somaria 200 + 0,05."],
+["bc-i03","bc-info",0,"Na rotina de cópias de segurança, o backup que copia apenas os arquivos alterados desde o último backup completo, sem marcar os arquivos como copiados, é o backup:",["completo.","incremental.","diferencial.","espelhado.","sintético."],[2],"O diferencial acumula todas as mudanças desde o último completo. O incremental copia só o que mudou desde o último backup de qualquer tipo, e marca os arquivos."],
+["bc-i04","bc-info",0,"A autenticação de dois fatores (2FA) aumenta a segurança porque:",["criptografa automaticamente todo o disco rígido.","exige duas evidências de categorias diferentes, como algo que o usuário sabe e algo que ele possui.","impede o envio de e-mails para domínios externos.","substitui a necessidade de senhas fortes.","bloqueia todos os anexos recebidos."],[1],"O 2FA combina fatores distintos (conhecimento, posse, inerência). Mesmo que a senha vaze, o atacante precisa do segundo fator."],
+// ---------- MACROECONOMIA ----------
+["bc-m01","bc-macro",0,"No modelo IS-LM de economia fechada, um aumento dos gastos do governo, mantida a oferta de moeda, provoca, no curto prazo:",["deslocamento da LM para a direita, queda dos juros e aumento da renda.","deslocamento da IS para a direita, aumento dos juros e aumento da renda.","deslocamento da IS para a esquerda e queda da renda.","nenhuma alteração na renda, pois há crowding-out total.","queda simultânea dos juros e da renda."],[1],"A política fiscal expansionista desloca a IS para a direita: a renda sobe e a maior demanda por moeda eleva os juros, gerando crowding-out parcial (exceto em casos extremos)."],
+["bc-m02","bc-macro",0,"No modelo Mundell-Fleming, com perfeita mobilidade de capitais e regime de câmbio fixo, a política monetária expansionista é:",["muito eficaz para elevar a renda.","ineficaz, pois o Banco Central precisa vender divisas para defender o câmbio, revertendo a expansão monetária.","eficaz apenas se acompanhada de desvalorização.","neutra no curto prazo e eficaz no longo prazo.","eficaz porque reduz permanentemente os juros domésticos."],[1],"Com câmbio fixo e capital perfeitamente móvel, a queda dos juros gera saída de capitais e pressão cambial; para manter a paridade, o BC vende reservas e contrai a moeda. A política fiscal, por sua vez, é eficaz nesse regime."],
+["bc-m03","bc-macro",0,"Pela condição de paridade descoberta da taxa de juros, se a taxa de juros doméstica é de 12% ao ano e a externa é de 4% ao ano (sem prêmio de risco), o mercado espera para a moeda doméstica, em um ano:",["valorização de aproximadamente 8%.","depreciação de aproximadamente 8%.","estabilidade cambial.","depreciação de 16%.","valorização de 3%."],[1],"i = i* + depreciação esperada. 12% ≈ 4% + 8%: o diferencial de juros compensa uma depreciação esperada de cerca de 8%."],
+["bc-m04","bc-macro",0,"Considere um sistema bancário em que o público não retém papel-moeda e os bancos mantêm reservas totais equivalentes a 20% dos depósitos à vista. O multiplicador monetário é igual a:",["0,2","2","4","5","20"],[3],"Sem retenção de papel-moeda pelo público, m = 1/r = 1/0,20 = 5."],
+["bc-m05","bc-macro",0,"Segundo a curva de Phillips aumentada pelas expectativas, uma política que mantenha o desemprego permanentemente abaixo da taxa natural resultará em:",["inflação estável e menor que a esperada.","inflação crescente (aceleracionista).","deflação contínua.","redução permanente da taxa natural de desemprego, sem custo inflacionário.","nenhum efeito sobre a inflação."],[1],"Com expectativas adaptativas, manter o desemprego abaixo da taxa natural exige inflação cada vez maior que a esperada: hipótese aceleracionista (Friedman-Phelps)."],
+["bc-m06","bc-macro",0,"No balanço de pagamentos, o pagamento de juros sobre a dívida externa brasileira é registrado na conta de:",["capital.","renda primária, dentro das transações correntes.","investimento direto no país.","variação de reservas, apenas.","renda secundária, por se tratar de transferência sem contrapartida."],[1],"Juros, lucros e dividendos são renda primária, componente das transações correntes. A renda secundária registra transferências sem contrapartida, como remessas pessoais."],
+// ---------- MICROECONOMIA ----------
+["bc-u01","bc-micro",0,"Um bem tem elasticidade-preço da demanda igual a −0,4 (em módulo, 0,4). Se o preço aumentar 10%, a receita total do vendedor tende a:",["cair, pois a demanda é elástica.","aumentar, pois a demanda é inelástica.","permanecer constante.","cair 4%.","dobrar."],[1],"|E| < 1 indica demanda inelástica: a quantidade cai cerca de 4% enquanto o preço sobe 10%, então a receita aumenta."],
+["bc-u02","bc-micro",0,"Um monopolista maximizador de lucro, que não pratica discriminação de preços, escolhe a quantidade em que:",["preço = custo marginal.","receita marginal = custo marginal, cobrando preço acima do custo marginal.","preço = custo médio mínimo.","receita total é máxima.","demanda é inelástica."],[1],"No monopólio, RMg = CMg e o preço sai da curva de demanda, acima do CMg, o que gera peso morto. O monopolista opera no trecho elástico da demanda."],
+["bc-u03","bc-micro",0,"Após contratar seguro total contra roubo, um motorista passa a deixar o carro destrancado com mais frequência. Esse comportamento ilustra:",["seleção adversa.","risco moral.","externalidade positiva.","bem público.","sinalização."],[1],"Risco moral é a mudança de comportamento após o contrato, por ação oculta. Seleção adversa é um problema anterior ao contrato, de informação oculta."],
+["bc-u04","bc-micro",0,"Um bem não rival e não excludente, como a iluminação pública, é classificado como:",["bem privado.","bem de clube.","recurso comum.","bem público puro.","bem de Giffen."],[3],"Bem público puro: o consumo de um não reduz o de outro (não rival) e não é possível excluir quem não paga (não excludente), o que gera o problema do carona."],
+["bc-u05","bc-micro",0,"No dilema dos prisioneiros clássico, o equilíbrio de Nash em estratégias puras:",["é sempre eficiente no sentido de Pareto.","é aquele em que ambos cooperam.","é aquele em que ambos confessam (não cooperam), embora haja resultado melhor para os dois.","não existe.","depende de quem joga primeiro."],[2],"Confessar é estratégia dominante para cada um; o equilíbrio de Nash (ambos confessam) é Pareto-ineficiente em relação à cooperação mútua."],
+// ---------- FINANÇAS ----------
+["bc-f01","bc-fin",0,"Pelo CAPM, se a taxa livre de risco é 10% a.a., o retorno esperado da carteira de mercado é 15% a.a. e o beta de uma ação é 1,2, o retorno exigido dessa ação é:",["12%","15%","16%","18%","22%"],[2],"E(R) = rf + β[E(Rm) − rf] = 10% + 1,2 × 5% = 16%."],
+["bc-f02","bc-fin",0,"A diversificação de uma carteira com grande número de ativos permite reduzir principalmente o risco:",["sistemático (de mercado).","não sistemático (específico).","de taxa de juros.","cambial.","de inflação."],[1],"A diversificação elimina o risco específico (idiossincrático). O risco sistemático permanece e é medido pelo beta."],
+["bc-f03","bc-fin",0,"Sobre um título prefixado sem cupons (zero cupom), é correto afirmar que:",["sua duration é menor que o prazo até o vencimento.","sua duration de Macaulay é igual ao prazo até o vencimento.","seu preço sobe quando as taxas de juros sobem.","ele não possui risco de taxa de juros.","sua convexidade é negativa."],[1],"Zero cupom tem um único fluxo no vencimento, então duration = prazo. Preço e taxa movem-se em sentidos opostos."],
+["bc-f04","bc-fin",0,"Dois títulos idênticos, exceto pela duration (A = 2 anos; B = 6 anos). Diante de um aumento generalizado das taxas de juros:",["ambos sofrem a mesma variação de preço.","o título A sofre maior perda de preço.","o título B sofre maior perda de preço.","ambos se valorizam.","nenhum dos dois é afetado."],[2],"Quanto maior a duration, maior a sensibilidade do preço à taxa: ΔP/P ≈ −D_mod × Δy."],
+["bc-f05","bc-fin",0,"Um VaR diário de R$ 1 milhão a 99% de confiança significa que:",["a perda máxima possível em um dia é R$ 1 milhão.","há 99% de probabilidade de perder R$ 1 milhão.","em condições normais, espera-se que a perda diária supere R$ 1 milhão em cerca de 1% dos dias.","o lucro diário esperado é de R$ 1 milhão.","a carteira não tem risco em 99% dos dias."],[2],"O VaR é um quantil da distribuição de perdas: não é a perda máxima. Em ~1% dos dias, a perda deve exceder o VaR, e o VaR nada diz sobre o tamanho dessa perda extrema."],
+["bc-f06","bc-fin",0,"Na operação compromissada realizada pelo Banco Central para enxugar liquidez, o BCB:",["compra títulos com compromisso de revenda, injetando reservas.","vende títulos com compromisso de recompra, retirando reservas do sistema.","emite moeda para financiar o Tesouro.","compra divisas no mercado à vista.","reduz a alíquota do compulsório."],[1],"Para enxugar liquidez, o BCB vende títulos com compromisso de recompra (os bancos entregam reservas). A operação inversa injeta liquidez."],
+// ---------- ESTATÍSTICA E ECONOMETRIA ----------
+["bc-e01","bc-econo",0,"Na regressão linear estimada por MQO, a presença de heterocedasticidade, mantidas as demais hipóteses clássicas, implica que os estimadores:",["tornam-se viesados e inconsistentes.","continuam não viesados, mas deixam de ser os de variância mínima e os erros-padrão usuais tornam-se inválidos.","passam a ter variância nula.","tornam-se os melhores estimadores lineares não viesados.","não podem mais ser calculados."],[1],"Heterocedasticidade não gera viés, mas o MQO perde eficiência (não é mais BLUE) e os testes t/F usuais ficam inválidos. A solução usual é usar erros-padrão robustos ou MQG."],
+["bc-e02","bc-econo",0,"Em um teste de hipóteses com nível de significância de 5%, obteve-se p-valor de 0,02. A decisão correta é:",["não rejeitar H0, pois 0,02 < 0,05.","rejeitar H0 ao nível de 5%.","aceitar H1 com 98% de certeza absoluta.","concluir que H0 é verdadeira.","aumentar a amostra, pois o teste é inconclusivo."],[1],"Rejeita-se H0 quando o p-valor é menor que o nível de significância (0,02 < 0,05). O p-valor não é a probabilidade de H0 ser verdadeira."],
+["bc-e03","bc-econo",0,"Uma série temporal é dita (fracamente) estacionária quando:",["apresenta tendência determinística crescente.","sua média, variância e autocovariâncias não dependem do tempo.","possui raiz unitária.","seus valores são todos iguais.","segue um passeio aleatório."],[1],"Estacionariedade fraca: média e variância constantes e autocovariância dependendo apenas da defasagem. Passeio aleatório (raiz unitária) é não estacionário."],
+["bc-e04","bc-econo",0,"Em dados em painel, o estimador de efeitos fixos é preferível ao de efeitos aleatórios quando:",["os efeitos individuais não observados são correlacionados com os regressores.","não há heterogeneidade entre indivíduos.","a amostra tem apenas um período.","os regressores não variam no tempo e são o foco da análise.","os erros são homocedásticos."],[0],"Efeitos fixos eliminam a heterogeneidade não observada mesmo que correlacionada com os regressores. Efeitos aleatórios exigem ausência dessa correlação (teste de Hausman)."],
+// ---------- COSIF ----------
+["bc-k01","bc-cosif",0,"O COSIF é:",["o sistema de pagamentos instantâneos do Banco Central.","o Plano Contábil das Instituições do Sistema Financeiro Nacional, que padroniza registros e demonstrações.","o comitê que define a taxa Selic.","o cadastro de clientes do sistema financeiro.","a norma internacional de contabilidade para seguradoras."],[1],"O COSIF unifica critérios e procedimentos contábeis das instituições autorizadas pelo BCB, garantindo comparabilidade e subsidiando a supervisão."],
+["bc-k02","bc-cosif",0,"A Resolução CMN 4.966/2021, em vigor desde janeiro de 2025, alinhou a contabilidade de instrumentos financeiros à IFRS 9. Um de seus efeitos foi:",["extinguir a obrigação de constituir provisões para crédito.","adotar o modelo de perda esperada, com classificação dos ativos em estágios conforme o risco de crédito.","proibir a mensuração a valor justo.","exigir que todos os ativos sejam mensurados ao custo histórico.","eliminar a figura do ativo problemático."],[1],"A norma substituiu o modelo de perda incorrida (Res. 2.682/99) pelo de perda esperada, com três estágios de risco de crédito, e reorganizou a classificação dos ativos financeiros."],
+["bc-k03","bc-cosif",0,"Pela Resolução CMN 4.966/2021, um ativo financeiro mantido em modelo de negócios cujo objetivo é receber fluxos contratuais e também vender, com fluxos que sejam apenas pagamentos de principal e juros, é mensurado:",["ao custo amortizado.","ao valor justo em outros resultados abrangentes (VJORA).","ao valor justo no resultado, obrigatoriamente.","pelo custo histórico, sem atualização.","pelo valor de liquidação forçada."],[1],"Modelo \"receber e vender\" com fluxos SPPJ: VJORA. Só receber: custo amortizado. Os demais casos vão a valor justo no resultado."],
+["bc-k04","bc-cosif",0,"Na contabilidade de uma instituição financeira, os depósitos à vista captados de clientes são registrados como:",["ativo circulante.","receita operacional.","passivo (obrigação com os depositantes).","patrimônio líquido.","conta de compensação."],[2],"Depósitos captados são obrigações do banco perante os clientes, portanto passivo. O dinheiro recebido aumenta o ativo (disponibilidades) em contrapartida."],
+// ---------- CONTABILIDADE (TÉCNICO) ----------
+["bc-t01","bc-contab",0,"Uma entidade comprou um equipamento à vista, em dinheiro. Esse fato contábil:",["aumenta o ativo e o passivo.","é permutativo: altera a composição do ativo sem mudar seu total.","reduz o patrimônio líquido.","aumenta o patrimônio líquido.","reduz o ativo e o passivo."],[1],"Sai caixa e entra imobilizado, no mesmo valor: fato permutativo, sem efeito no patrimônio líquido."],
+["bc-t02","bc-contab",0,"Pelo regime de competência, uma despesa de aluguel de dezembro paga em janeiro do ano seguinte deve ser reconhecida em:",["janeiro, quando ocorre o pagamento.","dezembro, quando incorrida.","ao longo do ano seguinte, proporcionalmente.","apenas no balanço anual, sem afetar o resultado.","dezembro ou janeiro, à escolha da entidade."],[1],"Competência: receitas e despesas são reconhecidas quando incorridas, independentemente de pagamento ou recebimento."],
+["bc-t03","bc-contab",0,"Um bem adquirido por R$ 50.000, com vida útil de 10 anos e valor residual de R$ 10.000, depreciado pelo método linear, terá depreciação anual de:",["R$ 5.000","R$ 4.000","R$ 6.000","R$ 1.000","R$ 10.000"],[1],"Depreciação linear = (custo − valor residual)/vida útil = (50.000 − 10.000)/10 = R$ 4.000 por ano."],
+["bc-t04","bc-contab",0,"No método das partidas dobradas, as contas de ativo têm natureza:",["credora: aumentam a crédito.","devedora: aumentam a débito.","mista, conforme o valor.","credora, assim como as despesas.","devedora, assim como o patrimônio líquido."],[1],"Ativo e despesas têm natureza devedora (aumentam a débito); passivo, PL e receitas têm natureza credora."],
+// ---------- GESTÃO (TÉCNICO) ----------
+["bc-g01","bc-gestao",0,"O modelo de administração pública gerencial, introduzido no Brasil a partir da reforma de 1995, enfatiza:",["o controle rígido dos processos e a hierarquia como fins em si mesmos.","o patrimonialismo e a confusão entre o público e o privado.","o foco em resultados, a eficiência e o cidadão como destinatário dos serviços.","a eliminação de qualquer forma de controle.","a centralização total das decisões no Executivo federal."],[2],"A administração gerencial (Plano Diretor de 1995) desloca o foco do controle de procedimentos (burocracia) para resultados, eficiência e orientação ao cidadão."],
+["bc-g02","bc-gestao",0,"Na Lei 14.133/2021 (nova Lei de Licitações), é modalidade de licitação:",["tomada de preços.","convite.","diálogo competitivo.","pregão presencial obrigatório para obras.","RDC (Regime Diferenciado de Contratações)."],[2],"As modalidades da Lei 14.133/2021 são pregão, concorrência, concurso, leilão e diálogo competitivo. Tomada de preços e convite deixaram de existir."],
+["bc-g03","bc-gestao",0,"Na classificação ABC de estoques, os itens da classe A são aqueles que:",["têm maior quantidade física em estoque.","representam a menor parte do valor total.","concentram a maior parte do valor investido, embora em pequeno número de itens.","são de baixo giro e obsoletos.","não precisam de controle."],[2],"Pela curva ABC (Pareto), poucos itens (classe A) concentram grande parte do valor e exigem controle mais rigoroso."],
+["bc-g04","bc-gestao",0,"A avaliação de desempenho em que o servidor recebe feedback de superiores, pares, subordinados e, por vezes, clientes internos é denominada avaliação:",["por escalas gráficas.","de incidentes críticos.","360 graus.","por pesquisa de campo.","autoavaliação pura."],[2],"A avaliação 360° reúne múltiplas fontes de feedback ao redor do avaliado, reduzindo o viés de um único avaliador."]
+];
+
+const BACEN_QUESTIONS = BACEN_RAW.map(r=>({id:r[0],topic:r[1],multi:!!r[2],question:r[3],options:r[4],correct:r[5],explanation:r[6]}));
+
+const BACEN_INFO = {
+  updated:"29/11/2026",
+  status:[
+    ["Situação","Banca contratada; edital previsto até 30/12/2026"],
+    ["Banca","FGV (contrato assinado em 18/11/2026)"],
+    ["Vagas","170 autorizadas: 100 Auditor, 50 Técnico e 20 Procurador (este com seleção separada)"],
+    ["Provas","Previstas para o início de 2027 (mínimo de 2 meses após o edital)"],
+    ["Técnico","Senado aprovou exigência de nível superior (out/2026)"]
+  ],
+  links:[
+    ["Edital BCB 2024 (último, Cebraspe)","https://www.bcb.gov.br/content/acessoinformacao/analista_2024/Edital-n-1-de-Abertura-do-concurso.pdf"],
+    ["Prova 2024 — Analista Economia e Finanças","https://arquivos.qconcursos.com/prova/arquivo_prova/115514/cespe-cebraspe-2024-bacen-analista-area-economia-e-financas-prova.pdf"],
+    ["Prova discursiva 2024 — Cargo 1","https://cdn.cebraspe.org.br/concursos/BCB_24/arquivos/BCB_PROVA_DISCURSIVA_CARGO_1.PDF"],
+    ["Página do concurso 2024 no Cebraspe (gabaritos)","https://www.cebraspe.org.br/concursos/bcb_24"]
+  ]
+};
+
+Object.assign(TOPICS,BACEN_TOPICS);
+const ALLQ=[...PSPO_QUESTIONS,...BACEN_QUESTIONS];
+const QMAP = new Map(ALLQ.map(q=>[q.id,q]));
+const BASICOS=["bc-port","bc-logica","bc-dadm","bc-sfn"];
+const EXAMS={
+  "pspo":{id:"pspo",name:"PSPO I",short:"PSPO I",badge:"🏅 Scrum.org · Professional Scrum Product Owner I",
+    topics:["scrum-framework","people-teams","managing-products","value-delivery","product-backlog","stakeholders","evolving-org"],
+    official:{count:80,minutes:60,pass:85,label:"Simulado oficial"},
+    h1:'Estude para a <span class="hl">PSPO I</span> como se fosse o dia da prova',
+    lead:"Simulados em português no formato oficial: 80 questões, 60 minutos, corte de 85%.",
+    footer:"Questões autorais baseadas no Scrum Guide 2020 · Não afiliado à Scrum.org"},
+  "bacen-auditor":{id:"bacen-auditor",name:"Bacen · Auditor",short:"Bacen Auditor",bacen:true,badge:"🏦 Banco Central · Auditor · Banca FGV",
+    topics:[...BASICOS,"bc-macro","bc-micro","bc-fin","bc-econo","bc-cosif"],
+    official:{count:50,minutes:150,pass:60,label:"Simulado FGV"},
+    h1:'Prepare-se para <span class="hl">Auditor do Bacen</span> no estilo FGV',
+    lead:"Questões de 5 alternativas com enunciados contextualizados, como a FGV cobra. Conteúdo baseado no último edital (2024), enquanto o novo não sai.",
+    footer:"Questões autorais no estilo FGV · Não afiliado ao Banco Central nem à FGV"},
+  "bacen-tecnico":{id:"bacen-tecnico",name:"Bacen · Técnico",short:"Bacen Técnico",bacen:true,badge:"🏦 Banco Central · Técnico · Banca FGV",
+    topics:[...BASICOS,"bc-dconst","bc-info","bc-contab","bc-gestao"],
+    official:{count:40,minutes:120,pass:60,label:"Simulado FGV"},
+    h1:'Prepare-se para <span class="hl">Técnico do Bacen</span> no estilo FGV',
+    lead:"Questões de 5 alternativas com enunciados contextualizados, como a FGV cobra. Conteúdo baseado no último edital de Técnico (2013) e no de 2024.",
+    footer:"Questões autorais no estilo FGV · Não afiliado ao Banco Central nem à FGV"}
+};
+let EX=EXAMS.pspo;
+const OFFICIAL=new Proxy({},{get:(_,k)=>EX.official[k]});
+const examQs=()=>ALLQ.filter(q=>EX.topics.includes(q.topic));
+const MODE_LABEL={study:"Modo estudo",topic:"Por tópico",review:"Revisão de erros",adaptive:"Treino adaptativo"};
+const ml=(mode,exam)=>mode==="official"?EXAMS[exam||"pspo"].official.label:MODE_LABEL[mode];
+function setExam(id){EX=EXAMS[id];LS.set("gh-exam",id);closeModal();render();window.scrollTo(0,0)}
 
 /* ===================== ARMAZENAMENTO ===================== */
 const LS = {
@@ -305,16 +453,18 @@ let user=null, syncState="ok"; // ok | busy | off
 
 // cada usuário tem sua própria cópia local (cache offline); a nuvem é a fonte oficial
 const ukey=n=>"gh-"+n+"-"+(user?user.id:"anon");
+EX=EXAMS[LS.get("gh-exam","pspo")]||EXAMS.pspo;
 let mem={sessions:{},current:null};
 function loadLocal(){mem={sessions:LS.get(ukey("sessions"),{}),current:LS.get(ukey("current"),null)}}
 function persist(){LS.set(ukey("sessions"),mem.sessions);mem.current?LS.set(ukey("current"),mem.current):LS.del(ukey("current"))}
-function history(){return Object.values(mem.sessions).filter(s=>s.finishedAt).sort((a,b)=>b.finishedAt-a.finishedAt)}
+function allHistory(){return Object.values(mem.sessions).filter(s=>s.finishedAt).sort((a,b)=>b.finishedAt-a.finishedAt)}
+function history(){return allHistory().filter(s=>(s.exam||"pspo")===EX.id)}
 
 function toRow(s){const sc=score(s);return{
-  id:s.id,user_id:user.id,mode:s.mode,percent:Math.round(sc.percent*100)/100,correct:sc.correct,total:sc.total,
+  id:s.id,user_id:user.id,exam:s.exam||"pspo",mode:s.mode,percent:Math.round(sc.percent*100)/100,correct:sc.correct,total:sc.total,
   passed:s.mode==="official"?sc.passed:null,started_at:new Date(s.startedAt).toISOString(),finished_at:new Date(s.finishedAt).toISOString(),
   data:{questionIds:s.questionIds,answers:s.answers,topics:s.topics||null,durationLimitMs:s.durationLimitMs||null,passingScore:s.passingScore}}}
-function fromRow(r){const d=r.data||{};return{id:r.id,mode:r.mode,questionIds:d.questionIds||[],answers:d.answers||{},topics:d.topics||undefined,
+function fromRow(r){const d=r.data||{};return{id:r.id,exam:r.exam||"pspo",mode:r.mode,questionIds:d.questionIds||[],answers:d.answers||{},topics:d.topics||undefined,
   durationLimitMs:d.durationLimitMs||null,passingScore:d.passingScore||85,draft:{},flags:{},currentIndex:0,
   startedAt:Date.parse(r.started_at),finishedAt:Date.parse(r.finished_at),synced:true}}
 
@@ -459,13 +609,14 @@ function wrongIds(){
 }
 
 function createSession({mode,topics,count}){
-  let pool=QUESTIONS;
-  if(mode==="topic") pool=QUESTIONS.filter(q=>topics.includes(q.topic));
-  if(mode==="review"){const w=new Set(wrongIds());pool=QUESTIONS.filter(q=>w.has(q.id))}
+  let pool=examQs();
+  if(mode==="topic") pool=pool.filter(q=>topics.includes(q.topic));
+  if(mode==="review"){const w=new Set(wrongIds());pool=pool.filter(q=>w.has(q.id))}
   const n = mode==="official" ? Math.min(OFFICIAL.count,pool.length) : Math.min(count||20,pool.length);
+  const picked = mode==="adaptive" ? adaptivePick(pool,n) : mode==="official" ? stratified(pool,n) : shuffle(pool).slice(0,n);
   const s={
     id:(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random()),
-    mode,topics,questionIds:shuffle(pool).slice(0,n).map(q=>q.id),
+    exam:EX.id,mode,topics,questionIds:picked.map(q=>q.id),
     answers:{},draft:{},flags:{},currentIndex:0,startedAt:Date.now(),
     durationLimitMs: mode==="official"?OFFICIAL.minutes*60000:null,
     passingScore:OFFICIAL.pass, qStart:Date.now()
@@ -527,53 +678,83 @@ function resumeCard(){
   if(left!==null&&left<=0){finish(s);return ""}
   const done=Object.keys(s.answers).length+Object.keys(s.draft||{}).filter(k=>!s.answers[k]&&s.draft[k].length).length;
   return `<div class="card row" style="border-color:var(--primary);margin-bottom:16px">
-    <div><b>Você tem um simulado em andamento</b><div class="small muted">${MODE_LABEL[s.mode]} · ${done}/${s.questionIds.length} respondidas${left!==null?" · "+fmtTime(left)+" restantes":""}</div></div>
+    <div><b>Você tem um simulado em andamento</b><div class="small muted">${ml(s.mode,s.exam)} · ${done}/${s.questionIds.length} respondidas${left!==null?" · "+fmtTime(left)+" restantes":""}</div></div>
     <div class="spacer"></div>
     <button class="btn btn-g" onclick="discardCurrent()">Descartar</button>
     <button class="btn btn-p" onclick="go('exam','${s.id}')">Continuar</button></div>`;
 }
 function discardCurrent(){const id=mem.current;if(!id)return;if(!confirm("Descartar o simulado em andamento?"))return;delete mem.sessions[id];mem.current=null;persist();render()}
 
+function examSwitch(){
+  return `<div class="seg" style="justify-content:center;margin-bottom:6px">${Object.values(EXAMS).map(e=>`<button class="${e.id===EX.id?"on":""}" onclick="setExam('${e.id}')">${e.short}</button>`).join("")}</div>`;
+}
+function bacenInfo(){
+  if(!EX.bacen)return "";
+  return `<div class="section"><h2>Sobre o concurso</h2><div class="card">
+    ${BACEN_INFO.status.map(([k,v])=>`<div class="row" style="padding:6px 0;border-bottom:1px solid var(--border);gap:12px;flex-wrap:nowrap"><b style="min-width:84px;font-size:14px">${k}</b><span class="small">${esc(v)}</span></div>`).join("")}
+    <p class="small muted" style="margin-top:10px">⚠ O formato do simulado (${OFFICIAL.count} questões, ${OFFICIAL.minutes/60}h${OFFICIAL.minutes%60?OFFICIAL.minutes%60:""}, corte de ${OFFICIAL.pass}%) é provisório. Ele será ajustado quando o edital da FGV sair. Atualizado em ${BACEN_INFO.updated}.</p>
+    <h3 style="margin:14px 0 6px">Provas e editais anteriores</h3>
+    ${BACEN_INFO.links.map(([t,u])=>`<div style="padding:4px 0"><a href="${u}" target="_blank" rel="noopener">${esc(t)} ↗</a></div>`).join("")}
+  </div></div>`;
+}
 function Home(){
   const h=history(),best=h.length?Math.max(...h.map(s=>score(s).percent)):null;
   return `${resumeCard()}
   <section class="hero">
-    <span class="pill">🏅 Scrum.org · Professional Scrum Product Owner I</span>
-    <h1 style="margin-top:18px">Estude para a <span class="hl">PSPO I</span> como se fosse o dia da prova</h1>
-    <p class="lead">Simulados em português no formato oficial: ${OFFICIAL.count} questões, ${OFFICIAL.minutes} minutos, corte de ${OFFICIAL.pass}%. Modo estudo, prática por tópico, revisão de erros e painel de evolução — tudo funcionando offline.</p>
+    ${examSwitch()}
+    <span class="pill" style="margin-top:10px">${EX.badge}</span>
+    <h1 style="margin-top:18px">${EX.h1}</h1>
+    <p class="lead">${EX.lead} Modo estudo, prática por tópico, treino adaptativo, revisão de erros e painel de evolução.</p>
     <div class="cta">
-      <button class="btn btn-p" onclick="startMode('official')">▶ Iniciar simulado oficial</button>
+      <button class="btn btn-p" onclick="startMode('official')">▶ Começar ${OFFICIAL.label}</button>
       <button class="btn btn-o" onclick="go('setup')">Ver todos os modos</button>
     </div>
     ${sb?`<p class="small muted" style="margin-top:14px">${user?"Olá, "+esc(user.name)+"! Seus resultados ficam salvos na sua conta.":`Crie uma conta grátis para salvar seus resultados e acessar de qualquer aparelho. <a href="#" onclick="authMode='signup';go('auth');return false">Criar conta</a>`}</p>`:""}
   </section>
   <div class="card grid g4" style="text-align:center">
-    <div class="stat"><div class="v">${QUESTIONS.length}</div><div class="l">Questões no banco</div></div>
-    <div class="stat"><div class="v">${OFFICIAL.count}</div><div class="l">Questões na prova</div></div>
+    <div class="stat"><div class="v">${examQs().length}</div><div class="l">Questões no banco</div></div>
+    <div class="stat"><div class="v">${OFFICIAL.count}</div><div class="l">Questões no simulado</div></div>
     <div class="stat"><div class="v">${OFFICIAL.minutes}</div><div class="l">Minutos</div></div>
-    <div class="stat"><div class="v">${OFFICIAL.pass}%</div><div class="l">Para aprovação</div></div>
+    <div class="stat"><div class="v">${OFFICIAL.pass}%</div><div class="l">${EX.bacen?"Meta de acertos":"Para aprovação"}</div></div>
   </div>
-  ${h.length?`<div class="section"><div class="card row"><div><b>Seu progresso</b><div class="small muted">${h.length} simulado${h.length>1?"s":""} feito${h.length>1?"s":""} · melhor nota ${pct(best)}</div></div><div class="spacer"></div><button class="btn btn-o" onclick="go('dashboard')">Ver desempenho</button></div></div>`:""}
+  ${h.length?`<div class="section"><div class="card row"><div><b>Seu progresso em ${EX.short}</b><div class="small muted">${h.length} simulado${h.length>1?"s":""} feito${h.length>1?"s":""} · melhor nota ${pct(best)}</div></div><div class="spacer"></div><button class="btn btn-o" onclick="go('dashboard')">Ver desempenho</button></div></div>`:""}
   <div class="section"><h2>Como estudar</h2>${modeCards()}</div>
-  <div class="section"><h2>Como funciona</h2>
-    <div class="grid g2">
-      ${[["01","Escolha seu modo","Simulado oficial, estudo, por tópico ou revisão de erros."],["02","Responda com calma","Marque respostas, sinalize dúvidas e navegue entre as questões."],["03","Analise e evolua","Veja o resultado por área, explicações e onde focar."]].map(s=>`<div class="card"><div style="font-size:30px;font-weight:800;color:var(--primary);opacity:.35">${s[0]}</div><h3>${s[1]}</h3><p class="small muted">${s[2]}</p></div>`).join("")}
-    </div>
-  </div>
-  <footer style="margin-top:36px">© ${new Date().getFullYear()} GabaritaHub · Questões autorais baseadas no Scrum Guide 2020 · Não afiliado à Scrum.org</footer>`;
+  ${bacenInfo()}
+  <footer style="margin-top:36px">© ${new Date().getFullYear()} GabaritaHub · ${EX.footer}</footer>`;
 }
 
 function modeCards(){
   const w=wrongIds().length;
   return `<div class="grid g2">
-    <button class="card mode" onclick="startMode('official')"><span class="ic">🎯</span><span><div class="t">Simulado oficial</div><div class="d">${OFFICIAL.count} questões em ${OFFICIAL.minutes} min, corte de ${OFFICIAL.pass}%. Resultado só no final, igual à prova.</div></span></button>
+    <button class="card mode" onclick="startMode('official')"><span class="ic">🎯</span><span><div class="t">${OFFICIAL.label}</div><div class="d">${OFFICIAL.count} questões em ${OFFICIAL.minutes} min, meta de ${OFFICIAL.pass}%. O resultado só aparece no final, como na prova.</div></span></button>
+    <button class="card mode" onclick="openConfig('adaptive')"><span class="ic">🧠</span><span><div class="t">Treino adaptativo</div><div class="d">Prioriza as áreas em que você mais erra e as questões que você ainda não viu.</div></span></button>
     <button class="card mode" onclick="openConfig('study')"><span class="ic">📖</span><span><div class="t">Modo estudo</div><div class="d">Sem cronômetro. Feedback e explicação logo após cada resposta.</div></span></button>
-    <button class="card mode" onclick="openConfig('topic')"><span class="ic">⚡</span><span><div class="t">Por tópico</div><div class="d">Escolha entre ${Object.keys(TOPICS).length} áreas da prova e treine o que precisa.</div></span></button>
+    <button class="card mode" onclick="openConfig('topic')"><span class="ic">⚡</span><span><div class="t">Por tópico</div><div class="d">Escolha entre ${EX.topics.length} áreas da prova e treine o que precisa.</div></span></button>
     <button class="card mode" onclick="${w?"openConfig('review')":"toast('Nenhum erro para revisar ainda 🎉')"}"><span class="ic">🔁</span><span><div class="t">Revisão de erros</div><div class="d">${w?w+" questões que você errou na última vez.":"Faça um simulado primeiro — suas questões erradas aparecem aqui."}</div></span></button>
   </div>`;
 }
 
-function Setup(){return `${resumeCard()}<h2>Escolha um modo</h2><p class="muted" style="margin:4px 0 14px">Cada modo foi pensado para uma fase da preparação.</p>${modeCards()}`}
+// Treino adaptativo: sorteio ponderado. Peso maior para questões nunca vistas, erradas na última vez
+// e de tópicos com baixo aproveitamento.
+function adaptivePick(pool,n){
+  const last={},byT={};
+  history().slice().reverse().forEach(s=>Object.values(s.answers).forEach(a=>{last[a.questionId]=a.correct;const q=QMAP.get(a.questionId);if(!q)return;const t=byT[q.topic]||(byT[q.topic]={c:0,n:0});t.n++;if(a.correct)t.c++}));
+  const items=pool.map(q=>{const t=byT[q.topic],acc=t&&t.n?t.c/t.n:0.5;
+    let w=1+(1-acc)*4; if(!(q.id in last))w+=2; else if(last[q.id]===false)w+=4; else w*=0.4;
+    return {q,k:Math.pow(Math.random(),1/w)}}); // amostragem ponderada sem reposição (Efraimidis-Spirakis)
+  return items.sort((a,b)=>b.k-a.k).slice(0,n).map(x=>x.q);
+}
+// Simulado: distribui as questões entre os tópicos de forma proporcional ao banco
+function stratified(pool,n){
+  if(n>=pool.length)return shuffle(pool);
+  const g={};pool.forEach(q=>(g[q.topic]=g[q.topic]||[]).push(q));
+  const out=[];Object.values(g).forEach(arr=>{out.push(...shuffle(arr).slice(0,Math.round(arr.length/pool.length*n)))});
+  const rest=shuffle(pool.filter(q=>!out.includes(q)));
+  while(out.length<n&&rest.length)out.push(rest.pop());
+  return shuffle(out.slice(0,n));
+}
+
+function Setup(){return `${resumeCard()}${examSwitch()}<h2 style="margin-top:12px">Escolha um modo — ${EX.short}</h2><p class="muted" style="margin:4px 0 14px">Cada modo foi pensado para uma fase da preparação.</p>${modeCards()}`}
 
 function startMode(mode,opts={}){
   if(needsLogin("exam")){authNext="setup";go("auth");return}
@@ -589,17 +770,17 @@ function startMode(mode,opts={}){
 let cfg={};
 function openConfig(mode){
   if(needsLogin("exam")){authNext="setup";go("auth");return}
-  cfg={mode,topics:Object.keys(TOPICS),count:20};
+  cfg={mode,topics:EX.topics.slice(),count:20};
   if(mode==="review")cfg.count=Math.min(20,wrongIds().length);
   drawConfig();
 }
 function drawConfig(){
-  const max = cfg.mode==="review"?wrongIds().length: cfg.mode==="topic"?QUESTIONS.filter(q=>cfg.topics.includes(q.topic)).length:QUESTIONS.length;
+  const max = cfg.mode==="review"?wrongIds().length: cfg.mode==="topic"?examQs().filter(q=>cfg.topics.includes(q.topic)).length:examQs().length;
   const counts=[10,20,40,80].filter(n=>n<max);counts.push(max);
   if(cfg.count>max)cfg.count=max;
-  const topicsHtml = cfg.mode==="topic"?`<h3 style="margin:16px 0 8px">Tópicos</h3><div class="grid" style="gap:8px">${Object.entries(TOPICS).map(([id,t])=>{const n=QUESTIONS.filter(q=>q.topic===id).length;return `<label class="chk"><input type="checkbox" ${cfg.topics.includes(id)?"checked":""} onchange="toggleTopic('${id}')"><span><b style="font-size:14px">${t.label}</b><div class="small muted">${n} questões · ${t.desc}</div></span></label>`}).join("")}</div>`:"";
-  showModal(`<div class="row"><h2>${MODE_LABEL[cfg.mode]}</h2><div class="spacer"></div><button class="icon-btn" onclick="closeModal()">✕</button></div>
-    <p class="small muted" style="margin-top:4px">${cfg.mode==="study"?"Você vê se acertou e a explicação após cada questão.":cfg.mode==="review"?"Questões que você errou na última vez que respondeu.":"Selecione as áreas que quer praticar. Feedback imediato após cada resposta."}</p>
+  const topicsHtml = cfg.mode==="topic"?`<h3 style="margin:16px 0 8px">Tópicos</h3><div class="grid" style="gap:8px">${EX.topics.map(id=>[id,TOPICS[id]]).map(([id,t])=>{const n=ALLQ.filter(q=>q.topic===id).length;return `<label class="chk"><input type="checkbox" ${cfg.topics.includes(id)?"checked":""} onchange="toggleTopic('${id}')"><span><b style="font-size:14px">${t.label}</b><div class="small muted">${n} questões · ${t.desc}</div></span></label>`}).join("")}</div>`:"";
+  showModal(`<div class="row"><h2>${ml(cfg.mode)}</h2><div class="spacer"></div><button class="icon-btn" onclick="closeModal()">✕</button></div>
+    <p class="small muted" style="margin-top:4px">${cfg.mode==="adaptive"?"O app escolhe as questões pelo seu histórico: mais peso para áreas fracas, erros recentes e questões inéditas. Feedback imediato.":cfg.mode==="study"?"Você vê se acertou e a explicação após cada questão.":cfg.mode==="review"?"Questões que você errou na última vez que respondeu.":"Selecione as áreas que quer praticar. Feedback imediato após cada resposta."}</p>
     ${topicsHtml}
     <h3 style="margin:16px 0 8px">Quantidade de questões</h3>
     <div class="seg">${[...new Set(counts)].map(n=>`<button class="${cfg.count===n?"on":""}" onclick="cfg.count=${n};drawConfig()">${n===max&&n!==20&&n!==10?"Todas ("+n+")":n}</button>`).join("")}</div>
@@ -632,7 +813,7 @@ function Exam(){
   else primary=`<button class="btn btn-p" onclick="move(1)">Próxima →</button>`;
   return `<div class="exam-bar">
       <button class="btn btn-g" style="padding:8px 10px" onclick="go('home')">← Sair</button>
-      <span class="small muted">${MODE_LABEL[s.mode]}</span>
+      <span class="small muted">${ml(s.mode,s.exam)}</span>
       <div class="spacer"></div>
       ${s.durationLimitMs?`<span class="timer" id="timer">--:--</span>`:""}
       <button class="btn btn-o" style="padding:8px 12px" onclick="openNav()">${i+1}/${total} ▦</button>
@@ -708,7 +889,7 @@ function Result(){
     .filter(x=>resultFilter==="all"||(resultFilter==="wrong"&&!(x.a&&x.a.correct))||(resultFilter==="right"&&x.a&&x.a.correct));
   const letters="ABCDEFG";
   return `<div class="card" style="text-align:center">
-      <div class="small muted">${MODE_LABEL[s.mode]} · ${fmtDate(s.finishedAt)}</div>
+      <div class="small muted">${ml(s.mode,s.exam)} · ${fmtDate(s.finishedAt)}</div>
       <div style="margin:14px 0">${ring(sc.percent)}</div>
       ${s.mode==="official"?`<span class="badge ${sc.passed?"ok":"bad"}">${sc.passed?"Aprovado 🎉":"Abaixo do corte de "+s.passingScore+"%"}</span>`:""}
       <div class="grid g4" style="margin-top:18px">
@@ -740,10 +921,10 @@ function Result(){
 /* ----- HISTÓRICO ----- */
 function History(){
   const h=history();
-  return `${resumeCard()}<div class="row" style="margin-bottom:14px"><h2>Histórico</h2><div class="spacer"></div>${h.length?`<button class="btn btn-g small" onclick="openBackup()">Backup</button>`:""}</div>
+  return `${resumeCard()}${examSwitch()}<div class="row" style="margin:12px 0 14px"><h2>Histórico — ${EX.short}</h2><div class="spacer"></div>${h.length?`<button class="btn btn-g small" onclick="openBackup()">Backup</button>`:""}</div>
   ${h.length?`<div class="grid" style="gap:10px">${h.map(s=>{const sc=score(s);return `<button class="card hist-item" onclick="resultFilter='all';go('result','${s.id}')">
     <span class="sc" style="color:${color(sc.percent)}">${pct(sc.percent)}</span>
-    <span style="flex:1"><b>${MODE_LABEL[s.mode]}</b><div class="small muted">${fmtDate(s.finishedAt)} · ${sc.correct}/${sc.total} acertos · ${fmtTime(s.finishedAt-s.startedAt)}</div></span>
+    <span style="flex:1"><b>${ml(s.mode,s.exam)}</b><div class="small muted">${fmtDate(s.finishedAt)} · ${sc.correct}/${sc.total} acertos · ${fmtTime(s.finishedAt-s.startedAt)}</div></span>
     ${s.mode==="official"?`<span class="badge ${sc.passed?"ok":"bad"}" style="font-size:12px">${sc.passed?"Aprovado":"Reprovado"}</span>`:""}
     <span class="muted">›</span></button>`}).join("")}</div>`
   :`<div class="card empty"><div style="font-size:36px">📝</div><p style="margin:8px 0 16px">Você ainda não fez nenhum simulado.</p><button class="btn btn-p" onclick="go('setup')">Começar agora</button><p class="small" style="margin-top:16px"><a href="#" onclick="openBackup();return false">Restaurar backup</a></p></div>`}`;
@@ -752,14 +933,14 @@ function History(){
 /* ----- DASHBOARD ----- */
 function Dashboard(){
   const h=history();
-  if(!h.length)return `<h2>Desempenho</h2><div class="card empty" style="margin-top:14px"><div style="font-size:36px">📊</div><p style="margin:8px 0 16px">Faça seu primeiro simulado para ver estatísticas.</p><button class="btn btn-p" onclick="go('setup')">Começar</button></div>`;
+  if(!h.length)return `${examSwitch()}<h2 style="margin-top:12px">Desempenho — ${EX.short}</h2><div class="card empty" style="margin-top:14px"><div style="font-size:36px">📊</div><p style="margin:8px 0 16px">Faça seu primeiro simulado para ver estatísticas.</p><button class="btn btn-p" onclick="go('setup')">Começar</button></div>`;
   const scores=h.map(score),off=h.filter(s=>s.mode==="official"),offSc=off.map(score);
   const avg=scores.reduce((a,s)=>a+s.percent,0)/scores.length;
   const best=Math.max(...scores.map(s=>s.percent));
   const passRate=off.length?offSc.filter(s=>s.passed).length/off.length*100:null;
   // por tópico (todas as respostas)
   const byT={};h.forEach(s=>Object.values(s.answers).forEach(a=>{const q=QMAP.get(a.questionId);if(!q)return;const t=byT[q.topic]||(byT[q.topic]={c:0,n:0});t.n++;if(a.correct)t.c++}));
-  const tList=Object.keys(TOPICS).map(t=>[t,byT[t]||{c:0,n:0}]);
+  const tList=EX.topics.map(t=>[t,byT[t]||{c:0,n:0}]);
   const seen=new Set();h.forEach(s=>Object.keys(s.answers).forEach(id=>seen.add(id)));
   // evolução
   const evo=h.slice(0,15).reverse().map(s=>({p:score(s).percent,o:s.mode==="official"}));
@@ -771,7 +952,7 @@ function Dashboard(){
     <path d="${path}" fill="none" stroke="var(--primary)" stroke-width="2.5" stroke-linejoin="round"/>
     ${evo.map((e,i)=>`<circle cx="${x(i)}" cy="${y(e.p)}" r="${e.o?5:4}" fill="${e.o?"var(--primary)":"var(--card)"}" stroke="var(--primary)" stroke-width="2"/>`).join("")}
   </svg>`;
-  return `<h2>Desempenho</h2><p class="muted" style="margin:4px 0 14px">Sua evolução em todos os modos.</p>
+  return `${examSwitch()}<h2 style="margin-top:12px">Desempenho — ${EX.short}</h2><p class="muted" style="margin:4px 0 14px">Sua evolução em todos os modos.</p>
   <div class="grid g4">
     <div class="card stat"><div class="v">${h.length}</div><div class="l">Simulados feitos</div></div>
     <div class="card stat"><div class="v">${pct(avg)}</div><div class="l">Média geral</div></div>
@@ -782,8 +963,8 @@ function Dashboard(){
   <div class="section"><h2>Acertos por área</h2><div class="card">
     ${tList.map(([t,v])=>{const p=v.n?v.c/v.n*100:0;return `<div class="bar-row"><div class="top"><span>${esc(TOPICS[t].label)}</span><b>${v.n?pct(p):"—"} <span class="muted small">(${v.c}/${v.n})</span></b></div><div class="bar"><i style="width:${p}%;background:${v.n?color(p):"transparent"}"></i></div></div>`}).join("")}
   </div></div>
-  <div class="section"><div class="card row"><div><b>Cobertura do banco</b><div class="small muted">Você já viu ${seen.size} de ${QUESTIONS.length} questões.</div></div><div class="spacer"></div>
-    <div class="bar" style="width:140px;margin:0"><i style="width:${seen.size/QUESTIONS.length*100}%;background:var(--primary)"></i></div></div></div>
+  <div class="section"><div class="card row"><div><b>Cobertura do banco</b><div class="small muted">Você já viu ${seen.size} de ${examQs().length} questões.</div></div><div class="spacer"></div>
+    <div class="bar" style="width:140px;margin:0"><i style="width:${seen.size/examQs().length*100}%;background:var(--primary)"></i></div></div></div>
   <div class="section row"><button class="btn btn-o" onclick="openBackup()">Backup / restaurar</button><button class="btn btn-g" style="color:var(--bad)" onclick="wipe()">Apagar histórico</button></div>`;
 }
 
