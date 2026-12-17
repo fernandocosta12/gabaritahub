@@ -824,7 +824,7 @@ function drawAccount(){
     :`<button class="btn btn-p" style="padding:8px 14px;font-size:14px" onclick="go('auth')">Entrar</button>`;
 }
 const ERR={"Invalid login credentials":"E-mail ou senha incorretos. Ainda não tem conta? Toque em \"Criar conta\" acima.","User already registered":"Este e-mail já tem conta. Use a aba Entrar.","Email not confirmed":"Confirme seu e-mail antes de entrar — o link está na sua caixa de entrada (veja o spam também).","Password should be at least 6 characters.":"A senha precisa ter pelo menos 6 caracteres."};
-const trErr=e=>{const m=(e&&e.message)||String(e);if(/rate limit|security purposes/i.test(m))return "Muitas tentativas seguidas. Espere alguns minutos e tente de novo.";if(/fetch|network/i.test(m))return "Sem conexão com a internet.";return ERR[m]||m};
+const trErr=e=>{const m=(e&&e.message)||String(e);if(/rate limit|security purposes/i.test(m))return "Muitas tentativas seguidas. Espere alguns minutos e tente de novo.";if(/fetch|network|load failed/i.test(m))return navigator.onLine===false?"Sem conexão com a internet.":"Não foi possível falar com o servidor agora. Espere alguns segundos e tente de novo.";return ERR[m]||m};
 function Auth(){
   if(user&&authMode!=="recovery"){setTimeout(()=>go(authNext||"home"));return ""}
   const m=authMsg?`<div class="msg ${authMsg[0]}">${esc(authMsg[1])}</div>`:"";
@@ -851,7 +851,10 @@ function Auth(){
     </div></div>`;
 }
 const backUrl=()=>location.protocol.startsWith("http")?location.origin+location.pathname:undefined;
-async function busy(fn){const b=document.querySelector(".auth .btn-p");if(b){b.disabled=true;b.textContent="Aguarde..."}try{await fn()}catch(e){authMsg=["err",trErr(e)]}render()}
+async function busy(fn){const b=document.querySelector(".auth .btn-p");if(b){b.disabled=true;b.textContent="Aguarde..."}const net=e=>/fetch|network|load failed/i.test((e&&e.message)||String(e));
+  try{await fn()}catch(e){
+    if(net(e)){await new Promise(r=>setTimeout(r,3000));try{await fn();render();return}catch(e2){e=e2}}
+    authMsg=["err",trErr(e)]}render()}
 function doAuth(ev){ev.preventDefault();const f=ev.target,e=f.e.value.trim(),p=f.p.value;
   busy(async()=>{
     if(authMode==="signup"){
