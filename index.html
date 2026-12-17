@@ -7,6 +7,7 @@
 <meta name="description" content="Simule a prova PSPO I: 80 questões, 60 minutos, 85% para aprovação. Funciona offline.">
 <meta name="theme-color" content="#4f46e5">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="aulas.js?v=1"></script>
 <style>
 :root{
   --bg:#f7f7fb;--card:#fff;--fg:#14142b;--muted:#6b6b85;--border:#e4e4ee;
@@ -50,6 +51,16 @@ h3{font-size:16px}
 .btn:active{transform:scale(.98)}
 .btn-p{background:var(--primary);color:var(--primary-fg)}
 .btn-o{border:1px solid var(--border);background:var(--card)}
+.mm{position:relative;padding:4px 0 0}
+.mm-c{display:block;width:max-content;max-width:100%;margin:0 auto 14px;padding:12px 20px;border-radius:999px;background:var(--primary);color:var(--primary-fg);font-weight:700;text-align:center;box-shadow:var(--shadow)}
+.mm-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;position:relative}
+.mm-b{background:var(--card);border:1px solid var(--border);border-left:5px solid var(--mmc);border-radius:14px;padding:10px 12px}
+.mm-b b{display:block;color:var(--mmc);margin-bottom:6px;font-size:14px}
+.mm-b span{display:inline-block;font-size:12.5px;line-height:1.3;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:4px 7px;margin:0 4px 4px 0}
+.aula h3{margin:0 0 8px}.aula p,.aula li{font-size:15px;line-height:1.55}.aula ul{padding-left:20px;margin:6px 0}.aula li{margin-bottom:6px}.aula p{margin:6px 0}
+.aula details{border:1px solid var(--border);border-radius:14px;padding:12px 14px;margin-bottom:10px;background:var(--card)}
+.aula summary{cursor:pointer;font-weight:700;font-size:16px}
+.peg li{margin-bottom:8px}
 .btn-g{color:var(--muted)}
 .btn[disabled]{opacity:.45;pointer-events:none}
 .btn-block{width:100%}
@@ -955,7 +966,7 @@ function go(v,p=null){
 function render(){
   document.body.classList.toggle("in-exam",view==="exam");
   document.querySelectorAll("[data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v===view||(view==="exam"&&b.dataset.v==="setup")||(view==="result"&&b.dataset.v==="history")));
-  const V={home:Home,setup:Setup,exam:Exam,result:Result,history:History,dashboard:Dashboard,auth:Auth,trilha:Trilha}[view]||Home;
+  const V={home:Home,setup:Setup,exam:Exam,result:Result,history:History,dashboard:Dashboard,auth:Auth,trilha:Trilha,aula:Aula}[view]||Home;
   $("#app").innerHTML=V();
   if(view==="exam"){startTimer();realAfter()}
   if(view==="result")resultAfter();
@@ -1181,7 +1192,9 @@ function stepCard(s,i){
   else{const T=TOPICS[s.topic];t=T.label;
     d=`${esc(T.desc)}<div class="small" style="margin-top:6px">Visto: <b>${s.seen}/${s.need}</b> questões · acerto recente: <b>${s.acc===null?"—":pct(s.acc*100)}</b> · meta 70% · peso na prova: ${"●".repeat(Math.min(5,Math.max(1,Math.round(s.weight/(prof.target_exam==="pspo"?0.6:5)))))}</div>
        <div class="bar" style="margin-top:6px"><i style="width:${Math.min(100,s.seen/s.need*100)}%;background:${s.status==="done"?"var(--ok)":"var(--primary)"}"></i></div>`;
-    btn=`<button class="btn btn-o" onclick="trilhaGo('topic','${s.topic}')">Praticar</button>`}
+    const hasA=!!(window.AULAS||{})[s.topic],lida=!!aulaLidas()[s.topic];
+    if(hasA)d+=`<div class="small" style="margin-top:6px">${lida?"✅ Aula estudada":"📖 Comece pela aula: mapa mental e matéria"}</div>`;
+    btn=`<div style="display:flex;flex-direction:column;gap:6px">${hasA?`<button class="btn ${lida?"btn-o":"btn-p"}" onclick="go('aula','${s.topic}')">Estudar</button>`:""}<button class="btn btn-o" onclick="trilhaGo('topic','${s.topic}')">Praticar</button></div>`}
   return `<div class="card" style="display:flex;gap:12px;align-items:flex-start;${cls}"><div style="font-size:20px;line-height:1.2">${icon}</div>
     <div style="flex:1;min-width:0"><div class="small muted">Passo ${i+1}</div><b>${esc(t)}</b><div class="small muted" style="margin-top:2px">${d}</div></div><div>${btn}</div></div>`;
 }
@@ -1214,6 +1227,28 @@ function trilhaSetup(){
 function submitTrilha(ev){ev.preventDefault();const f=ev.target;
   const p={target_exam:f.ex.value,area:f.ex.value==="bacen-tecnico"?f.area.value:null,exam_date:f.dt.value||null,hours_per_week:parseInt(f.h.value)||6};
   saveProfile(p);trilhaEdit=false;EX=EXAMS[p.target_exam];LS.set("gh-exam",EX.id);render();window.scrollTo(0,0)}
+const MMC=["#4f46e5","#0891b2","#16a34a","#d97706","#dc2626","#9333ea","#db2777","#0d9488"];
+const aulaLidas=()=>LS.get("gh-aulas")||{};
+function marcarAula(t){const a=aulaLidas();if(a[t])delete a[t];else a[t]=Date.now();LS.set("gh-aulas",a);render()}
+function mapaMental(m){return `<div class="mm"><div class="mm-c">${esc(m.centro)}</div><div class="mm-g">${m.ramos.map(([t,it],i)=>`<div class="mm-b" style="--mmc:${MMC[i%MMC.length]}"><b>${esc(t)}</b>${it.map(x=>`<span>${esc(x)}</span>`).join("")}</div>`).join("")}</div></div>`}
+function Aula(){
+  const t=param,A=(window.AULAS||{})[t],T=TOPICS[t];
+  if(!A||!T)return `<div class="empty">Aula ainda não disponível.</div>`;
+  const lida=!!aulaLidas()[t],exOf=Object.values(EXAMS).find(e=>e.topics.includes(t));
+  return `<div class="aula">
+    <button class="btn btn-g" style="padding:8px 10px;margin-bottom:10px" onclick="go(prof&&prof.target_exam?'trilha':'home')">← Voltar</button>
+    <div class="card"><div class="qtag">${esc(exOf?exOf.short:"")} · Aula</div><h2 style="margin:6px 0">${esc(T.label)}</h2><p class="muted">${esc(A.resumo)}</p></div>
+    <div class="section"><h2>🧠 Mapa mental</h2><p class="small muted" style="margin:-4px 0 10px">A matéria inteira numa tela. Revise por aqui antes de cada treino.</p>${mapaMental(A.mapa)}</div>
+    <div class="section"><h2>📖 Matéria</h2>${A.secoes.map(([h,b],i)=>`<details ${i===0?"open":""}><summary>${esc(h)}</summary><div style="margin-top:8px">${b}</div></details>`).join("")}</div>
+    <div class="section"><h2>⚠️ Pegadinhas de prova</h2><div class="card"><ul class="peg">${A.pegadinhas.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div></div>
+    <div class="card small muted" style="margin-top:10px">📚 Base: ${esc(A.base)}</div>
+    <div class="row" style="margin-top:14px;gap:10px"><button class="btn ${lida?"btn-o":"btn-p"}" style="flex:1" onclick="marcarAula('${t}')">${lida?"✓ Estudada (desmarcar)":"Marcar como estudada"}</button>
+      <button class="btn btn-p" style="flex:1" onclick="aulaPraticar('${t}')">Praticar 10 questões</button></div></div>`;
+}
+function aulaPraticar(t){const e=Object.values(EXAMS).find(x=>x.topics.includes(t));if(e&&EX.id!==e.id){EX=e;LS.set("gh-exam",e.id)}startMode("topic",{topics:[t],count:10})}
+function aulasCard(examId){const ex=EXAMS[examId],L=window.AULAS||{},ts=ex.topics.filter(t=>L[t]);if(!ts.length)return "";const lidas=aulaLidas();
+  return `<div class="section"><h2>📚 Matérias</h2><p class="small muted" style="margin:-4px 0 10px">Aula com mapa mental, teoria e pegadinhas de cada matéria. ${ts.filter(t=>lidas[t]).length} de ${ts.length} estudadas.</p>
+  <div class="grid" style="gap:8px;grid-template-columns:repeat(auto-fill,minmax(160px,1fr))">${ts.map(t=>`<button class="card" style="text-align:left;padding:12px;cursor:pointer" onclick="go('aula','${t}')"><div class="small muted">${lidas[t]?"✅ estudada":"📖 aula"}</div><b style="font-size:14px">${esc(TOPICS[t].short)}</b></button>`).join("")}</div></div>`}
 function Trilha(){
   if(!prof||!prof.target_exam||trilhaEdit)return trilhaSetup();
   const T=buildTrilha(prof),ex=EXAMS[prof.target_exam],ar=AREAS[prof.target_exam]&&prof.area?AREAS[prof.target_exam][prof.area].name:null;
@@ -1226,8 +1261,9 @@ function Trilha(){
   <div class="section"><h2>Foco desta semana</h2><div class="card">
     ${T.focus.length?`<p class="small">Matérias: <b>${T.focus.map(s=>esc(TOPICS[s.topic].short)).join(", ")}</b></p>`:`<p class="small">Todas as matérias concluídas. Agora é manter o ritmo com simulados e provas reais. 💪</p>`}
     <p class="small muted" style="margin-top:6px">Ritmo sugerido: cerca de <b>${T.qPerDay} questões por dia</b>, revisando as explicações dos erros.</p>
-    ${T.focus[0]?`<button class="btn btn-p" style="margin-top:10px" onclick="trilhaGo('topic','${T.focus[0].topic}')">Começar por ${esc(TOPICS[T.focus[0].topic].short)}</button>`:""}
+    ${T.focus[0]?((window.AULAS||{})[T.focus[0].topic]&&!aulaLidas()[T.focus[0].topic]?`<button class="btn btn-p" style="margin-top:10px" onclick="go('aula','${T.focus[0].topic}')">Estudar ${esc(TOPICS[T.focus[0].topic].short)}</button>`:`<button class="btn btn-p" style="margin-top:10px" onclick="trilhaGo('topic','${T.focus[0].topic}')">Começar por ${esc(TOPICS[T.focus[0].topic].short)}</button>`):""}
   </div></div>
+  ${aulasCard(prof.target_exam)}
   <div class="section"><h2>Ranking</h2>${rankCard(prof.target_exam)}</div>
   <div class="section"><h2>Passo a passo</h2><div class="grid" style="gap:10px">${T.steps.map(stepCard).join("")}</div></div>`;
 }
@@ -1494,7 +1530,8 @@ function showInfo(id){
     <div class="small muted" style="margin:4px 0 12px">Os conceitos que a questão cobra. Use quando travar: às vezes a explicação praticamente entrega a resposta.</div>
     <div class="card" style="margin-bottom:10px"><div class="qtag">${esc(T.short)}</div><b>${esc(T.label)}</b><p class="small muted" style="margin-top:4px">${esc(T.desc)}</p></div>
     ${cs.length?cs.map(([,t,d])=>`<div class="card" style="margin-bottom:10px"><b>${esc(t)}</b><p class="small" style="margin-top:4px">${esc(d)}</p></div>`).join(""):`<p class="small muted">Releia o enunciado com atenção: a questão cobra a aplicação dos conceitos desta matéria em uma situação prática.</p>`}
-    <div class="small muted">📚 Base: ${esc(T.ref)}</div>`);
+    <div class="small muted">📚 Base: ${esc(T.ref)}</div>
+    ${(window.AULAS||{})[q.topic]&&!(cur()&&cur().mode==="official")?`<p class="small muted" style="margin-top:10px">Quer a matéria completa? A aula de ${esc(T.short)} fica na Trilha, em Matérias.</p>`:""}`);
 }
 
 function examSwitch(){
