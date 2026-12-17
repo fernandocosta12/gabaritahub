@@ -7,7 +7,9 @@
 <meta name="description" content="Simule a prova PSPO I: 80 questões, 60 minutos, 85% para aprovação. Funciona offline.">
 <meta name="theme-color" content="#4f46e5">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="aulas.js?v=1"></script>
+<script src="aulas.js?v=2"></script>
+<script src="aulas-pspo.js?v=1"></script>
+<script src="aulas-bacen.js?v=1"></script>
 <style>
 :root{
   --bg:#f7f7fb;--card:#fff;--fg:#14142b;--muted:#6b6b85;--border:#e4e4ee;
@@ -1234,7 +1236,7 @@ function mapaMental(m){return `<div class="mm"><div class="mm-c">${esc(m.centro)
 function Aula(){
   const t=param,A=(window.AULAS||{})[t],T=TOPICS[t];
   if(!A||!T)return `<div class="empty">Aula ainda não disponível.</div>`;
-  const lida=!!aulaLidas()[t],exOf=Object.values(EXAMS).find(e=>e.topics.includes(t));
+  const lida=!!aulaLidas()[t],exOf=[EXAMS[prof&&prof.target_exam],EX,...Object.values(EXAMS)].find(e=>e&&e.topics.includes(t));
   return `<div class="aula">
     <button class="btn btn-g" style="padding:8px 10px;margin-bottom:10px" onclick="go(prof&&prof.target_exam?'trilha':'home')">← Voltar</button>
     <div class="card"><div class="qtag">${esc(exOf?exOf.short:"")} · Aula</div><h2 style="margin:6px 0">${esc(T.label)}</h2><p class="muted">${esc(A.resumo)}</p></div>
@@ -1245,7 +1247,7 @@ function Aula(){
     <div class="row" style="margin-top:14px;gap:10px"><button class="btn ${lida?"btn-o":"btn-p"}" style="flex:1" onclick="marcarAula('${t}')">${lida?"✓ Estudada (desmarcar)":"Marcar como estudada"}</button>
       <button class="btn btn-p" style="flex:1" onclick="aulaPraticar('${t}')">Praticar 10 questões</button></div></div>`;
 }
-function aulaPraticar(t){const e=Object.values(EXAMS).find(x=>x.topics.includes(t));if(e&&EX.id!==e.id){EX=e;LS.set("gh-exam",e.id)}startMode("topic",{topics:[t],count:10})}
+function aulaPraticar(t){const e=[EX,EXAMS[prof&&prof.target_exam],...Object.values(EXAMS)].find(x=>x&&x.topics.includes(t));if(e&&EX.id!==e.id){EX=e;LS.set("gh-exam",e.id)}startMode("topic",{topics:[t],count:10})}
 function aulasCard(examId){const ex=EXAMS[examId],L=window.AULAS||{},ts=ex.topics.filter(t=>L[t]);if(!ts.length)return "";const lidas=aulaLidas();
   return `<div class="section"><h2>📚 Matérias</h2><p class="small muted" style="margin:-4px 0 10px">Aula com mapa mental, teoria e pegadinhas de cada matéria. ${ts.filter(t=>lidas[t]).length} de ${ts.length} estudadas.</p>
   <div class="grid" style="gap:8px;grid-template-columns:repeat(auto-fill,minmax(160px,1fr))">${ts.map(t=>`<button class="card" style="text-align:left;padding:12px;cursor:pointer" onclick="go('aula','${t}')"><div class="small muted">${lidas[t]?"✅ estudada":"📖 aula"}</div><b style="font-size:14px">${esc(TOPICS[t].short)}</b></button>`).join("")}</div></div>`}
