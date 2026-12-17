@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>GabaritaHub — Simulados PSPO I e Bacen (FGV)</title>
+<title>GabaritaHub — Simulados PSPO I, Bacen e TJSP</title>
 <meta name="description" content="Simule a prova PSPO I: 80 questões, 60 minutos, 85% para aprovação. Funciona offline.">
 <meta name="theme-color" content="#4f46e5">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -459,6 +459,114 @@ const TEC_RAW=[
 ["bc-sc5","bc-segcont",0,"Para o exercício da profissão de vigilante, a Lei 7.102/1983 exige, entre outros requisitos, idade mínima de:",["18 anos.","21 anos.","25 anos.","30 anos.","não há idade mínima."],[1],"Art. 16 da Lei 7.102/83: idade mínima de 21 anos, além de curso de formação aprovado e outros requisitos."]
 ];
 const TEC_QUESTIONS=TEC_RAW.map(r=>({id:r[0],topic:r[1],multi:!!r[2],question:r[3],options:r[4],correct:r[5],explanation:r[6]}));
+/* ===================== TJSP 2027 (Vunesp) ===================== */
+// Questões autorais no estilo Vunesp (5 alternativas), sobre o conteúdo dos editais TJSP 2026
+// (Escrevente Técnico Judiciário — Edital 02/2026 — e Oficial de Justiça). Prova: 14/03/2027.
+const TJ_TOPICS={
+  "tj-port":{label:"Língua Portuguesa",short:"Português",desc:"Interpretação, coesão, sentido de palavras, classes, concordância, regência, colocação pronominal, crase e pontuação.",ref:"Edital TJSP 2026 — Bloco I"},
+  "tj-penal":{label:"Direito Penal (crimes contra a Administração Pública e a fé pública)",short:"Direito Penal",desc:"Código Penal: falsidades (arts. 293 a 311-A) e crimes contra a Administração Pública (arts. 312 a 359).",ref:"Edital TJSP 2026 — Código Penal"},
+  "tj-ppenal":{label:"Direito Processual Penal",short:"Processo Penal",desc:"CPP: juiz, MP e defensor, citações e intimações, procedimentos, júri, recursos; Lei 9.099/95 (juizado criminal).",ref:"Edital TJSP 2026 — CPP e Lei 9.099/95"},
+  "tj-pcivil":{label:"Direito Processual Civil",short:"Processo Civil",desc:"CPC: impedimento e suspeição, atos e prazos, comunicação dos atos, tutela provisória, procedimento comum, recursos; Juizados (Leis 9.099/95 e 12.153/09).",ref:"Edital TJSP 2026 — CPC e Juizados"},
+  "tj-const":{label:"Direito Constitucional",short:"Constitucional",desc:"Direitos e garantias fundamentais, direitos sociais, nacionalidade, administração pública e servidores, órgãos do Judiciário (art. 92).",ref:"Edital TJSP 2026 — Constituição Federal"},
+  "tj-adm":{label:"Direito Administrativo",short:"Administrativo",desc:"Estatuto dos Funcionários Públicos Civis de SP (Lei 10.261/68) e Lei de Improbidade (Lei 8.429/92).",ref:"Edital TJSP 2026 — Lei 10.261/68 e Lei 8.429/92"},
+  "tj-interna":{label:"Legislação Interna do TJSP",short:"Legislação Interna",desc:"Teletrabalho (Res. 850/2021), eproc (Res. 963/2025), Plano de Cargos (LC 1.111/2010), Regimento Interno e Normas da Corregedoria.",ref:"Edital TJSP 2026 (Escrevente) — Legislação interna"},
+  "tj-civil":{label:"Direito Civil",short:"Direito Civil",desc:"Pessoas, capacidade, domicílio, bens, prescrição e decadência.",ref:"Edital TJSP 2026 (Oficial de Justiça) — Código Civil"},
+  "tj-especial":{label:"Legislação Especial (Oficial de Justiça)",short:"Legislação Especial",desc:"Execução fiscal (Lei 6.830/80), cumprimento digital de atos (Res. CNJ 354/2020), taxa judiciária (Lei 11.608/03) e Normas da Corregedoria.",ref:"Edital TJSP 2026 (Oficial de Justiça) — Legislação especial"},
+  "tj-atual":{label:"Atualidades e Estatuto da Pessoa com Deficiência",short:"Atualidades e EPD",desc:"Fatos a partir de 2026 e Lei 13.146/2015 (arts. 1º a 13, 34 a 38 e 79 a 87). As questões daqui cobrem o Estatuto; fatos recentes, estude pelo noticiário.",ref:"Edital TJSP 2026 — Bloco III"},
+  "tj-mat":{label:"Matemática",short:"Matemática",desc:"Razão e proporção, porcentagem, regra de três, médias, juros simples, MMC/MDC, equações e geometria básica.",ref:"Edital TJSP 2026 — Bloco III"},
+  "tj-rl":{label:"Raciocínio Lógico",short:"Raciocínio Lógico",desc:"Estruturas lógicas, argumentação, diagramas e sequências.",ref:"Edital TJSP 2026 — Bloco III"},
+  "tj-info":{label:"Informática",short:"Informática",desc:"Windows, Word, Excel, Teams, OneDrive, e-mail e internet.",ref:"Edital TJSP 2026 — Bloco III"}
+};
+const TJ_RAW=[
+// Português
+["tj-p01","tj-port",0,"Assinale a alternativa em que o acento indicativo de crase está empregado de acordo com a norma-padrão.",["Começou à chover no fim do expediente.","O servidor entregou o processo à juíza responsável.","Refiro-me à esta decisão, e não àquela.","O prazo foi contado dia à dia.","Encaminhou o ofício à todos os advogados."],[1],"Há crase em \"à juíza\": o verbo entregar pede a preposição \"a\" e \"juíza\" é palavra feminina determinada pelo artigo \"a\". Não há crase antes de verbo, de pronome demonstrativo \"esta\", em expressões com palavras repetidas nem antes de pronome indefinido masculino."],
+["tj-p02","tj-port",0,"Assinale a alternativa que está de acordo com a norma-padrão quanto à concordância nominal.",["É proibido a entrada de estranhos no cartório.","Seguem anexo as cópias da petição.","Elas mesmo assinaram o termo de audiência.","Bastantes servidores participaram do treinamento.","Era meio-dia e meio quando a audiência terminou."],[3],"\"Bastante\" antes de substantivo equivale a \"muitos\" e concorda com ele. Com artigo, \"proibido\" concorda (é proibida a entrada); \"anexo\" e \"mesmo\" concordam (anexas, mesmas); e \"meio\" refere-se a hora: meio-dia e meia."],
+["tj-p03","tj-port",0,"A colocação do pronome está de acordo com a norma-padrão em:",["Me avise quando o despacho for publicado.","Nunca esqueceram-se do prazo recursal.","Não se esqueça de protocolar a petição.","Tinha informado-me do resultado da audiência.","Quando chamarem-no, responda prontamente."],[2],"A palavra negativa \"não\" atrai o pronome (próclise). Não se inicia frase com pronome átono; \"nunca\" e \"quando\" também atraem o pronome; e não há ênclise a particípio."],
+["tj-p04","tj-port",0,"A regência verbal está de acordo com a norma-padrão em:",["Os servidores obedeceram o regimento interno.","Prefiro mais trabalhar cedo do que tarde.","Aspiro o cargo de escrevente há anos.","Assistimos ao julgamento pela manhã.","Ele chegou no fórum às nove horas."],[3],"\"Assistir\" no sentido de ver é transitivo indireto (assistir a algo). \"Obedecer\" e \"aspirar\" (desejar) pedem \"a\"; \"preferir\" não admite \"mais... do que\"; e, na norma-padrão, chega-se \"a\" um lugar."],
+["tj-p05","tj-port",0,"\"Os prazos processuais contam-se em dias úteis; logo, os feriados não entram na contagem.\" No contexto, a palavra \"logo\" estabelece relação de:",["oposição.","conclusão.","concessão.","tempo.","causa."],[1],"\"Logo\", nesse contexto, introduz a consequência lógica do que foi dito antes: é conjunção conclusiva, equivalente a \"portanto\"."],
+// Direito Penal
+["tj-pe1","tj-penal",0,"Um escrevente recebe valores de custas em razão do cargo e se apropria deles em proveito próprio. Em tese, ele pratica o crime de:",["concussão.","corrupção passiva.","peculato.","prevaricação.","apropriação indébita comum."],[2],"Peculato (CP, art. 312): o funcionário se apropria de dinheiro, valor ou bem de que tem a posse em razão do cargo. Como o agente é funcionário e a posse decorre do cargo, não se trata da apropriação indébita comum."],
+["tj-pe2","tj-penal",0,"O funcionário público que exige, para si, vantagem indevida para dar andamento a um processo, valendo-se de sua função, pratica, em tese:",["concussão.","corrupção ativa.","peculato culposo.","advocacia administrativa.","condescendência criminosa."],[0],"Concussão (CP, art. 316) é exigir vantagem indevida em razão da função. Na corrupção passiva, o funcionário solicita ou recebe; a corrupção ativa é crime do particular."],
+["tj-pe3","tj-penal",0,"Retardar ou deixar de praticar, indevidamente, ato de ofício, para satisfazer interesse ou sentimento pessoal, caracteriza o crime de:",["corrupção passiva.","prevaricação.","concussão.","resistência.","desobediência."],[1],"É a definição de prevaricação (CP, art. 319). O traço marcante é a motivação: interesse ou sentimento pessoal, sem vantagem oferecida por terceiro."],
+["tj-pe4","tj-penal",0,"O particular que oferece vantagem indevida a funcionário público para que este omita ato de ofício pratica, em tese:",["corrupção passiva.","corrupção ativa.","concussão.","tráfico de influência.","prevaricação."],[1],"Corrupção ativa (CP, art. 333): oferecer ou prometer vantagem indevida a funcionário público para determiná-lo a praticar, omitir ou retardar ato de ofício."],
+["tj-pe5","tj-penal",0,"Para os efeitos penais, considera-se funcionário público:",["apenas o servidor ocupante de cargo efetivo.","somente quem recebe remuneração dos cofres públicos.","quem, embora transitoriamente ou sem remuneração, exerce cargo, emprego ou função pública.","apenas o servidor estável.","somente o agente político."],[2],"É o conceito amplo do art. 327 do Código Penal, que alcança inclusive quem exerce função pública de forma transitória ou sem remuneração."],
+// Processo Penal
+["tj-pp1","tj-ppenal",0,"Verificando o oficial de justiça que o réu se oculta para não ser citado, a citação, no processo penal, será feita:",["por edital, imediatamente.","com hora certa.","por carta precatória.","por telefone.","na pessoa do defensor dativo."],[1],"CPP, art. 362: quando o réu se oculta para não ser citado, o oficial certifica a ocorrência e procede à citação com hora certa, na forma do CPC."],
+["tj-pp2","tj-ppenal",0,"Se o acusado, citado por edital, não comparecer nem constituir advogado:",["será decretada sua revelia e o processo seguirá normalmente.","ficarão suspensos o processo e o curso do prazo prescricional.","será nomeado curador e o processo seguirá.","o processo será extinto sem julgamento.","a prescrição continuará correndo e o processo ficará suspenso."],[1],"CPP, art. 366: suspendem-se o processo e o curso do prazo prescricional, podendo o juiz determinar a produção antecipada de provas urgentes e decretar prisão preventiva, se presentes os requisitos."],
+["tj-pp3","tj-ppenal",0,"Segundo o CPP, o procedimento comum será ordinário quando tiver por objeto crime cuja sanção máxima cominada for:",["inferior a 2 anos.","igual ou superior a 4 anos de pena privativa de liberdade.","inferior a 4 anos.","de multa apenas.","de até 1 ano."],[1],"CPP, art. 394, §1º: ordinário (pena máxima igual ou superior a 4 anos), sumário (inferior a 4 anos) e sumaríssimo (infrações de menor potencial ofensivo)."],
+["tj-pp4","tj-ppenal",0,"Para os efeitos da Lei 9.099/1995, consideram-se infrações penais de menor potencial ofensivo:",["os crimes com pena mínima de até 1 ano.","as contravenções penais e os crimes com pena máxima não superior a 2 anos, cumulada ou não com multa.","apenas as contravenções penais.","os crimes punidos somente com multa.","os crimes com pena máxima de até 4 anos."],[1],"Lei 9.099/1995, art. 61. Não confunda com a suspensão condicional do processo (art. 89), que se baseia na pena mínima de até 1 ano."],
+["tj-pp5","tj-ppenal",0,"Nos crimes em que a pena mínima cominada for igual ou inferior a um ano, o Ministério Público poderá propor a suspensão condicional do processo por:",["6 meses a 1 ano.","1 a 2 anos.","2 a 4 anos.","4 a 6 anos.","prazo indeterminado."],[2],"Lei 9.099/1995, art. 89: suspensão por 2 a 4 anos, desde que o acusado não esteja sendo processado nem tenha sido condenado por outro crime, entre outros requisitos."],
+// Processo Civil
+["tj-pc1","tj-pcivil",0,"Na contagem de prazo em dias, estabelecido por lei ou pelo juiz, o Código de Processo Civil determina que se computem:",["todos os dias corridos.","somente os dias úteis.","apenas os dias em que houver expediente forense completo.","os dias corridos, excluídos apenas os domingos.","os dias úteis, salvo no recesso de dezembro."],[1],"CPC, art. 219: na contagem de prazo em dias, computam-se somente os dias úteis. A regra se aplica apenas aos prazos processuais."],
+["tj-pc2","tj-pcivil",0,"Segundo o CPC, suspende-se o curso do prazo processual nos dias compreendidos entre:",["1º e 31 de janeiro.","20 de dezembro e 20 de janeiro, inclusive.","15 de dezembro e 15 de janeiro.","24 de dezembro e 6 de janeiro.","20 de dezembro e 31 de janeiro."],[1],"CPC, art. 220: os prazos ficam suspensos de 20 de dezembro a 20 de janeiro, inclusive."],
+["tj-pc3","tj-pcivil",0,"O prazo para a oposição de embargos de declaração, no CPC, é de:",["2 dias.","5 dias.","10 dias.","15 dias.","30 dias."],[1],"CPC, art. 1.023: embargos de declaração em 5 dias. Para os demais recursos, o prazo é de 15 dias (art. 1.003, §5º)."],
+["tj-pc4","tj-pcivil",0,"De acordo com o CPC, com a redação dada pela Lei 14.195/2021, a citação será feita preferencialmente:",["por oficial de justiça.","por edital.","por meio eletrônico, nos endereços cadastrados em banco de dados do Poder Judiciário.","pelo correio, com aviso de recebimento.","pelo escrivão, em cartório."],[2],"CPC, art. 246: a citação é feita preferencialmente por meio eletrônico, no prazo de até 2 dias úteis contados da decisão que a determinar."],
+["tj-pc5","tj-pcivil",0,"No Juizado Especial Cível, as partes podem comparecer sem assistência de advogado nas causas de valor até:",["10 salários mínimos.","20 salários mínimos.","40 salários mínimos.","60 salários mínimos.","qualquer valor."],[1],"Lei 9.099/1995, art. 9º: até 20 salários mínimos, a assistência de advogado é facultativa; acima disso, até o teto de 40, é obrigatória."],
+// Constitucional
+["tj-c01","tj-const",0,"Segundo a Constituição Federal, a casa é asilo inviolável do indivíduo, ninguém nela podendo penetrar sem consentimento do morador, salvo:",["a qualquer hora, por ordem do delegado de polícia.","em caso de flagrante delito ou desastre, para prestar socorro, ou, durante o dia, por determinação judicial.","durante a noite, por determinação judicial.","por ordem do Ministério Público, a qualquer momento.","apenas em caso de desastre."],[1],"CF, art. 5º, XI. A ordem judicial só autoriza o ingresso durante o dia; flagrante, desastre e socorro autorizam a qualquer hora."],
+["tj-c02","tj-const",0,"É cargo privativo de brasileiro nato:",["Senador da República.","Deputado Federal.","Ministro do Supremo Tribunal Federal.","Ministro de Estado da Justiça.","Governador de Estado."],[2],"CF, art. 12, §3º: Presidente e Vice, Presidentes da Câmara e do Senado, Ministro do STF, carreira diplomática, oficial das Forças Armadas e Ministro de Estado da Defesa."],
+["tj-c03","tj-const",0,"A Constituição veda a acumulação remunerada de cargos públicos, exceto, havendo compatibilidade de horários, a de:",["dois cargos técnicos quaisquer.","dois cargos de professor.","um cargo de escrevente com outro de oficial de justiça.","três cargos de profissionais de saúde.","qualquer cargo com mandato eletivo federal."],[1],"CF, art. 37, XVI: dois cargos de professor; um de professor com outro técnico ou científico; ou dois privativos de profissionais de saúde com profissões regulamentadas."],
+["tj-c04","tj-const",0,"São estáveis os servidores nomeados para cargo de provimento efetivo em virtude de concurso público após:",["1 ano de efetivo exercício.","2 anos de efetivo exercício.","3 anos de efetivo exercício.","5 anos de efetivo exercício.","a posse."],[2],"CF, art. 41: três anos de efetivo exercício, com avaliação especial de desempenho por comissão instituída para essa finalidade."],
+["tj-c05","tj-const",0,"Nos termos do art. 92 da Constituição, NÃO é órgão do Poder Judiciário:",["o Conselho Nacional de Justiça.","o Superior Tribunal de Justiça.","os Tribunais e Juízes dos Estados.","o Ministério Público.","os Tribunais e Juízes Eleitorais."],[3],"O Ministério Público é função essencial à Justiça (CF, arts. 127 e seguintes), não órgão do Judiciário. O CNJ, embora sem função jurisdicional, consta do art. 92."],
+// Administrativo
+["tj-a01","tj-adm",0,"Entre as penas disciplinares previstas no Estatuto dos Funcionários Públicos Civis do Estado de São Paulo (Lei 10.261/1968), NÃO se inclui a:",["repreensão.","suspensão.","multa.","demissão a bem do serviço público.","advertência."],[4],"O Estatuto paulista prevê repreensão, suspensão, multa, demissão, demissão a bem do serviço público e cassação de aposentadoria ou disponibilidade. \"Advertência\" é termo do regime federal (Lei 8.112/90)."],
+["tj-a02","tj-adm",0,"Segundo a Lei 10.261/1968, a pena de suspensão aplicada ao funcionário não poderá exceder:",["15 dias.","30 dias.","60 dias.","90 dias.","120 dias."],[3],"A suspensão no Estatuto paulista não excede 90 dias."],
+["tj-a03","tj-adm",0,"Após a reforma da Lei 14.230/2021, a ação para aplicação das sanções por improbidade administrativa prescreve em:",["5 anos, contados do fim do mandato.","8 anos, contados a partir da ocorrência do fato.","10 anos, contados da ciência do fato.","é imprescritível em qualquer caso.","4 anos, contados do trânsito em julgado."],[1],"Lei 8.429/1992, art. 23 (redação da Lei 14.230/2021): 8 anos a partir do fato, ou, nas infrações permanentes, do dia em que cessou a permanência."],
+["tj-a04","tj-adm",0,"Desde a Lei 14.230/2021, para a configuração de qualquer ato de improbidade administrativa, exige-se:",["apenas culpa grave.","dolo.","dano ao erário em qualquer modalidade.","enriquecimento do agente.","condenação criminal prévia."],[1],"A reforma eliminou a modalidade culposa: todos os atos de improbidade exigem dolo, isto é, vontade livre e consciente de alcançar o resultado ilícito."],
+["tj-a05","tj-adm",0,"O princípio da Administração Pública que impõe tratar os administrados sem favorecimentos nem perseguições é o da:",["legalidade.","impessoalidade.","publicidade.","eficiência.","autotutela."],[1],"Impessoalidade (CF, art. 37): a atuação administrativa visa ao interesse público e não pode beneficiar ou prejudicar pessoas determinadas."],
+// Legislação interna
+["tj-i01","tj-interna",0,"No âmbito do TJSP, a norma que disciplina o regime de teletrabalho dos servidores, prevista no edital do concurso de Escrevente, é a:",["Lei Complementar 1.111/2010.","Resolução TJSP 850/2021.","Resolução TJSP 963/2025.","Lei 10.261/1968.","Lei 11.608/2003."],[1],"Pelo edital, a Res. TJSP 850/2021 trata do teletrabalho, a Res. 963/2025 do sistema eproc e a LC 1.111/2010 do Plano de Cargos e Carreiras."],
+["tj-i02","tj-interna",0,"O Plano de Cargos e Carreiras dos servidores do Tribunal de Justiça de São Paulo foi instituído pela:",["Lei Complementar 1.111/2010.","Resolução TJSP 850/2021.","Lei 8.429/1992.","Constituição do Estado.","Resolução CNJ 354/2020."],[0],"A LC estadual 1.111/2010 institui o Plano de Cargos e Carreiras dos servidores do TJSP."],
+["tj-i03","tj-interna",0,"A Resolução TJSP 963/2025, incluída no edital de Escrevente, refere-se:",["ao regime de teletrabalho.","ao sistema de processo eletrônico eproc.","à taxa judiciária.","ao concurso de remoção.","ao horário do expediente forense."],[1],"Segundo o edital, a Res. 963/2025 trata do sistema eproc, de processo judicial eletrônico, adotado pelo Tribunal."],
+["tj-i04","tj-interna",0,"O Órgão Especial do Tribunal de Justiça de São Paulo, previsto no art. 93, XI, da Constituição, é composto por:",["11 desembargadores.","15 desembargadores.","21 desembargadores.","25 desembargadores.","todos os desembargadores do Tribunal."],[3],"A Constituição permite Órgão Especial de 11 a 25 membros nos tribunais com mais de 25 julgadores. O do TJSP tem 25 integrantes: metade por antiguidade e metade por eleição."],
+["tj-i05","tj-interna",0,"As Normas de Serviço da Corregedoria Geral da Justiça (NSCGJ) têm como finalidade principal:",["fixar a remuneração dos servidores.","disciplinar os serviços dos ofícios de justiça e dos serviços extrajudiciais.","regulamentar o processo legislativo estadual.","substituir o Código de Processo Civil.","dispor sobre a eleição do Presidente do Tribunal."],[1],"As NSCGJ, editadas pela Corregedoria, padronizam a rotina dos cartórios judiciais (ofícios de justiça) e dos serviços extrajudiciais, como a autuação e a atuação dos oficiais de justiça."],
+// Direito Civil (Oficial)
+["tj-v01","tj-civil",0,"Após o Estatuto da Pessoa com Deficiência, são absolutamente incapazes de exercer pessoalmente os atos da vida civil:",["os ébrios habituais.","os menores de 16 anos.","os pródigos.","as pessoas com deficiência mental.","os maiores de 16 e menores de 18 anos."],[1],"Código Civil, art. 3º: só os menores de 16 anos são absolutamente incapazes. Ébrios habituais, pródigos e maiores de 16 e menores de 18 anos são relativamente incapazes (art. 4º)."],
+["tj-v02","tj-civil",0,"Quando a lei não fixar prazo menor, a prescrição ocorre, segundo o Código Civil, em:",["3 anos.","5 anos.","10 anos.","15 anos.","20 anos."],[2],"Código Civil, art. 205: prazo geral de 10 anos."],
+["tj-v03","tj-civil",0,"A pretensão de reparação civil prescreve, segundo o Código Civil, em:",["1 ano.","2 anos.","3 anos.","5 anos.","10 anos."],[2],"Código Civil, art. 206, §3º, V: a pretensão de reparação civil prescreve em 3 anos."],
+["tj-v04","tj-civil",0,"O domicílio da pessoa natural é, segundo o Código Civil:",["o local de nascimento.","o lugar onde ela estabelece a sua residência com ânimo definitivo.","o último endereço declarado à Receita Federal.","o local onde exerce o direito de voto.","qualquer lugar onde for encontrada."],[1],"Código Civil, art. 70. Se houver várias residências, considera-se domicílio qualquer delas (art. 71)."],
+["tj-v05","tj-civil",0,"Sobre os bens públicos, é correto afirmar, segundo o Código Civil, que:",["podem ser adquiridos por usucapião após 15 anos.","não estão sujeitos a usucapião.","podem ser penhorados livremente.","são sempre alienáveis.","pertencem apenas à União."],[1],"Código Civil, art. 102: bens públicos não estão sujeitos a usucapião. Também são impenhoráveis."],
+// Legislação especial (Oficial)
+["tj-e01","tj-especial",0,"Na execução fiscal regida pela Lei 6.830/1980, o executado será citado para, no prazo de cinco dias:",["apresentar contestação.","pagar a dívida com os juros, multa de mora e encargos, ou garantir a execução.","oferecer embargos de terceiro.","comparecer à audiência de conciliação.","indicar testemunhas."],[1],"Lei 6.830/1980, art. 8º. A garantia pode ser feita por depósito, fiança bancária, seguro-garantia ou nomeação de bens à penhora (art. 9º)."],
+["tj-e02","tj-especial",0,"Na ordem de preferência da penhora prevista no art. 11 da Lei 6.830/1980, figura em primeiro lugar:",["imóveis.","veículos.","dinheiro.","títulos da dívida pública.","direitos e ações."],[2],"Lei 6.830/1980, art. 11: dinheiro vem em primeiro lugar; depois títulos da dívida pública e títulos de crédito com cotação em bolsa, pedras e metais preciosos, imóveis e outros bens."],
+["tj-e03","tj-especial",0,"Segundo a Lei 6.830/1980, o despacho do juiz que deferir a petição inicial importa ordem para:",["apenas a citação.","citação, penhora (se não houver pagamento ou garantia), arresto, registro e avaliação dos bens.","designação de audiência de conciliação.","intimação do Ministério Público.","suspensão do processo por 1 ano."],[1],"Lei 6.830/1980, art. 7º: o despacho que defere a inicial já contém as ordens de citação, penhora, arresto, registro e avaliação, o que agiliza o trabalho do oficial de justiça."],
+["tj-e04","tj-especial",0,"A Resolução CNJ 354/2020, prevista no edital de Oficial de Justiça, dispõe sobre:",["a taxa judiciária no Estado de São Paulo.","o cumprimento digital de ato processual e de ordem judicial.","o plano de carreira dos oficiais de justiça.","o regimento interno do TJSP.","a execução fiscal."],[1],"A Res. CNJ 354/2020 disciplina o cumprimento digital de atos processuais e ordens judiciais, como audiências por videoconferência e comunicação por meios eletrônicos."],
+["tj-e05","tj-especial",0,"No Estado de São Paulo, a Lei 11.608/2003 dispõe sobre:",["o estatuto dos servidores.","a taxa judiciária incidente sobre os serviços públicos de natureza forense.","o processo eletrônico.","as custas cartorárias extrajudiciais exclusivamente.","a organização da Defensoria Pública."],[1],"A Lei paulista 11.608/2003 trata da taxa judiciária, devida pela prestação dos serviços forenses."],
+// Atualidades e EPD
+["tj-t01","tj-atual",0,"Segundo o Estatuto da Pessoa com Deficiência (Lei 13.146/2015), considera-se pessoa com deficiência aquela que tem:",["qualquer doença crônica.","impedimento de longo prazo de natureza física, mental, intelectual ou sensorial, o qual, em interação com uma ou mais barreiras, pode obstruir sua participação plena e efetiva na sociedade.","apenas deficiência física aparente.","incapacidade civil declarada judicialmente.","idade superior a 60 anos."],[1],"É o conceito do art. 2º da Lei 13.146/2015, que adota o modelo biopsicossocial: a deficiência resulta da interação entre o impedimento e as barreiras."],
+["tj-t02","tj-atual",0,"De acordo com o Estatuto da Pessoa com Deficiência, a deficiência:",["afeta automaticamente a capacidade civil.","não afeta a plena capacidade civil da pessoa, inclusive para casar e constituir união estável.","impede o exercício do direito ao voto.","exige curatela em todos os casos.","impede a adoção."],[1],"Lei 13.146/2015, art. 6º: a deficiência não afeta a plena capacidade civil, inclusive para casar, constituir união estável, exercer direitos sexuais e reprodutivos e adotar."],
+["tj-t03","tj-atual",0,"Entre os direitos de atendimento prioritário da pessoa com deficiência previstos no art. 9º do Estatuto, inclui-se:",["isenção de todas as custas processuais.","tramitação processual e procedimentos judiciais e administrativos em que for parte ou interessada.","dispensa de comparecimento a audiências.","escolha do juiz da causa.","gratuidade em todos os serviços notariais."],[1],"Lei 13.146/2015, art. 9º, VII: prioridade na tramitação processual e nos procedimentos judiciais e administrativos em que for parte ou interessada."],
+["tj-t04","tj-atual",0,"Segundo o Estatuto da Pessoa com Deficiência, considera-se discriminação em razão da deficiência, entre outras condutas:",["a oferta de atendimento prioritário.","a recusa de adaptações razoáveis e de fornecimento de tecnologias assistivas.","a reserva de vagas em concursos.","a concessão de tempo adicional em provas.","a acessibilidade em prédios públicos."],[1],"Lei 13.146/2015, art. 4º, §1º: a recusa de adaptações razoáveis e de fornecimento de tecnologias assistivas também é forma de discriminação."],
+["tj-t05","tj-atual",0,"O Estatuto da Pessoa com Deficiência assegura à pessoa com deficiência o direito ao trabalho:",["apenas em empresas públicas.","de sua livre escolha e aceitação, em ambiente acessível e inclusivo, em igualdade de oportunidades.","somente em oficinas protegidas.","sem direito a salário igual.","apenas em regime de meio período."],[1],"Lei 13.146/2015, art. 34: trabalho de livre escolha e aceitação, em ambiente acessível e inclusivo, em igualdade de oportunidades com as demais pessoas."],
+// Matemática
+["tj-m01","tj-mat",0,"Seis servidores processam 120 autos em 4 dias. Mantido o mesmo ritmo, nove servidores processarão, em 6 dias:",["180 autos.","200 autos.","240 autos.","270 autos.","300 autos."],[3],"Regra de três composta: 120 × (9/6) × (6/4) = 120 × 1,5 × 1,5 = 270 autos."],
+["tj-m02","tj-mat",0,"Um produto custava R$ 250,00 e teve desconto de 12%. O novo preço é:",["R$ 212,00","R$ 220,00","R$ 225,00","R$ 230,00","R$ 238,00"],[1],"Desconto: 12% de 250 = 30. Novo preço: 250 − 30 = 220 (ou 250 × 0,88)."],
+["tj-m03","tj-mat",0,"Um capital de R$ 2.000,00 aplicado a juros simples de 1,5% ao mês, durante 8 meses, rende juros de:",["R$ 120,00","R$ 180,00","R$ 240,00","R$ 300,00","R$ 320,00"],[2],"J = C × i × t = 2.000 × 0,015 × 8 = 240."],
+["tj-m04","tj-mat",0,"Dois alarmes tocaram juntos às 8h. Um toca a cada 12 minutos e o outro a cada 18 minutos. Eles voltarão a tocar juntos pela primeira vez às:",["8h24","8h30","8h36","8h48","9h00"],[2],"O MMC entre 12 e 18 é 36. Os alarmes voltam a coincidir 36 minutos depois: 8h36."],
+["tj-m05","tj-mat",0,"Em uma avaliação, um candidato tirou 6 na prova de peso 2 e 8 na prova de peso 3. Sua média ponderada é:",["6,8","7,0","7,2","7,5","7,8"],[2],"(6 × 2 + 8 × 3) ÷ (2 + 3) = (12 + 24) ÷ 5 = 7,2."],
+// Raciocínio lógico
+["tj-r01","tj-rl",0,"Uma negação lógica da afirmação \"Se chove, então o fórum fecha\" é:",["Se não chove, então o fórum não fecha.","Chove e o fórum não fecha.","Não chove e o fórum fecha.","Se o fórum fecha, então chove.","Não chove ou o fórum fecha."],[1],"A negação de \"se p, então q\" é \"p e não q\". A alternativa E é equivalente à própria condicional, não sua negação."],
+["tj-r02","tj-rl",0,"Na sequência 3, 7, 15, 31, ..., o próximo termo é:",["47","55","62","63","64"],[3],"Cada termo é o anterior multiplicado por 2, mais 1: 31 × 2 + 1 = 63."],
+["tj-r03","tj-rl",0,"A afirmação \"Se estudo, então passo\" é logicamente equivalente a:",["Se passo, então estudo.","Não estudo ou passo.","Estudo e não passo.","Se não estudo, então não passo.","Estudo ou não passo."],[1],"\"Se p, então q\" equivale a \"não p ou q\" e à contrapositiva \"se não q, então não p\"."],
+["tj-r04","tj-rl",0,"Considere verdadeiras as afirmações: \"Todos os juízes são bacharéis\" e \"Alguns bacharéis são professores\". A partir delas, é necessariamente verdadeiro que:",["algum juiz é professor.","todo professor é bacharel.","algum bacharel é juiz.","nenhum juiz é professor.","todo bacharel é juiz."],[2],"Se todo juiz é bacharel (e existem juízes), alguns bacharéis são juízes. As premissas não garantem relação entre juízes e professores."],
+["tj-r05","tj-rl",0,"Sabe-se que é falsa a afirmação \"João é escrevente ou Maria é oficial de justiça\". Logo:",["João é escrevente e Maria não é oficial de justiça.","João não é escrevente e Maria não é oficial de justiça.","João não é escrevente ou Maria é oficial de justiça.","Maria é oficial de justiça.","João é escrevente."],[1],"Uma disjunção (\"ou\") só é falsa quando as duas partes são falsas."],
+// Informática
+["tj-n01","tj-info",0,"No MS-Windows 10, o atalho de teclado que alterna entre as janelas abertas é:",["Ctrl + Esc","Alt + Tab","Ctrl + Alt + Del","Windows + L","Shift + F10"],[1],"Alt + Tab alterna entre os aplicativos abertos. Windows + L bloqueia a sessão; Ctrl + Esc abre o menu Iniciar."],
+["tj-n02","tj-info",0,"No MS-Excel, em português, a fórmula que calcula a média aritmética dos valores das células B2 a B10 é:",["=SOMA(B2:B10)/2","=MÉDIA(B2:B10)","=MÉDIA(B2;B10)","=MED(B2:B10)","=CONT.VALORES(B2:B10)"],[1],"MÉDIA com intervalo (dois-pontos) calcula a média de B2 até B10. Com ponto e vírgula, só considera as duas células citadas. MED retorna a mediana."],
+["tj-n03","tj-info",0,"No MS-Word, o atalho que insere uma quebra de página é:",["Ctrl + Enter","Shift + Enter","Alt + Enter","Ctrl + Q","Ctrl + B"],[0],"Ctrl + Enter insere uma quebra de página. Shift + Enter insere uma quebra de linha manual, sem novo parágrafo."],
+["tj-n04","tj-info",0,"O Microsoft OneDrive é:",["um antivírus nativo do Windows.","um serviço de armazenamento em nuvem que permite guardar, sincronizar e compartilhar arquivos.","um navegador de internet.","um editor de planilhas.","um gerenciador de e-mails offline."],[1],"O OneDrive guarda arquivos na nuvem da Microsoft e os sincroniza entre dispositivos; é integrado ao Windows, ao Office e ao Teams."],
+["tj-n05","tj-info",0,"Ao enviar um e-mail, os destinatários incluídos no campo Cco (cópia oculta):",["veem todos os demais destinatários.","recebem a mensagem sem que os outros destinatários saibam que eles a receberam.","não recebem os anexos.","só recebem a mensagem após confirmação do remetente.","recebem a mensagem criptografada."],[1],"No Cco, o endereço não aparece para os demais destinatários. É útil para envios em massa, preservando a privacidade."]
+];
+const TJ_QUESTIONS=TJ_RAW.map(r=>({id:r[0],topic:r[1],multi:!!r[2],question:r[3],options:r[4],correct:r[5],explanation:r[6]}));
+
+const TJSP_INFO={updated:"16/12/2026",status:[
+  ["Banca","Vunesp"],
+  ["Prova","14/03/2027 (objetiva + redação/discursivas)"],
+  ["Inscrições","28/10 a 10/12/2026"],
+  ["Escrevente","Nível médio · R$ 6.782,54 · 70 questões (Português 16, Direito 30, Gerais 24) + redação"],
+  ["Oficial","Nível superior · R$ 9.856,95 · 132 vagas · 70 questões (Português 15, Específicos 40, Gerais 15) + 2 discursivas"],
+  ["Aprovação","Mínimo de 50% em Português e nos conhecimentos de Direito, e nota final mínima de 50%"]
+]};
 
 /* ===================== PROVAS REAIS (gabaritos oficiais definitivos do Cebraspe) ===================== */
 // O caderno de questões é o PDF oficial do Cebraspe (aberto pelo link); o app traz a folha de respostas,
@@ -480,24 +588,42 @@ const REAL_EXAMS = {
             {name:"P2 · Conhecimentos específicos",from:61,to:120,min:18,doc:"bcb13-t1",pdf:CB13+"BACEN13_007_20.pdf",gabPdf:CB13+"Gab_definitivo_BACEN13_007_20.PDF",gab:"ECCECCECCEEEECCCECCE"+"CCECEXCECECEECCEEECC"+"CECEEEECCECCEEEEECCE"}]},
   "bcb13-t2":{exams:["bacen-tecnico"],short:"Bacen 2013 · Técnico Segurança Institucional",title:"Bacen 2013 — Técnico Área 2 · Segurança Institucional",banca:"Cespe",date:"20/10/2013",minutes:240,penalty:1,totalMin:36,
     blocks:[{name:"P1 · Conhecimentos básicos",from:1,to:60,min:12,doc:"bcb13-cb4",pdf:CB13+"BACEN13_CB4_01.pdf",gabPdf:CB13+"Gab_definitivo_BACEN13_CB4_01.PDF",gab:"CCCECCEEECECCEEEEEEC"+"CECEECEECEEECCECCEEC"+"ECECCCCXCEEEEEECECEE"},
-            {name:"P2 · Conhecimentos específicos",from:61,to:120,min:18,doc:"bcb13-t2",pdf:CB13+"BACEN13_008_25.pdf",gabPdf:CB13+"Gab_definitivo_BACEN13_008_25.PDF",gab:"ECEEECCECECEECEEECCE"+"CECECECECEEECCCECEEE"+"ECECCCCEECCEEECEXEEC"}]}
+            {name:"P2 · Conhecimentos específicos",from:61,to:120,min:18,doc:"bcb13-t2",pdf:CB13+"BACEN13_008_25.pdf",gabPdf:CB13+"Gab_definitivo_BACEN13_008_25.PDF",gab:"ECEEECCECECEECEEECCE"+"CECECECECEEECCCECEEE"+"ECECCCCEECCEEECEXEEC"}]},
+  "tjsp25-esc":{exams:["tjsp-escrevente"],kind:"abcde",short:"TJSP 2025 · Escrevente",title:"TJSP 2025 — Escrevente Técnico Judiciário",banca:"Vunesp",date:"07/12/2025",minutes:240,penalty:0,totalMin:35,
+    blocks:[{name:"Língua Portuguesa",from:1,to:16,min:8,doc:"tjsp25-esc",gab:"ABACDABCECAADEEB"},
+            {name:"Conhecimentos em Direito",from:17,to:46,min:15,doc:"tjsp25-esc",gab:"DACEAEBBDCADBCEADBECCADBAECEAB"},
+            {name:"Conhecimentos Gerais",from:47,to:70,min:0,doc:"tjsp25-esc",gab:"DEACBEBADCCBDEBDACABDEDE"}]},
+  "tjsp24-esc":{exams:["tjsp-escrevente"],kind:"abcde",short:"TJSP 2024 · Escrevente (Capital)",title:"TJSP 2024 — Escrevente Técnico Judiciário (Capital)",banca:"Vunesp",date:"24/11/2024",minutes:300,penalty:0,totalMin:50,
+    blocks:[{name:"Língua Portuguesa",from:1,to:24,min:12,doc:"tjsp24-esc",gab:"ACACBEBADCEADBCDAEDENBAE"},
+            {name:"Conhecimentos em Direito",from:25,to:64,min:20,doc:"tjsp24-esc",gab:"DEBCADEDBAACEBDAACECBADDAECECBDAAEDBCECD"},
+            {name:"Conhecimentos Gerais",from:65,to:100,min:0,doc:"tjsp24-esc",gab:"BACBDECBCADBEDANDBCBECDAEBDECAABDCED"}]},
+  "tjsp24-ofi":{exams:["tjsp-oficial"],kind:"abcde",short:"TJSP 2024 · Oficial de Justiça",title:"TJSP 2024 — Oficial de Justiça",banca:"Vunesp",date:"15/12/2024",minutes:300,penalty:0,totalMin:50,
+    blocks:[{name:"Língua Portuguesa",from:1,to:20,min:10,doc:"tjsp24-ofi",gab:"DBCEABECDDACBEBDACEB"},
+            {name:"Conhecimentos Específicos",from:21,to:78,min:29,doc:"tjsp24-ofi",gab:"BCEADAEBCCADDEBDECEADBDDCAEBCADEABCBDEADCBEDADCBEEAACBDECB"},
+            {name:"Conhecimentos Gerais",from:79,to:100,min:0,doc:"tjsp24-ofi",gab:"DAECABDEBCEDAABBECADEA"}]}
 };
 const realKey=(rid,n)=>"r:"+rid+":"+n;
 function realGab(R,n){for(const b of R.blocks){if(n>=b.from&&n<=b.to)return b.gab[n-b.from]}return null}
+// Opções da folha de respostas: Certo/Errado (Cebraspe) ou A–E (Vunesp/FGV). N = anulada (ponto para todos); X = anulado (não conta).
+const realOpts=R=>R.kind==="abcde"?["A","B","C","D","E"]:["C","E"];
+const realIdx=(R,g)=>realOpts(R).indexOf(g);
+const realDocs=R=>[...new Set(R.blocks.map(b=>b.doc))];
 function scoreReal(s){
   const R=REAL_EXAMS[s.realId];let correct=0,wrong=0,answered=0,valid=0;const blocks=[];
   R.blocks.forEach(b=>{let c=0,w=0,bl=0,v=0,x=0;
     for(let n=b.from;n<=b.to;n++){const g=b.gab[n-b.from];if(g==="X"){x++;continue}v++;
+      if(g==="N"){c++;x++;continue}
       const a=s.answers[realKey(s.realId,n)];if(!a||!a.selected.length){bl++;continue}
-      if(a.selected[0]===(g==="C"?0:1))c++;else w++;}
+      if(a.selected[0]===realIdx(R,g))c++;else w++;}
     const net=c-R.penalty*w;blocks.push({name:b.name,c,w,bl,v,x,net,min:b.min,ok:net>=b.min});
     correct+=c;wrong+=w;answered+=c+w;valid+=v;});
+  const nulls=R.blocks.reduce((a,b)=>a+[...b.gab].filter(g=>g==="N").length,0);answered-=nulls;
   const net=correct-R.penalty*wrong,percent=valid?net/valid*100:0;
   const passed=blocks.every(b=>b.ok)&&net>=R.totalMin;
   return {correct,wrong,answered,total:valid,net,percent,passed,blocks,byTopic:{}};
 }
 
-Object.assign(TOPICS,BACEN_TOPICS);
+Object.assign(TOPICS,BACEN_TOPICS,TJ_TOPICS);
 // Itens autorais de Certo/Errado no estilo Cebraspe, escritos sobre os ASSUNTOS cobrados
 // na prova BCB 2024 (Cebraspe). Não reproduzem os itens originais. [id, tópico, gabarito(true=Certo), item, explicação]
 const CE_RAW = [
@@ -554,7 +680,7 @@ const CE_RAW = [
 ];
 const CE_QUESTIONS = CE_RAW.map(r=>({id:r[0],topic:r[1],ce:true,multi:false,question:r[3],options:["Certo","Errado"],correct:[r[2]?0:1],explanation:r[4]}));
 
-const ALLQ=[...PSPO_QUESTIONS,...BACEN_QUESTIONS,...TEC_QUESTIONS,...CE_QUESTIONS];
+const ALLQ=[...PSPO_QUESTIONS,...BACEN_QUESTIONS,...TEC_QUESTIONS,...TJ_QUESTIONS,...CE_QUESTIONS];
 const QMAP = new Map(ALLQ.map(q=>[q.id,q]));
 const BASICOS=["bc-port","bc-logica","bc-dadm","bc-sfn"];
 const EXAMS={
@@ -575,7 +701,19 @@ const EXAMS={
     official:{count:60,minutes:180,pass:60,label:"Simulado de treino FGV"},
     h1:'Prepare-se para <span class="hl">Técnico do Bacen</span> no estilo FGV',
     lead:"Provas reais do Bacen corrigidas pelo gabarito oficial, mais treino com todas as matérias do edital de Técnico (básicas, Área 1 e Área 2) no estilo FGV.",
-    footer:"Questões autorais no estilo FGV · Não afiliado ao Banco Central nem à FGV"}
+    footer:"Questões autorais no estilo FGV · Não afiliado ao Banco Central nem à FGV"},
+  "tjsp-escrevente":{id:"tjsp-escrevente",name:"TJSP · Escrevente",short:"TJSP Escrevente",tj:true,badge:"⚖️ TJSP · Escrevente Técnico Judiciário · Banca Vunesp",
+    topics:["tj-port","tj-penal","tj-ppenal","tj-pcivil","tj-const","tj-adm","tj-interna","tj-atual","tj-mat","tj-rl","tj-info"],
+    official:{count:70,minutes:240,pass:50,label:"Simulado de treino Vunesp"},
+    h1:'Prepare-se para <span class="hl">Escrevente do TJSP</span> no estilo Vunesp',
+    lead:"Provas reais do TJSP corrigidas pelo gabarito oficial da Vunesp, mais treino com todas as matérias do edital 2026.",
+    footer:"Questões autorais no estilo Vunesp · Não afiliado ao TJSP nem à Vunesp"},
+  "tjsp-oficial":{id:"tjsp-oficial",name:"TJSP · Oficial de Justiça",short:"TJSP Oficial",tj:true,badge:"⚖️ TJSP · Oficial de Justiça · Banca Vunesp",
+    topics:["tj-port","tj-penal","tj-ppenal","tj-pcivil","tj-const","tj-adm","tj-civil","tj-especial","tj-atual","tj-mat","tj-rl","tj-info"],
+    official:{count:70,minutes:240,pass:50,label:"Simulado de treino Vunesp"},
+    h1:'Prepare-se para <span class="hl">Oficial de Justiça do TJSP</span> no estilo Vunesp',
+    lead:"A prova real de Oficial de Justiça corrigida pelo gabarito oficial da Vunesp, mais treino com todas as matérias do edital 2026.",
+    footer:"Questões autorais no estilo Vunesp · Não afiliado ao TJSP nem à Vunesp"}
 };
 let EX=EXAMS.pspo;
 const OFFICIAL=new Proxy({},{get:(_,k)=>EX.official[k]});
@@ -840,10 +978,10 @@ const label=s=>s.mode==="real"&&REAL_EXAMS[s.realId]?"Prova real · "+REAL_EXAMS
 const realList=()=>Object.entries(REAL_EXAMS).filter(([,R])=>R.exams.includes(EX.id));
 function openReal(){
   if(needsLogin("exam")){authNext="setup";go("auth");return}
-  showModal(`<div class="row"><h2>Provas reais do Bacen</h2><div class="spacer"></div><button class="icon-btn" onclick="closeModal()">✕</button></div>
-  <p class="small muted" style="margin:6px 0 14px">São as provas que caíram de verdade. Você lê as questões no caderno original da prova, aqui mesmo no app, marca Certo ou Errado com o cronômetro da prova e o app corrige pelo gabarito definitivo, com a mesma pontuação e as notas mínimas do edital.</p>
-  <div class="grid" style="gap:10px">${realList().map(([id,R])=>{const n=R.blocks.reduce((a,b)=>a+b.to-b.from+1,0);return `<button class="card mode" onclick="startReal('${id}')"><span class="ic">📄</span><span><div class="t">${esc(R.title)}</div><div class="d">${R.banca} · ${R.date} · ${n} itens Certo/Errado · ${Math.floor(R.minutes/60)}h${R.minutes%60?R.minutes%60:""} · cada erro anula ${R.penalty===1?"um acerto":"meio acerto"}</div></span></button>`}).join("")}</div>
-  <p class="small muted" style="margin-top:12px">A FGV ainda não fez prova do Bacen; estas são as últimas, aplicadas pelo Cebraspe. O conteúdo é o mesmo que o edital costuma cobrar.</p>`);
+  showModal(`<div class="row"><h2>Provas reais · ${esc(EX.short)}</h2><div class="spacer"></div><button class="icon-btn" onclick="closeModal()">✕</button></div>
+  <p class="small muted" style="margin:6px 0 14px">São as provas que caíram de verdade. Você lê as questões no caderno original da prova, aqui mesmo no app, marca suas respostas com o cronômetro da prova e o app corrige pelo gabarito definitivo, com a mesma pontuação e as notas mínimas do edital.</p>
+  <div class="grid" style="gap:10px">${realList().map(([id,R])=>{const n=R.blocks.reduce((a,b)=>a+b.to-b.from+1,0);return `<button class="card mode" onclick="startReal('${id}')"><span class="ic">📄</span><span><div class="t">${esc(R.title)}</div><div class="d">${R.banca} · ${R.date} · ${n} ${R.kind==="abcde"?"questões de múltipla escolha (A–E)":"itens Certo/Errado"} · ${Math.floor(R.minutes/60)}h${R.minutes%60?R.minutes%60:""} · ${R.penalty?`cada erro anula ${R.penalty===1?"um acerto":"meio acerto"}`:"erro não desconta"}</div></span></button>`}).join("")}</div>
+  ${EX.bacen?`<p class="small muted" style="margin-top:12px">A FGV ainda não fez prova do Bacen; estas são as últimas, aplicadas pelo Cebraspe. O conteúdo é o mesmo que o edital costuma cobrar.</p>`:`<p class="small muted" style="margin-top:12px">O conteúdo de 2026 é o mesmo dessas provas, com acréscimos pontuais de legislação. O tempo do app é o da prova inteira, que incluía a redação.</p>`}`);
 }
 function startReal(rid){
   if(mem.current&&mem.sessions[mem.current]&&!mem.sessions[mem.current].finishedAt){
@@ -857,7 +995,7 @@ function startReal(rid){
 function markReal(n,v){
   const s=cur(),k=realKey(s.realId,n),a=s.answers[k],R=REAL_EXAMS[s.realId];
   if(a&&a.selected[0]===v){delete s.answers[k]}
-  else{const g=realGab(R,n);s.answers[k]={questionId:k,selected:[v],correct:g!=="X"&&v===(g==="C"?0:1),timeMs:0}}
+  else{const g=realGab(R,n);s.answers[k]={questionId:k,selected:[v],correct:g==="N"||(g!=="X"&&v===realIdx(R,g)),timeMs:0}}
   persist();
   const row=document.getElementById("rr"+n);if(row){row.querySelectorAll("button").forEach((b,i)=>b.classList.toggle("sel",!!s.answers[k]&&s.answers[k].selected[0]===i))}
   const c=document.getElementById("realCount");if(c)c.textContent=Object.keys(s.answers).length;
@@ -888,9 +1026,9 @@ function realBlockOf(R,n){return R.blocks.findIndex(b=>n>=b.from&&n<=b.to)}
 function realTabSet(t){
   realTab=t;const s=cur(),R=REAL_EXAMS[s.realId];
   document.querySelectorAll("[data-rtab]").forEach(b=>b.classList.toggle("on",b.dataset.rtab==String(t)));
-  R.blocks.forEach((b,i)=>{const el=document.getElementById("cad"+i);if(el)el.style.display=t===i?"block":"none"});
+  const D=realDocs(R);D.forEach((d,i)=>{const el=document.getElementById("cad"+i);if(el)el.style.display=t===i?"block":"none"});
   const sh=document.getElementById("sheetView");if(sh)sh.style.display=t==="sheet"?"block":"none";
-  if(t!=="sheet")renderCaderno(R.blocks[t].doc,document.getElementById("cad"+t));
+  if(t!=="sheet")renderCaderno(D[t],document.getElementById("cad"+t));
 }
 function setRealCur(n){
   const s=cur(),R=REAL_EXAMS[s.realId],last=R.blocks[R.blocks.length-1].to;
@@ -898,35 +1036,36 @@ function setRealCur(n){
   const a=s.answers[realKey(s.realId,realCur)],v=a?a.selected[0]:-1;
   const lab=document.getElementById("rbN");if(lab)lab.textContent=realCur;
   document.querySelectorAll("#realbar .seg-b").forEach((b,i)=>b.classList.toggle("sel",v===i));
-  const bi=realBlockOf(R,realCur);if(realTab!=="sheet"&&bi!==realTab)realTabSet(bi);
+  const bi=realDocs(R).indexOf(R.blocks[realBlockOf(R,realCur)].doc);if(realTab!=="sheet"&&bi!==realTab)realTabSet(bi);
 }
 function barMark(v){const n=realCur;const s=cur();const a=s.answers[realKey(s.realId,n)];markReal(n,v);
   if(!(a&&a.selected[0]===v))setRealCur(n+1);else setRealCur(n)}
 function realAfter(){const s=cur();if(!s||s.mode!=="real")return;realTabSet(realTab);setRealCur(realCur)}
 
+function realTabLabel(R,d){const bs=R.blocks.filter(b=>b.doc===d);return realDocs(R).length===1?"Caderno de questões":`${esc(bs[0].name.split(" · ")[0])} · itens ${bs[0].from}–${bs[bs.length-1].to}`}
 function ExamReal(s){
-  const R=REAL_EXAMS[s.realId],total=s.questionIds.length;
+  const R=REAL_EXAMS[s.realId],total=s.questionIds.length,O=realOpts(R),D=realDocs(R);
   return `<div class="exam-bar">
       <button class="btn btn-g" style="padding:8px 10px" onclick="go('home')">← Sair</button>
       <span class="small muted">Prova real</span><div class="spacer"></div>
       <span class="timer" id="timer">--:--</span>
     </div>
-    <div class="card" style="margin-bottom:12px"><b>${esc(R.title)}</b><div class="small muted">${R.banca} · ${R.date} · acerto +1 · erro −${String(R.penalty).replace(".",",")} · em branco 0 · respondidos <b id="realCount">${Object.keys(s.answers).length}</b>/${total}</div></div>
-    <div class="seg" style="margin-bottom:10px">${R.blocks.map((b,i)=>`<button data-rtab="${i}" onclick="realTabSet(${i})">${esc(b.name.split(" · ")[0])} · itens ${b.from}–${b.to}</button>`).join("")}<button data-rtab="sheet" onclick="realTabSet('sheet')">Folha de respostas</button></div>
-    ${R.blocks.map((b,i)=>`<div class="cad" id="cad${i}" style="display:none"></div>`).join("")}
+    <div class="card" style="margin-bottom:12px"><b>${esc(R.title)}</b><div class="small muted">${R.banca} · ${R.date} · acerto +1 · ${R.penalty?`erro −${String(R.penalty).replace(".",",")}`:"erro 0"} · em branco 0 · respondidos <b id="realCount">${Object.keys(s.answers).length}</b>/${total}</div></div>
+    <div class="seg" style="margin-bottom:10px">${D.map((d,i)=>`<button data-rtab="${i}" onclick="realTabSet(${i})">${realTabLabel(R,d)}</button>`).join("")}<button data-rtab="sheet" onclick="realTabSet('sheet')">Folha de respostas</button></div>
+    ${D.map((d,i)=>`<div class="cad" id="cad${i}" style="display:none"></div>`).join("")}
     <div id="sheetView" style="display:none">
     ${R.blocks.map(b=>`<div class="card" style="margin-bottom:12px"><h3 style="margin-bottom:8px">${esc(b.name)}</h3>
-      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px">
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(${O.length>2?250:150}px,1fr));gap:6px">
       ${Array.from({length:b.to-b.from+1},(_,i)=>b.from+i).map(n=>{const a=s.answers[realKey(s.realId,n)],v=a?a.selected[0]:-1;
         return `<div id="rr${n}" class="row" style="gap:6px;flex-wrap:nowrap;border:1px solid var(--border);border-radius:10px;padding:4px 6px"><b style="min-width:30px;font-size:13px">${n}</b>
-          <button class="seg-b ${v===0?"sel":""}" onclick="markReal(${n},0);setRealCur(${n})">C</button><button class="seg-b ${v===1?"sel":""}" onclick="markReal(${n},1);setRealCur(${n})">E</button></div>`}).join("")}
+          ${O.map((o,j)=>`<button class="seg-b ${v===j?"sel":""}" onclick="markReal(${n},${j});setRealCur(${n})">${o}</button>`).join("")}</div>`}).join("")}
       </div></div>`).join("")}
     </div>
     <div id="realbar" class="realbar">
       <button class="icon-btn" onclick="setRealCur(realCur-1)">‹</button>
-      <div style="text-align:center;min-width:64px"><div class="small muted" style="line-height:1">item</div><b id="rbN" style="font-size:20px">${realCur}</b></div>
+      <div style="text-align:center;min-width:${O.length>2?44:64}px"><div class="small muted" style="line-height:1">${O.length>2?"questão":"item"}</div><b id="rbN" style="font-size:20px">${realCur}</b></div>
       <button class="icon-btn" onclick="setRealCur(realCur+1)">›</button>
-      <button class="seg-b" onclick="barMark(0)">Certo</button><button class="seg-b" onclick="barMark(1)">Errado</button>
+      ${O.length>2?O.map((o,j)=>`<button class="seg-b" onclick="barMark(${j})">${o}</button>`).join(""):`<button class="seg-b" onclick="barMark(0)">Certo</button><button class="seg-b" onclick="barMark(1)">Errado</button>`}
     </div>
     <button class="btn btn-p btn-block" style="margin-top:12px" onclick="askFinishReal()">Finalizar e corrigir</button>`;
 }
@@ -936,40 +1075,40 @@ function askFinishReal(){
     <div class="row"><button class="btn btn-o" style="flex:1" onclick="closeModal()">Voltar</button><button class="btn btn-p" style="flex:1" onclick="doFinish()">Corrigir</button></div>`);
 }
 let realFilter="all",resTab=null;
-function resCad(i){resTab=i;const s=mem.sessions[param];if(!s||s.mode!=="real")return;const R=REAL_EXAMS[s.realId];document.querySelectorAll("[data-res]").forEach(b=>b.classList.toggle("on",b.dataset.res==String(i)));const el=document.getElementById("resCad");if(el){el.dataset.done="";renderCaderno(R.blocks[i].doc,el)}}
+function resCad(i){resTab=i;const s=mem.sessions[param];if(!s||s.mode!=="real")return;const R=REAL_EXAMS[s.realId];document.querySelectorAll("[data-res]").forEach(b=>b.classList.toggle("on",b.dataset.res==String(i)));const el=document.getElementById("resCad");if(el){el.dataset.done="";renderCaderno(realDocs(R)[i],el)}}
 function resultAfter(){if(resTab!==null)resCad(resTab)}
 function ResultReal(s){
   const R=REAL_EXAMS[s.realId],sc=scoreReal(s),dur=s.finishedAt-s.startedAt;
-  const items=[];R.blocks.forEach(b=>{for(let n=b.from;n<=b.to;n++){const g=b.gab[n-b.from],a=s.answers[realKey(s.realId,n)],v=a?["C","E"][a.selected[0]]:"";
-    const st=g==="X"?"x":!v?"b":v===g?"r":"w";items.push({n,g,v,st,b})}});
+  const items=[];R.blocks.forEach(b=>{for(let n=b.from;n<=b.to;n++){const g=b.gab[n-b.from],a=s.answers[realKey(s.realId,n)],v=a?realOpts(R)[a.selected[0]]:"";
+    const st=g==="X"?"x":g==="N"?"r":!v?"b":v===g?"r":"w";items.push({n,g,v,st,b})}});
   const shown=items.filter(i=>realFilter==="all"||(realFilter==="wrong"&&i.st==="w")||(realFilter==="blank"&&i.st==="b"));
   const fmt=x=>x.toLocaleString("pt-BR");
   return `<div class="card" style="text-align:center">
       <div class="small muted">Prova real · ${esc(R.title)} · ${fmtDate(s.finishedAt)}</div>
       <div style="margin:14px 0">${ring(sc.percent)}</div>
-      <div style="margin-bottom:8px"><b>Nota líquida: ${fmt(sc.net)} de ${sc.total}</b><div class="small muted">acertos − ${String(R.penalty).replace(".",",")} × erros · itens anulados não contam</div></div>
+      <div style="margin-bottom:8px"><b>Nota líquida: ${fmt(sc.net)} de ${sc.total}</b><div class="small muted">${R.penalty?`acertos − ${String(R.penalty).replace(".",",")} × erros · itens anulados não contam`:"1 ponto por acerto · erro não desconta · questão anulada vale ponto para todos"}</div></div>
       <span class="badge ${sc.passed?"ok":"bad"}">${sc.passed?"Atingiu as notas mínimas do edital 🎉":"Abaixo das notas mínimas do edital"}</span>
       <div class="grid g4" style="margin-top:18px">
         <div class="stat"><div class="v" style="color:var(--ok)">${sc.correct}</div><div class="l">Acertos</div></div>
         <div class="stat"><div class="v" style="color:var(--bad)">${sc.wrong}</div><div class="l">Erros</div></div>
-        <div class="stat"><div class="v">${sc.total-sc.answered}</div><div class="l">Em branco</div></div>
+        <div class="stat"><div class="v">${sc.blocks?sc.blocks.reduce((a,b)=>a+b.bl,0):sc.total-sc.answered}</div><div class="l">Em branco</div></div>
         <div class="stat"><div class="v">${fmtTime(dur)}</div><div class="l">Tempo</div></div>
       </div>
       <div class="row" style="justify-content:center;margin-top:18px"><button class="btn btn-p" onclick="startReal('${s.realId}')">Refazer esta prova</button><button class="btn btn-o" onclick="openReal()">Outras provas</button></div>
     </div>
     <div class="section"><h2>Notas por prova</h2><div class="card">
       ${sc.blocks.map(b=>`<div class="bar-row"><div class="top"><span>${esc(b.name)}</span><b style="color:${b.ok?"var(--ok)":"var(--bad)"}">${fmt(b.net)} pts <span class="small muted">(mínimo ${b.min})</span></b></div>
-        <div class="small muted">${b.c} acertos · ${b.w} erros · ${b.bl} em branco${b.x?` · ${b.x} anulado${b.x>1?"s":""}`:""}</div></div>`).join("")}
-      <div class="small muted">Mínimo no total das objetivas: ${R.totalMin} pts. Você fez ${fmt(sc.net)}.</div>
+        <div class="small muted">${b.c} acertos · ${b.w} erros · ${b.bl} em branco${b.x?` · ${b.x} anulad${R.kind==="abcde"?"a":"o"}${b.x>1?"s":""}`:""}</div></div>`).join("")}
+      <div class="small muted">Mínimo no total das objetivas: ${R.totalMin} pts${R.kind==="abcde"?" (o edital também exige nota mínima na redação ou nas discursivas, que o app não corrige)":""}. Você fez ${fmt(sc.net)}.</div>
     </div></div>
     <div class="section"><div class="row" style="margin-bottom:12px"><h2>Gabarito oficial</h2><div class="spacer"></div>
       <div class="seg">${[["all","Todos"],["wrong","Erros"],["blank","Em branco"]].map(([k,l])=>`<button class="${realFilter===k?"on":""}" onclick="realFilter='${k}';render()">${l}</button>`).join("")}</div></div>
       <div class="card"><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px">
-      ${shown.map(i=>`<div style="border:1px solid var(--border);border-radius:10px;padding:6px 8px;font-size:13px;background:${i.st==="r"?"var(--ok-soft)":i.st==="w"?"var(--bad-soft)":"transparent"}"><b>${i.n}</b> · gab. <b>${i.g==="X"?"anulado":i.g}</b><br><span class="muted">você: ${i.v||"—"}</span></div>`).join("")||'<div class="muted">Nada por aqui.</div>'}
+      ${shown.map(i=>`<div style="border:1px solid var(--border);border-radius:10px;padding:6px 8px;font-size:13px;background:${i.st==="r"?"var(--ok-soft)":i.st==="w"?"var(--bad-soft)":"transparent"}"><b>${i.n}</b> · gab. <b>${i.g==="X"?"anulado":i.g==="N"?"anulada (ponto para todos)":i.g}</b><br><span class="muted">você: ${i.v||"—"}</span></div>`).join("")||'<div class="muted">Nada por aqui.</div>'}
       </div>
     </div></div>
     <div class="section"><h2>Rever o caderno</h2>
-      <div class="seg" style="margin-bottom:10px">${R.blocks.map((b,i)=>`<button data-res="${i}" onclick="resCad(${i})">${esc(b.name.split(" · ")[0])} · itens ${b.from}–${b.to}</button>`).join("")}</div>
+      <div class="seg" style="margin-bottom:10px">${realDocs(R).map((d,i)=>`<button data-res="${i}" onclick="resCad(${i})">${realTabLabel(R,d)}</button>`).join("")}</div>
       <div class="cad" id="resCad"></div></div>`;
 }
 
@@ -978,7 +1117,9 @@ function ResultReal(s){
 const WEIGHTS={
   "pspo":{"scrum-framework":3,"product-backlog":2,"managing-products":2,"value-delivery":2,"stakeholders":1,"people-teams":1,"evolving-org":1},
   "bacen-auditor":{"bc-port":25,"bc-logica":10,"bc-dadm":5,"bc-sfn":5,"bc-macro":23,"bc-micro":15,"bc-fin":18,"bc-econo":12,"bc-cosif":12},
-  "bacen-tecnico":{"bc-port":15,"bc-logica":10,"bc-dadm":8,"bc-dconst":8,"bc-gpub":10,"bc-info":9,"bc-sfn":4,"bc-contab":20,"bc-gpes":20,"bc-gmat":20,"bc-risco":20,"bc-segfis":20,"bc-segcont":20}
+  "bacen-tecnico":{"bc-port":15,"bc-logica":10,"bc-dadm":8,"bc-dconst":8,"bc-gpub":10,"bc-info":9,"bc-sfn":4,"bc-contab":20,"bc-gpes":20,"bc-gmat":20,"bc-risco":20,"bc-segfis":20,"bc-segcont":20},
+  "tjsp-escrevente":{"tj-port":16,"tj-penal":4,"tj-ppenal":5,"tj-pcivil":5,"tj-const":5,"tj-adm":6,"tj-interna":5,"tj-atual":4,"tj-mat":4,"tj-info":9,"tj-rl":7},
+  "tjsp-oficial":{"tj-port":15,"tj-penal":6,"tj-ppenal":6,"tj-pcivil":8,"tj-const":5,"tj-adm":5,"tj-civil":5,"tj-especial":5,"tj-atual":3,"tj-mat":3,"tj-rl":4,"tj-info":5}
 };
 const AREAS={"bacen-tecnico":{"1":{name:"Área 1 · Suporte Técnico-Administrativo",topics:["bc-contab","bc-gpes","bc-gmat"]},"2":{name:"Área 2 · Segurança Institucional",topics:["bc-risco","bc-segfis","bc-segcont"]}}};
 let prof=LS.get("gh-prof",null);
@@ -1016,7 +1157,7 @@ function buildTrilha(p){
   const diag={kind:"diag",status:hist.length?"done":"todo"};
   const offOk=hist.some(s=>s.mode==="official"&&score(s).passed);
   const sim={kind:"sim",status:offOk?"done":hist.some(s=>s.mode==="official")?"doing":"todo"};
-  const fin=ex.bacen?{kind:"real",status:hist.some(s=>s.mode==="real"&&score(s).passed)?"done":hist.some(s=>s.mode==="real")?"doing":"todo"}
+  const fin=(ex.bacen||ex.tj)?{kind:"real",status:hist.some(s=>s.mode==="real"&&score(s).passed)?"done":hist.some(s=>s.mode==="real")?"doing":"todo"}
                     :{kind:"final",status:hist.filter(s=>s.mode==="official"&&score(s).percent>=85).length>=2?"done":"todo"};
   const mid=Math.ceil(order.length/2);
   const steps=[diag,...order.slice(0,mid),sim,...order.slice(mid),fin];
@@ -1032,7 +1173,7 @@ function stepCard(s,i){
   let t,d,btn;
   if(s.kind==="diag"){t="Diagnóstico inicial";d="Um treino adaptativo de 20 questões para descobrir seus pontos fortes e fracos.";btn=`<button class="btn btn-o" onclick="trilhaGo('adaptive')">Fazer</button>`}
   else if(s.kind==="sim"){t=EXAMS[prof.target_exam].official.label;d=`Meio da trilha: simulado completo para medir a evolução (meta ${EXAMS[prof.target_exam].official.pass}%).`;btn=`<button class="btn btn-o" onclick="trilhaGo('official')">Fazer</button>`}
-  else if(s.kind==="real"){t="Prova real do Bacen";d="Reta final: faça uma prova que caiu de verdade e atinja as notas mínimas do edital.";btn=`<button class="btn btn-o" onclick="trilhaGo('real')">Fazer</button>`}
+  else if(s.kind==="real"){t="Prova real "+((EXAMS[prof&&prof.target_exam]||EX).tj?"do TJSP":"do Bacen");d="Reta final: faça uma prova que caiu de verdade e atinja as notas mínimas do edital.";btn=`<button class="btn btn-o" onclick="trilhaGo('real')">Fazer</button>`}
   else if(s.kind==="final"){t="Reta final: 2 simulados acima de 85%";d="Duas aprovações seguidas no simulado oficial indicam que você está pronto para a prova.";btn=`<button class="btn btn-o" onclick="trilhaGo('official')">Fazer</button>`}
   else{const T=TOPICS[s.topic];t=T.label;
     d=`${esc(T.desc)}<div class="small" style="margin-top:6px">Visto: <b>${s.seen}/${s.need}</b> questões · acerto recente: <b>${s.acc===null?"—":pct(s.acc*100)}</b> · meta 70% · peso na prova: ${"●".repeat(Math.min(5,Math.max(1,Math.round(s.weight/(prof.target_exam==="pspo"?0.6:5)))))}</div>
@@ -1279,10 +1420,66 @@ const GLOSS=[
 [["backup"],"Tipos de backup","Completo: copia tudo. Incremental: copia o que mudou desde o último backup de qualquer tipo. Diferencial: copia o que mudou desde o último backup completo."],
 [["planilha","formula","celula"],"Fórmulas de planilha","Fórmulas começam com \"=\". Para acrescer um percentual: =valor*(1+taxa). Referências como A1 apontam para células."]
 ];
+const GLOSS_TJ=[
+[["crase","acento indicativo"],"Crase","Fusão da preposição \"a\" com o artigo \"a\". Exige termo que peça a preposição e palavra feminina que aceite artigo. Não ocorre antes de verbo, de palavra masculina, de pronomes como \"esta\" e \"todos\", nem em expressões com palavras repetidas (dia a dia)."],
+[["concordancia"],"Concordância nominal","Adjetivos e particípios concordam com o substantivo. \"É proibido entrada\" (sem artigo) x \"É proibida a entrada\" (com artigo). \"Anexo\", \"mesmo\" e \"bastante\" (= muitos) variam; \"meio\" junto a hora concorda: meio-dia e meia."],
+[["colocacao","pronome"],"Colocação pronominal","Não se inicia frase com pronome átono. Palavras negativas (não, nunca), conjunções subordinativas (quando, que) e alguns advérbios atraem o pronome para antes do verbo. Não há ênclise a particípio."],
+[["regencia"],"Regência","Assistir (ver), obedecer, aspirar (desejar) e visar (objetivar) pedem a preposição \"a\". Preferir: prefere-se uma coisa a outra, sem \"mais\" e sem \"do que\". Chegar: chega-se a um lugar."],
+[["logo","relacao de","conectivo"],"Conectivos","Conclusão: logo, portanto, por isso. Oposição: mas, porém, contudo. Concessão: embora, ainda que. Causa: porque, já que. Condição: se, caso."],
+[["apropria","peculato"],"Peculato (CP, art. 312)","O funcionário se apropria de dinheiro, valor ou bem de que tem a posse em razão do cargo, ou o desvia em proveito próprio ou alheio."],
+[["exige","concussao"],"Concussão (CP, art. 316)","Exigir, para si ou para outrem, vantagem indevida em razão da função. O verbo-chave é exigir; na corrupção passiva, é solicitar ou receber."],
+[["retardar","prevarica"],"Prevaricação (CP, art. 319)","Retardar, deixar de praticar ou praticar contra a lei ato de ofício, para satisfazer interesse ou sentimento pessoal."],
+[["oferece","corrupcao ativa","particular"],"Corrupção ativa (CP, art. 333)","Crime do particular que oferece ou promete vantagem indevida a funcionário para que pratique, omita ou retarde ato de ofício."],
+[["funcionario publico","efeitos penais"],"Funcionário público para fins penais","CP, art. 327: quem, embora transitoriamente ou sem remuneração, exerce cargo, emprego ou função pública. Inclui quem trabalha em entidade paraestatal e em empresa contratada para atividade típica da Administração."],
+[["oculta","hora certa"],"Citação com hora certa","Se o réu se oculta para não ser citado, o oficial de justiça certifica e faz a citação com hora certa, voltando no dia seguinte em horário marcado (CPP, art. 362, e CPC, arts. 252 a 254)."],
+[["citado por edital"],"Citação por edital no processo penal","CPP, art. 366: se o réu citado por edital não comparece nem constitui advogado, ficam suspensos o processo e a prescrição."],
+[["procedimento comum","ordinario","sumario"],"Procedimentos penais","Ordinário: pena máxima igual ou superior a 4 anos. Sumário: inferior a 4 anos. Sumaríssimo: infrações de menor potencial ofensivo (Lei 9.099/95)."],
+[["menor potencial"],"Infração de menor potencial ofensivo","Contravenções e crimes com pena máxima de até 2 anos (Lei 9.099/95, art. 61). Admitem transação penal e composição civil dos danos."],
+[["suspensao condicional"],"Suspensão condicional do processo","Lei 9.099/95, art. 89: crimes com pena mínima de até 1 ano. Período de prova de 2 a 4 anos, com condições."],
+[["contagem de prazo","dias uteis"],"Prazos no CPC","Prazos processuais em dias contam somente dias úteis (art. 219). Exclui-se o dia do começo e inclui-se o do vencimento (art. 224)."],
+[["suspende-se","20 de dezembro","recesso"],"Suspensão dos prazos de fim de ano","CPC, art. 220: prazos suspensos de 20 de dezembro a 20 de janeiro, inclusive."],
+[["embargos de declaracao","prazo para"],"Prazos recursais no CPC","Regra geral: 15 dias úteis (art. 1.003, §5º). Embargos de declaração: 5 dias (art. 1.023)."],
+[["citacao"],"Citação no CPC","Ato que convoca o réu ao processo. Preferencialmente por meio eletrônico (art. 246); também pelo correio, por oficial de justiça, pelo escrivão ou por edital."],
+[["juizado especial"],"Juizados Especiais","Cível (Lei 9.099/95): causas de até 40 salários mínimos, e até 20 sem advogado. Fazenda Pública (Lei 12.153/09): até 60 salários mínimos."],
+[["asilo inviolavel","casa"],"Inviolabilidade do domicílio","CF, art. 5º, XI: entrada sem consentimento só em flagrante, desastre, para prestar socorro, ou de dia por ordem judicial."],
+[["brasileiro nato","privativo"],"Cargos privativos de brasileiro nato","CF, art. 12, §3º: Presidente e Vice, Presidentes da Câmara e do Senado, Ministro do STF, carreira diplomática, oficial das Forças Armadas e Ministro da Defesa."],
+[["acumulacao"],"Acumulação de cargos","CF, art. 37, XVI: com compatibilidade de horários, dois de professor; um de professor e outro técnico ou científico; dois de profissionais de saúde regulamentados."],
+[["estaveis","estabilidade"],"Estabilidade","CF, art. 41: após 3 anos de efetivo exercício em cargo efetivo, com avaliação especial de desempenho."],
+[["art. 92","poder judiciario"],"Órgãos do Judiciário (CF, art. 92)","STF, CNJ, STJ, TST, TRFs e juízes federais, tribunais e juízes do trabalho, eleitorais, militares, e dos Estados e do DF."],
+[["10.261","estatuto dos funcionarios","suspensao"],"Estatuto dos servidores de SP (Lei 10.261/68)","Penas: repreensão, suspensão (até 90 dias), multa, demissão, demissão a bem do serviço público e cassação de aposentadoria ou disponibilidade."],
+[["improbidade"],"Improbidade administrativa","Lei 8.429/92, reformada pela Lei 14.230/21: exige dolo; espécies: enriquecimento ilícito, dano ao erário e violação de princípios (rol taxativo); prescrição em 8 anos a partir do fato."],
+[["principio","impessoalidade"],"Princípios da Administração (LIMPE)","Legalidade, impessoalidade, moralidade, publicidade e eficiência (CF, art. 37)."],
+[["teletrabalho","850"],"Resolução TJSP 850/2021","Disciplina o teletrabalho dos servidores do TJSP."],
+[["plano de cargos","1.111"],"LC 1.111/2010","Institui o Plano de Cargos e Carreiras dos servidores do Tribunal de Justiça de São Paulo."],
+[["eproc","963"],"Resolução TJSP 963/2025","Trata do sistema eproc, de processo judicial eletrônico, adotado pelo TJSP."],
+[["orgao especial"],"Órgão Especial","Exerce atribuições do Tribunal Pleno, como permitido pela CF (art. 93, XI) a tribunais com mais de 25 julgadores. No TJSP, tem 25 desembargadores."],
+[["normas de servico","corregedoria"],"Normas da Corregedoria (NSCGJ)","Regras da Corregedoria Geral da Justiça para a rotina dos ofícios judiciais e dos serviços extrajudiciais."],
+[["absolutamente incapazes","capacidade"],"Capacidade civil","Absolutamente incapazes: menores de 16 anos (CC, art. 3º). Relativamente incapazes: maiores de 16 e menores de 18, ébrios habituais, viciados em tóxicos, quem não pode exprimir sua vontade e pródigos (art. 4º)."],
+[["prescricao","prescreve"],"Prescrição no Código Civil","Prazo geral: 10 anos (art. 205). Reparação civil: 3 anos (art. 206, §3º, V). Prescrição extingue a pretensão; decadência extingue o próprio direito."],
+[["domicilio"],"Domicílio","Lugar onde a pessoa estabelece residência com ânimo definitivo (CC, art. 70). Com várias residências, qualquer delas vale."],
+[["bens publicos","usucapiao"],"Bens públicos","Inalienáveis enquanto afetados, impenhoráveis e não sujeitos a usucapião (CC, arts. 100 a 102)."],
+[["execucao fiscal","6.830","divida ativa","penhora"],"Execução fiscal (Lei 6.830/80)","Cobra a Dívida Ativa dos entes públicos. Citação para pagar ou garantir em 5 dias; o despacho inicial já ordena citação, penhora, arresto, registro e avaliação; na ordem de penhora, o dinheiro vem primeiro."],
+[["354","cumprimento digital"],"Resolução CNJ 354/2020","Disciplina o cumprimento digital de atos processuais e ordens judiciais, como audiências por videoconferência e comunicações eletrônicas."],
+[["11.608","taxa judiciaria"],"Lei paulista 11.608/2003","Dispõe sobre a taxa judiciária devida pelos serviços forenses no Estado de São Paulo."],
+[["pessoa com deficiencia","estatuto"],"Estatuto da Pessoa com Deficiência (Lei 13.146/15)","Conceito biopsicossocial de deficiência (art. 2º); plena capacidade civil (art. 6º); prioridade de atendimento e na tramitação processual (art. 9º); recusa de adaptação razoável é discriminação (art. 4º); direito ao trabalho inclusivo (art. 34)."],
+[["regra de tres","ritmo"],"Regra de três composta","Monte a proporção entre as grandezas: diretamente proporcionais multiplicam na mesma razão; inversamente, na razão inversa."],
+[["desconto","%"],"Porcentagem","Desconto de x%: multiplique por (1 − x/100). Aumento: por (1 + x/100)."],
+[["juros simples"],"Juros simples","J = C × i × t, com taxa e tempo na mesma unidade."],
+[["juntos","a cada"],"MMC","Eventos periódicos voltam a coincidir após o mínimo múltiplo comum dos intervalos."],
+[["media ponderada","peso"],"Média ponderada","Soma de (valor × peso) dividida pela soma dos pesos."],
+[["negacao","equivalente"],"Negação e equivalência","Negar \"se p, então q\" gera \"p e não q\". Equivalências: \"não p ou q\" e \"se não q, então não p\". Disjunção \"p ou q\" só é falsa se ambas forem falsas."],
+[["sequencia"],"Sequências","Procure o padrão: diferença constante, razão constante ou regra combinada (ex.: ×2 + 1)."],
+[["todos os","alguns"],"Diagramas lógicos","\"Todo A é B\": A está dentro de B. \"Algum A é B\": há interseção. Conclua só o que é garantido em qualquer desenho possível."],
+[["windows","atalho"],"Atalhos do Windows","Alt+Tab alterna janelas; Windows+L bloqueia; Windows+E abre o Explorador; Ctrl+C/V/X copiar, colar e recortar; Ctrl+Z desfaz."],
+[["excel","formula","celulas"],"Fórmulas do Excel","Começam com \"=\". Dois-pontos indicam intervalo (B2:B10); ponto e vírgula separa argumentos (B2;B10). MÉDIA, SOMA, MÁXIMO, MÍNIMO, CONT.VALORES."],
+[["word","quebra de pagina"],"Atalhos do Word","Ctrl+Enter: quebra de página. Shift+Enter: quebra de linha. Ctrl+N: negrito (versão em português)."],
+[["onedrive","nuvem"],"OneDrive","Armazenamento em nuvem da Microsoft, que sincroniza e compartilha arquivos entre dispositivos e com o Teams e o Office."],
+[["cco","e-mail"],"Campos do e-mail","Para: destinatário principal. Cc: cópia visível a todos. Cco: cópia oculta, cujo endereço os demais não veem."]
+];
 const norm=t=>(" "+t+" ").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
 const nk=k=>k.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 function conceptsFor(q){
-  const split=GLOSS.findIndex(g=>g[1]==="Crase"),pool=q.topic.startsWith("bc-")?GLOSS.slice(split):GLOSS.slice(0,split);
+  const split=GLOSS.findIndex(g=>g[1]==="Crase"),pool=q.topic.startsWith("tj-")?GLOSS_TJ:q.topic.startsWith("bc-")?GLOSS.slice(split):GLOSS.slice(0,split);
   const find=txt=>pool.filter(([ks])=>ks.some(k=>txt.includes(nk(k))));
   let hits=find(norm(q.question));
   if(hits.length<2){const more=find(norm(q.options.join(" "))).filter(x=>!hits.includes(x));hits=hits.concat(more)}
@@ -1301,6 +1498,10 @@ function examSwitch(){
   return `<div class="seg" style="justify-content:center;margin-bottom:6px">${Object.values(EXAMS).map(e=>`<button class="${e.id===EX.id?"on":""}" onclick="setExam('${e.id}')">${e.short}</button>`).join("")}</div>`;
 }
 function bacenInfo(){
+  if(EX.tj)return `<div class="section"><h2>Sobre o concurso</h2><div class="card">
+    ${TJSP_INFO.status.map(([k,v])=>`<div class="row" style="padding:6px 0;border-bottom:1px solid var(--border);gap:12px;flex-wrap:nowrap"><b style="min-width:84px;font-size:14px">${k}</b><span class="small">${esc(v)}</span></div>`).join("")}
+    <p class="small muted" style="margin-top:10px">O simulado de treino usa questões autorais no estilo Vunesp com o conteúdo do edital 2026. Para treinar com o que caiu de verdade, use as provas reais. Atualizado em ${TJSP_INFO.updated}.</p>
+  </div></div>`;
   if(!EX.bacen)return "";
   return `<div class="section"><h2>Sobre o concurso</h2><div class="card">
     ${BACEN_INFO.status.map(([k,v])=>`<div class="row" style="padding:6px 0;border-bottom:1px solid var(--border);gap:12px;flex-wrap:nowrap"><b style="min-width:84px;font-size:14px">${k}</b><span class="small">${esc(v)}</span></div>`).join("")}
@@ -1316,7 +1517,7 @@ function Home(){
     <h1 style="margin-top:18px">${EX.h1}</h1>
     <p class="lead">${EX.lead} Modo estudo, prática por tópico, treino adaptativo, revisão de erros e painel de evolução.</p>
     <div class="cta">
-      ${EX.bacen?`<button class="btn btn-p" onclick="openReal()">📄 Fazer prova real</button>`:`<button class="btn btn-p" onclick="startMode('official')">▶ Começar ${OFFICIAL.label}</button>`}
+      ${realList().length?`<button class="btn btn-p" onclick="openReal()">📄 Fazer prova real</button>`:`<button class="btn btn-p" onclick="startMode('official')">▶ Começar ${OFFICIAL.label}</button>`}
       <button class="btn btn-o" onclick="go('setup')">Ver todos os modos</button>
     </div>
     ${sb?`<p class="small muted" style="margin-top:14px">${user?"Olá, "+esc(user.name)+"! Seus resultados ficam salvos na sua conta.":`Crie uma conta grátis para salvar seus resultados e acessar de qualquer aparelho. <a href="#" onclick="authMode='signup';go('auth');return false">Criar conta</a>`}</p>`:""}
@@ -1325,7 +1526,7 @@ function Home(){
     <div class="stat"><div class="v">${examQs().length}</div><div class="l">Questões no banco</div></div>
     <div class="stat"><div class="v">${OFFICIAL.count}</div><div class="l">Questões no simulado</div></div>
     <div class="stat"><div class="v">${OFFICIAL.minutes}</div><div class="l">Minutos</div></div>
-    <div class="stat"><div class="v">${OFFICIAL.pass}%</div><div class="l">${EX.bacen?"Meta de acertos":"Para aprovação"}</div></div>
+    <div class="stat"><div class="v">${OFFICIAL.pass}%</div><div class="l">${EX.bacen||EX.tj?"Meta de acertos":"Para aprovação"}</div></div>
   </div>
   ${user?`<div class="section">${prof&&prof.target_exam?(()=>{const T=buildTrilha(prof);const nx=T.steps.find(s=>s.status!=="done");return `<div class="card row"><div><div class="small muted">Minha trilha · ${EXAMS[prof.target_exam].short}</div><b>${T.doneN} de ${T.total} passos concluídos</b><div class="small muted">Próximo: ${nx?esc(nx.kind==="topic"?TOPICS[nx.topic].short:nx.kind==="diag"?"Diagnóstico inicial":nx.kind==="real"?"Prova real":"Simulado"):"tudo concluído 🎉"}</div></div><div class="spacer"></div><button class="btn btn-p" onclick="go('trilha')">Abrir trilha</button></div>`})():`<div class="card row"><div><b>Monte sua trilha de estudos</b><div class="small muted">Diga qual prova vai fazer e o app organiza o que estudar primeiro.</div></div><div class="spacer"></div><button class="btn btn-p" onclick="go('trilha')">Criar trilha</button></div>`}</div>
   <div class="section">${rankCard(EX.id)}</div>`:""}
@@ -1338,7 +1539,7 @@ function Home(){
 function modeCards(){
   const w=wrongIds().length;
   return `<div class="grid g2">
-    ${EX.bacen?`<button class="card mode" style="border-color:var(--primary)" onclick="openReal()"><span class="ic">📄</span><span><div class="t">Prova real (questões que caíram)</div><div class="d">${realList().length} provas oficiais do Bacen com cronômetro, folha de respostas e correção pelo gabarito definitivo.</div></span></button>`:""}
+    ${realList().length?`<button class="card mode" style="border-color:var(--primary)" onclick="openReal()"><span class="ic">📄</span><span><div class="t">Prova real (questões que caíram)</div><div class="d">${realList().length} prova${realList().length>1?"s":""} oficia${realList().length>1?"is":"l"} ${EX.tj?"do TJSP (Vunesp)":"do Bacen"} com cronômetro, folha de respostas e correção pelo gabarito definitivo.</div></span></button>`:""}
     <button class="card mode" onclick="startMode('official')"><span class="ic">🎯</span><span><div class="t">${OFFICIAL.label}</div><div class="d">${OFFICIAL.count} questões em ${OFFICIAL.minutes} min, meta de ${OFFICIAL.pass}%. O resultado só aparece no final, como na prova.</div></span></button>
     <button class="card mode" onclick="openConfig('adaptive')"><span class="ic">🧠</span><span><div class="t">Treino adaptativo</div><div class="d">Prioriza as áreas em que você mais erra e as questões que você ainda não viu.</div></span></button>
     ${EX.bacen&&ceQs().length?`<button class="card mode" onclick="startMode('cebraspe')"><span class="ic">✅</span><span><div class="t">Treino estilo Cebraspe (itens autorais)</div><div class="d">${ceQs().length} itens sobre os assuntos da prova de 2024, em ${Math.round(ceQs().length*1.75)} min. Cada erro anula meio acerto.</div></span></button>`:""}
@@ -1513,7 +1714,7 @@ function Result(){
       <div class="grid g4" style="margin-top:18px">
         <div class="stat"><div class="v" style="color:var(--ok)">${sc.correct}</div><div class="l">Acertos</div></div>
         <div class="stat"><div class="v" style="color:var(--bad)">${sc.answered-sc.correct}</div><div class="l">Erros</div></div>
-        <div class="stat"><div class="v">${sc.total-sc.answered}</div><div class="l">Em branco</div></div>
+        <div class="stat"><div class="v">${sc.blocks?sc.blocks.reduce((a,b)=>a+b.bl,0):sc.total-sc.answered}</div><div class="l">Em branco</div></div>
         <div class="stat"><div class="v">${fmtTime(dur)}</div><div class="l">Tempo</div></div>
       </div>
       <div class="row" style="justify-content:center;margin-top:18px">
